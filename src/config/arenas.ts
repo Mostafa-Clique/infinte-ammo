@@ -1,0 +1,52 @@
+// Arena layouts per act, in px. Rects are [x, y, w, h].
+export type Rect = [number, number, number, number];
+
+export interface Arena {
+  name: string;
+  w: number;
+  h: number;
+  floor: number;
+  wall: number;
+  walls: Rect[];
+  pools: Rect[];      // sewage: cools the Rusty Pump
+  barrels: [number, number][];
+  start: [number, number];
+}
+
+export const ARENAS: Record<number, Arena> = {
+  1: {
+    name: 'West City Goblin Sewer', w: 2000, h: 1200, floor: 0x1c2418, wall: 0x3a3f34,
+    walls: [[400, 250, 60, 260], [400, 700, 60, 260], [940, 380, 120, 120], [940, 700, 120, 120], [1540, 250, 60, 260], [1540, 700, 60, 260]],
+    pools: [[0, 560, 2000, 80], [700, 150, 120, 900], [1200, 150, 120, 900]],
+    barrels: [],
+    start: [200, 600],
+  },
+  2: {
+    name: 'Mutant Spider Nest', w: 2400, h: 1400, floor: 0x1e1226, wall: 0x4a3a52,
+    walls: [[500, 300, 100, 100], [500, 1000, 100, 100], [900, 600, 140, 200], [1300, 250, 100, 300], [1300, 850, 100, 300], [1800, 400, 160, 120], [1800, 880, 160, 120], [2050, 640, 120, 120]],
+    pools: [],
+    barrels: [],
+    start: [200, 700],
+  },
+  3: {
+    name: 'Buffer Zone Factory', w: 2400, h: 1400, floor: 0x24221e, wall: 0x6a4a2a,
+    walls: [[450, 250, 220, 70], [450, 1080, 220, 70], [900, 500, 70, 400], [1250, 200, 240, 70], [1250, 1130, 240, 70], [1600, 520, 220, 70], [1600, 810, 220, 70], [2000, 300, 70, 300], [2000, 800, 70, 300]],
+    pools: [],
+    barrels: [[700, 600], [700, 800], [1100, 350], [1100, 1050], [1500, 700], [1850, 700], [1900, 250], [1900, 1150]],
+    start: [200, 700],
+  },
+  4: {
+    name: 'The Bone Storm', w: 2400, h: 1600, floor: 0x2a1410, wall: 0x5a3020,
+    walls: [],
+    pools: [],
+    barrels: [],
+    start: [1200, 800],
+  },
+  5: {
+    name: 'Temple of the Gun', w: 2000, h: 1300, floor: 0x16161e, wall: 0x3a3a48,
+    walls: [[400, 250, 80, 80], [400, 970, 80, 80], [800, 250, 80, 80], [800, 970, 80, 80], [1200, 250, 80, 80], [1200, 970, 80, 80], [1600, 250, 80, 80], [1600, 970, 80, 80]],
+    pools: [],
+    barrels: [],
+    start: [300, 650],
+  },
+};
