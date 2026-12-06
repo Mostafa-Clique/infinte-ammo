@@ -25,6 +25,8 @@ export class Passives {
   kills: Record<PassiveId, number> = Object.fromEntries(PASSIVES.map((p) => [p.id, 0])) as Record<PassiveId, number>;
   /** When true (Trial 1) every passive is off. */
   sealed = false;
+  /** Association Limiter (bonus exam): caps the Damage Amplification multiplier. null = no cap. */
+  damageCap: number | null = null;
 
   has(id: PassiveId): boolean {
     if (this.sealed) return false;
@@ -46,7 +48,10 @@ export class Passives {
   }
 
   rangeMult(): number { return this.has('extension') ? 1 + (this.kills.extension * P.rangePctPerKill) / 100 : 1; }
-  damageMult(): number { return this.has('damage') ? 1 + (this.kills.damage * P.damagePctPerKill) / 100 : 1; }
+  damageMult(): number {
+    const m = this.has('damage') ? 1 + (this.kills.damage * P.damagePctPerKill) / 100 : 1;
+    return this.damageCap === null ? m : Math.min(this.damageCap, m);
+  }
   meleeMult(): number { return this.has('strength') ? 1 + (this.kills.strength * P.strengthPctPerKill) / 100 : 1; }
   fireRateMult(): number {
     return this.has('agility') ? Math.min(P.fireRateCapMult, 1 + (this.kills.agility * P.agilityPctPerKill) / 100) : 1;
@@ -60,5 +65,5 @@ export class Passives {
   }
 
   snapshot() { return { count: this.count, kills: { ...this.kills } }; }
-  restore(s: { count: number; kills: Record<PassiveId, number> }) { this.count = s.count; this.kills = { ...s.kills }; this.sealed = false; }
+  restore(s: { count: number; kills: Record<PassiveId, number> }) { this.count = s.count; this.kills = { ...s.kills }; this.sealed = false; this.damageCap = null; }
 }

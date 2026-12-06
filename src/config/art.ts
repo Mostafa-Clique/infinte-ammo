@@ -28,6 +28,8 @@ export const ENEMY_ART: Record<EnemyKind, { frame: string; scale: number }> = {
   warden: { frame: 'chars/warden', scale: 2 },
   bodyguard: { frame: 'chars/bodyguard', scale: 1.5 },
   uncle: { frame: 'chars/uncle', scale: 1.25 },
+  celeste: { frame: 'chars/elite', scale: 1.6 },
+  examiner: { frame: 'chars/guardian_alt', scale: 2.6 },
 };
 
 export const HERO_FRAME = 'chars/hero';
@@ -65,6 +67,11 @@ export const PORTRAIT: Record<string, string> = {
   'Military Recruiter': 'chars/bodyguard',
   Association: 'chars/bodyguard',
   Crowd: 'chars/thug',
+  Announcer: 'chars/hero_alt',
+  'Shadow Assassin': 'chars/twin',
+  'Brax Tolle (radio)': 'chars/bodyguard_alt',
+  'Examiner Vos': 'chars/guardian_alt',
+  'Mall Clerk': 'chars/elite_alt',
 };
 
 export interface ArenaArt {
@@ -80,6 +87,7 @@ export const ARENA_ART: Record<number, ArenaArt> = {
   2: { floors: ['tiles/nest_floor0', 'tiles/nest_floor1', 'tiles/nest_floor2', 'tiles/nest_floor3'], walls: ['tiles/nest_wall0', 'tiles/nest_wall1', 'tiles/nest_wall2', 'tiles/nest_wall3'], props: ['tiles/nest_web_trap', 'fx/blood_green0'], propCount: 40 },
   3: { floors: ['tiles/factory_floor0', 'tiles/factory_floor1', 'tiles/factory_floor2', 'tiles/factory_floor3', 'tiles/factory_floor_mesh0'], walls: ['tiles/factory_container'], props: ['tiles/factory_crate', 'fx/blood_puddle'], propCount: 25 },
   4: { floors: ['tiles/storm_floor1', 'tiles/storm_floor2', 'tiles/storm_floor3', 'tiles/storm_floor4'], walls: ['tiles/storm_rock0'], props: ['tiles/storm_bones01', 'tiles/storm_bones02', 'tiles/storm_bones03', 'tiles/storm_bones04'], propCount: 120 },
+  6: { floors: ['tiles/factory_floor0', 'tiles/factory_floor1', 'tiles/factory_floor2', 'tiles/factory_floor3'], walls: ['tiles/factory_wall0', 'tiles/factory_wall1'], props: ['tiles/temple_sigil', 'tiles/factory_crate'], propCount: 14 },
   5: { floors: ['tiles/temple_floor0', 'tiles/temple_floor1', 'tiles/temple_floor2', 'tiles/temple_floor3'], walls: ['tiles/temple_wall0', 'tiles/temple_wall1', 'tiles/temple_wall2', 'tiles/temple_wall3'], props: ['tiles/temple_sigil', 'tiles/temple_pillar_broken', 'tiles/temple_statue_sword', 'tiles/temple_obelisk'], propCount: 18 },
 };
 
@@ -88,4 +96,5 @@ export const PROJECTILE_ART: Partial<Record<EnemyKind, string>> = {
   queen: 'fx/poison_shot',
   elite: 'fx/magic_dart0',
   thug: 'fx/pellet',
+  celeste: 'fx/magic_dart1',
 };

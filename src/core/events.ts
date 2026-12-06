@@ -15,6 +15,7 @@ export interface GameEvents {
   bossBar: { name: string; hp: number; maxHp: number } | null;
   objective: { text: string };
   actComplete: { act: number };
+  achievement: { id: string; name: string };
 }
 
 type Handler<T> = (payload: T) => void;

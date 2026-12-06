@@ -3,42 +3,54 @@ import type Phaser from 'phaser';
 import { PAYDAY, EXAM_PRIZE } from '../config/balance';
 import * as S from '../config/script';
 import { run } from './RunState';
+import { award } from './achieve';
 
 type Step =
-  | { kind: 'story'; pages: () => S.StoryPage[] }
+  | { kind: 'story'; set: string; pages: () => S.StoryPage[] }
   | { kind: 'act'; act: number }
   | { kind: 'shop' }
   | { kind: 'fn'; fn: () => void }
   | { kind: 'end' };
 
 const STEPS: Step[] = [
-  { kind: 'story', pages: () => S.INTRO },
+  { kind: 'story', set: 'mansion', pages: () => S.INTRO },
   { kind: 'fn', fn: () => run.grantPassive() },
-  { kind: 'story', pages: () => S.ACT1_INTRO },
+  { kind: 'story', set: 'sewer', pages: () => S.ACT1_INTRO },
   { kind: 'act', act: 1 },
-  { kind: 'story', pages: () => S.PAYDAY },
+  { kind: 'story', set: 'sewer', pages: () => S.PAYDAY },
   {
     kind: 'fn', fn: () => {
-      if (run.flags.shotSkeeve) run.credits += PAYDAY.wallet;
+      if (run.flags.shotSkeeve) { run.credits += PAYDAY.wallet; award('wallet'); }
       else run.credits = run.creditsAtActStart + PAYDAY.lowball;
     },
   },
-  { kind: 'story', pages: () => (run.flags.shotSkeeve ? S.PAYDAY_SHOT : S.PAYDAY_LOWBALL) },
+  { kind: 'story', set: 'sewer', pages: () => (run.flags.shotSkeeve ? S.PAYDAY_SHOT : S.PAYDAY_LOWBALL) },
   { kind: 'shop' },
-  { kind: 'story', pages: () => S.ACT2_INTRO },
+  { kind: 'story', set: 'nest', pages: () => S.ACT2_INTRO },
   { kind: 'act', act: 2 },
   { kind: 'fn', fn: () => { run.credits += EXAM_PRIZE; } },
-  { kind: 'story', pages: () => S.ACT2_OUTRO },
+  { kind: 'story', set: 'nest', pages: () => S.ACT2_OUTRO },
   { kind: 'shop' },
-  { kind: 'story', pages: () => S.ACT3_INTRO },
+  { kind: 'story', set: 'mansion', pages: () => S.ACT3_INTRO },
   { kind: 'act', act: 3 },
   { kind: 'fn', fn: () => { run.credits += 5000000; } },
-  { kind: 'story', pages: () => S.ACT3_OUTRO },
+  { kind: 'story', set: 'factory', pages: () => S.ACT3_OUTRO },
   { kind: 'shop' },
   { kind: 'act', act: 4 },
-  { kind: 'story', pages: () => S.ACT4_OUTRO },
+  { kind: 'story', set: 'temple', pages: () => S.ACT4_OUTRO },
   { kind: 'act', act: 5 },
-  { kind: 'story', pages: () => S.ENDING },
+  {
+    kind: 'fn', fn: () => {
+      if (!run.flags.farmed) award('pureRun');
+      if (!run.flags.died && !run.flags.usedCharm) award('deathless');
+    },
+  },
+  { kind: 'story', set: 'temple', pages: () => S.ENDING },
+  { kind: 'end' },
+  // Bonus chapter, offered on the End screen.
+  { kind: 'story', set: 'hall', pages: () => S.SEXAM_INTRO },
+  { kind: 'act', act: 6 },
+  { kind: 'story', set: 'hall', pages: () => S.SEXAM_OUTRO },
   { kind: 'end' },
 ];
 
@@ -59,7 +71,7 @@ export const flow = {
     if (!step) return;
     switch (step.kind) {
       case 'fn': step.fn(); this.next(scene); return;
-      case 'story': scene.scene.start('Story', { pages: step.pages() }); return;
+      case 'story': scene.scene.start('Story', { pages: step.pages(), set: step.set }); return;
       case 'act': scene.scene.start('Act', { act: step.act }); return;
       case 'shop': scene.scene.start('Shop'); return;
       case 'end': scene.scene.start('End'); return;

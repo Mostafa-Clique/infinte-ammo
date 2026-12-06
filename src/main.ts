@@ -5,6 +5,7 @@ import { StoryScene } from './scenes/StoryScene';
 import { ActScene } from './scenes/ActScene';
 import { HudScene } from './scenes/HudScene';
 import { WheelScene } from './scenes/WheelScene';
+import { CineScene } from './scenes/CineScene';
 import { ChoiceScene } from './scenes/ChoiceScene';
 import { ShopScene } from './scenes/ShopScene';
 import { EndScene } from './scenes/EndScene';
@@ -13,9 +14,11 @@ import { run } from './core/RunState';
 import { flow } from './core/flow';
 import { installHeldKeys } from './core/heldKeys';
 import { installTouchDetect, touch } from './core/touch';
+import { installWatch } from './core/install';
 
 installHeldKeys();
 installTouchDetect();
+installWatch();
 run.wire();
 
 const game = new Phaser.Game({
@@ -26,7 +29,7 @@ const game = new Phaser.Game({
   backgroundColor: '#000000',
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   input: { activePointers: 4 },
-  scene: [BootScene, TitleScene, StoryScene, ActScene, HudScene, WheelScene, ChoiceScene, ShopScene, EndScene],
+  scene: [BootScene, TitleScene, StoryScene, ActScene, HudScene, WheelScene, ChoiceScene, CineScene, ShopScene, EndScene],
 });
 
 // Play-test handles.
@@ -35,3 +38,9 @@ const game = new Phaser.Game({
 
 // Phones held in portrait: the page shows a "turn sideways" card and ActScene skips its updates.
 window.addEventListener('blur', () => { touch.move = null; touch.aim = null; });
+
+// Installable app: the offline cache only runs where the game is the top page on its own site
+// (an installed copy or a direct link), never inside an embedding frame.
+if ('serviceWorker' in navigator && window.top === window && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => { /* not allowed here */ }); });
+}

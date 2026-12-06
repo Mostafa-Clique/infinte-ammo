@@ -1,6 +1,9 @@
-// The five act scripts. Each drives the ActScene through its script API.
-import { M, STORM, TRIAL1 } from '../config/balance';
+// The act scripts. Each drives the ActScene through its script API.
+// Pacing: every plot inside an act opens with a chapter card, plot beats are cutscenes (world frozen),
+// and a breather follows each fight so the story does not run into itself.
+import { EXAM_DAMAGE_CAP, HUNT, HUNT_MOBS, M, STORM, TRIAL1 } from '../config/balance';
 import { TRIAL3_ANSWERS, TRIAL3_CORRECT, TRIAL3_QUESTION, TRIAL3_WRONG } from '../config/script';
+import { award } from '../core/achieve';
 import { bus } from '../core/events';
 import { run } from '../core/RunState';
 import type { Enemy } from '../entities/Enemy';
@@ -21,44 +24,77 @@ export const PASSIVE_LINES: string[] = [
   'Faster every kill. Soon I will arrive before I leave.',
 ];
 
+const me = (s: ActScene) => ({ x: s.px, y: s.py });
+
+// ---------------------------------------------------------------- Act 1
+
 async function act1(s: ActScene): Promise<void> {
   const skeeve = s.npc('Foreman Skeeve', 260, 500, 'chars/thug');
   const wang = s.npc('Old Wang', 300, 700, 'chars/hero_alt');
+  await s.chapter('ACT 1', 'The Goblin Sewer');
+  await s.cut([
+    { who: 'Foreman Skeeve', text: 'Tunnel three, rookies. Shout if you see anything green.', focus: skeeve },
+    { who: 'Jin', text: '(Everything down here is green. Including the water.)', focus: me(s) },
+  ]);
   s.objective('Clear the Goblin Sewer\nThe Rusty Pump overheats: stand in green sewage to cool it fast');
-  await s.wait(1.2);
+  await s.wait(2);
   for (let i = 0; i < 3; i++) s.spawn('goblin', 760, 520 + i * 70);
-  s.say('Foreman Skeeve', 'Three goblins! RUN!', 2.5);
+  await s.cut([
+    { who: 'Foreman Skeeve', text: 'Three goblins! RUN!', focus: { x: 760, y: 590 } },
+    { who: 'Old Wang', text: 'M-my legs won\'t move...', focus: wang },
+    { who: 'Jin', text: '(Five shells. Let\'s find out what "infinite" means.)', focus: me(s) },
+  ]);
   skeeve.tx = 30; skeeve.ty = 300; skeeve.speed = 7 * M;
   wang.label.setText('Old Wang (frozen in fear)');
   await s.wait(1.6);
   s.removeNpc(skeeve);
   await s.cleared();
-  s.say('Old Wang', 'Y-you... you killed them? With five shells?', 2.5);
+  await s.beat(1.5);
+  await s.cut([
+    { who: 'Old Wang', text: 'Y-you killed them? With five shells?', focus: wang },
+    { who: 'Jin', text: '(Seven shots fired. The counter still says five. I should not be this calm about that.)' },
+    { who: 'Old Wang', text: 'I\'m going home. I\'m getting a desk job. Good luck, kid.' },
+  ]);
   wang.label.setText('Old Wang'); wang.tx = 30; wang.ty = 900;
   await s.wait(2);
   s.removeNpc(wang);
-  s.objective('Deeper tunnels: wave 2 of 3');
+  await s.beat();
+
+  await s.chapter('Part 2', 'Deeper Tunnels');
+  s.objective('Deeper tunnels: wave 1 of 2');
   await Promise.all([s.stream('goblin', 22, 3), s.stream('goblinWarrior', 3, 0.4)]);
   await s.cleared();
-  s.objective('Deeper tunnels: wave 3 of 3');
+  s.say('Jin', '(Quiet. Too quiet. Goblins are never quiet. They are regrouping.)', 3.5);
+  await s.beat(4);
+  s.objective('Deeper tunnels: wave 2 of 2');
   await Promise.all([s.stream('goblin', 30, 4), s.stream('goblinWarrior', 6, 0.6)]);
   await s.cleared();
+  await s.beat();
+
+  await s.chapter('Part 3', 'Commander Grukk');
   s.objective('The Goblin Commander');
   const boss = s.spawn('goblinCommander', 1850, 600);
+  await s.cut([
+    { who: 'Goblin Commander', text: 'PUNY HUMAN! I am COMMANDER GRUKK of the West Sewer! Bow, and I shall eat you QUICKLY!', focus: boss },
+    { who: 'Jin', text: '...That was the intro speech? Okay.', focus: me(s) },
+  ]);
   s.bossBar(boss);
-  s.say('Goblin Commander', 'PUNY HUMAN! I am COMMANDER GRUKK of the West Sewer! Bow, and I shall eat you QUICKLY!', 4);
-  await s.wait(4.2);
-  s.say('Jin', '...That was the intro speech? Okay.');
+  const lost0 = s.hpLost;
   await s.until(() => !boss.alive);
-  s.say('Jin', 'Magic core: 15,000 credits. Goblin dental plan: cancelled.');
+  if (s.hpLost === lost0) award('cleanSewer');
   await s.cleared();
+  await s.beat(1.5);
+  await s.cut([{ who: 'Jin', text: 'Magic core: 15,000 credits. Goblin dental plan: cancelled.' }]);
   run.ensureLevel(4);
-  await s.wait(2);
+  await s.wait(1.5);
 }
+
+// ---------------------------------------------------------------- Act 2
 
 async function act2(s: ActScene): Promise<void> {
   let phase = 'Survive the entrance swarm';
   let done = false;
+  await s.chapter('ACT 2', 'The Newcomer Exam');
   const clock = async () => {
     while (!done) {
       const left = Math.max(1, 4 * 3600 - s.t * 45);
@@ -68,26 +104,37 @@ async function act2(s: ActScene): Promise<void> {
     }
   };
   void clock();
-  s.say('Jin', '(Hundreds of spiders at the entrance. The density is rigged. Cute.)');
+  await s.cut([
+    { who: 'Announcer', text: 'The gates are OPEN! Four hours, one nest, every camera in the city watching!' },
+    { who: 'Jin', text: '(Hundreds of spiders at the entrance. The density is rigged. Cute.)', focus: me(s) },
+  ]);
   await Promise.all([s.stream('worker', 60, 6), s.stream('spinner', 8, 0.5), s.stream('poison', 6, 0.4)]);
   await s.cleared();
-  s.say('Chen Hao', 'He... cleared the whole entrance alone?! We were about to die!', 3);
-  await s.wait(2);
+  await s.beat(1.5);
+  await s.cut([
+    { who: 'Chen Hao', text: 'He... cleared the whole entrance alone?! We were about to die!' },
+    { who: 'Jin', text: '(Deeper in, something big is screaming. And someone is shouting "MINE".)' },
+  ]);
+  await s.beat();
 
   // The Spider General: the rival squad has been chipping it for ten minutes.
+  await s.chapter('Part 2', 'The Spider General');
   run.ensureLevel(6);
   phase = 'STEAL the Spider General: when it is under 35%, hit the glowing VITAL SPOT (30% rule)';
   const gen = s.spawn('general', 1600, 700);
   gen.hp = gen.maxHp * 0.6;
   gen.rivalFight = true;
-  s.bossBar(gen);
   const rivals = [
     s.npc('Brax Tolle', 1500, 560, 'chars/bodyguard_alt'),
     s.npc('Tank (C-rank gear)', 1700, 560, 'chars/bodyguard'),
     s.npc('Healer', 1600, 860, 'chars/elite_alt'),
   ];
+  await s.cut([
+    { who: 'Brax Tolle', text: 'Ten minutes on this thing. Stay back, F-rank. It\'s MINE.', focus: gen },
+    { who: 'Jin', text: '(The 30% rule: whoever lands a single hit worth 30% of its health takes everything. My Gaze says "shoot here".)', focus: me(s) },
+  ]);
   rivals.forEach((n) => { n.orbit = gen; });
-  s.say('Brax Tolle', 'Ten minutes on this thing. Stay back, F-rank. It\'s MINE.', 3.5);
+  s.bossBar(gen);
   let stolen = false;
   const off = bus.on('steal', () => { stolen = true; });
   while (gen.alive) {
@@ -97,68 +144,111 @@ async function act2(s: ActScene): Promise<void> {
     if (gen.hp <= 0) s.killEnemy(gen, false, true);
   }
   off();
+  await s.beat(1.2);
   if (stolen) {
-    s.say('Jin', 'Participation trophy. You can keep the corpse.', 3);
-    await s.wait(3);
-    s.say('Brax Tolle', 'THAT WAS MY KILL! ...Twins. Deal with him. Quietly.', 3.5);
-  } else if (gen.hp <= 0 && run.score.steals === 0) {
-    s.say('Brax Tolle', 'Ha! Mine. Know your place, trash.', 3);
-    await s.wait(3);
-    s.say('Jin', '(Fine. He\'ll send assassins anyway. I\'ll farm those.)', 3);
+    award('thief');
+    await s.cut([
+      { who: 'Jin', text: 'Participation trophy. You can keep the corpse.', focus: me(s) },
+      { who: 'Brax Tolle', text: 'THAT WAS MY KILL! ...Twins. Deal with him. Quietly.', focus: rivals[0] },
+    ]);
+  } else {
+    await s.cut([
+      { who: 'Brax Tolle', text: 'Ha! Mine. Know your place, trash. ...Twins. Deal with him anyway.', focus: rivals[0] },
+      { who: 'Jin', text: '(Fine. He\'s sending assassins. I\'ll farm those.)', focus: me(s) },
+    ]);
   }
   rivals.forEach((n) => { n.orbit = undefined; n.tx = 2380; n.ty = 700; });
   await s.wait(3);
   rivals.forEach((n) => s.removeNpc(n));
+  await s.beat();
 
-  // Twin shadow assassins.
+  // Twin shadow assassins: a scripted duel, not a stray kill in a crowd.
+  await s.chapter('Part 3', 'Two Heartbeats');
   run.ensureLevel(7);
-  phase = 'Twin Shadow Assassins: they are invisible unless inside your perception ring';
-  s.say('Jin', '(Two heartbeats, coming fast. Stealth Rush is loud if you can hear blood.)', 3.5);
-  const [ax, ay] = s.ringPoint(s.px, s.py, 7 * M);
-  s.spawn('twin', ax, ay);
-  const [bx, by] = s.ringPoint(s.px, s.py, 7 * M);
-  s.spawn('twin', bx, by);
-  await s.stream('spiderling', 14, 1.2);
+  phase = 'Twin Shadow Assassins: invisible unless inside your perception ring';
+  const [ax, ay] = s.ringPoint(s.px, s.py, 9 * M);
+  const twinA = s.spawn('twin', ax, ay);
+  const [bx, by] = s.ringPoint(s.px, s.py, 9 * M);
+  const twinB = s.spawn('twin', bx, by);
+  twinA.sprite.setAlpha(1); twinB.sprite.setAlpha(1);
+  await s.cut([
+    { who: 'Jin', text: '(Two heartbeats. Coming fast, and very proud of being quiet.)', focus: me(s) },
+    { who: 'Shadow Assassin', text: 'Brax Tolle sends his regards, F-rank.', focus: twinA },
+    { who: 'Shadow Assassin', text: 'Quietly, he said. We are VERY quiet.', focus: twinB },
+    { who: 'Jin', text: '(Stealth Rush is loud if you can hear blood. Let them come into my ring.)', focus: me(s) },
+  ]);
+  const t0 = s.t;
+  await s.until(() => !twinA.alive && !twinB.alive);
+  if (s.t - t0 < 20) award('twinsFast');
+  await s.beat(1.5);
+  await s.cut([
+    { who: 'Brax Tolle (radio)', text: 'Twins? Report. TWINS?' },
+    { who: 'Jin', text: '(I let it ring.)' },
+  ]);
+  s.objective('NEWCOMER EXAM\nA breather. Spiderlings in the walls.');
+  await s.stream('spiderling', 10, 1.2);
   await s.cleared();
-  s.say('Jin', '(Radio: "Report, twins!" ...I let it ring.)', 3);
+  await s.beat();
 
   // The Queen.
+  await s.chapter('Part 4', 'The Spider Queen');
   run.ensureLevel(9);
-  phase = 'Kill the Spider Queen (Ballistic Warp: bullets pass through pillars)';
+  phase = 'Kill the Spider Queen (Ballistic Warp: bullets curve around pillars)';
   const queen = s.spawn('queen', 2250, 700);
+  await s.cut([
+    { who: 'Celeste (radio)', text: 'Brax, darling, burn the potions! Get me the Queen first kill and I\'ll be your girlfriend!', focus: queen },
+    { who: 'Jin', text: '(I\'m already here. A hundred metres is basically point-blank now.)', focus: me(s) },
+  ]);
   s.bossBar(queen);
-  s.say('Celeste (radio)', 'Brax, darling, burn the potions! Get me the Queen first kill and I\'ll be your girlfriend!', 4);
-  await s.wait(4);
-  s.say('Jin', '(I\'m already here. A hundred metres is basically point-blank now.)', 3.5);
   await s.until(() => !queen.alive);
-  s.say('Jin', 'Spatial storage bracelet. A pocket dimension. For loot. Finally, a bag.', 3.5);
   phase = 'Mop up';
   await s.cleared();
+  await s.beat(1.5);
+  await s.cut([{ who: 'Jin', text: 'Spatial storage bracelet. A pocket dimension. For loot. Finally, a bag.' }]);
   done = true;
   run.ensureLevel(10);
-  await s.wait(2);
+  await s.wait(1.5);
 }
+
+// ---------------------------------------------------------------- Act 3
 
 async function act3(s: ActScene): Promise<void> {
   run.ensureLevel(10);
+  await s.chapter('ACT 3', 'The Buffer Zone Factory');
+  const scouts = [300, 700, 1100].map((y) => s.spawn('thug', 2250, y));
+  await s.cut([
+    { who: 'Jin', text: run.owned.includes('longwind') ? '(Three scouts at the far wall. Longwind time. Scroll or press a number to switch.)' : '(Three scouts, far away. Range +lots. Fine.)', focus: scouts[1] },
+  ]);
   s.objective('Buffer Zone Factory: Iron Tiger\'s gang AND the Night Crows\nShoot red barrels');
-  for (const y of [300, 700, 1100]) s.spawn('thug', 2250, y);
-  s.say('Jin', run.owned.includes('longwind') ? '(Three scouts. Longwind time. Scroll or press a number to switch.)' : '(Three scouts, far away. Range +lots. Fine.)', 3.5);
   await s.cleared();
-  s.say('Iron Tiger', 'That\'s the brat who took Skeeve\'s hand! GET HIM!', 3);
+  await s.beat();
+
+  await s.chapter('Part 2', 'Iron Tiger');
+  await s.cut([
+    { who: 'Iron Tiger', text: 'That\'s the brat who took Skeeve\'s hand! Fifteen boys! GET HIM!', focus: { x: 2200, y: 700 } },
+    { who: 'Jin', text: '(Fifteen boys, one factory full of red barrels. They chose the venue.)', focus: me(s) },
+  ]);
+  s.objective('Iron Tiger\'s gang\nShoot red barrels');
   const tigerSpawn = (async () => { await s.wait(6); return s.spawn('tiger', 2200, 700); })();
   await s.stream('thug', 15, 1.4);
   const tiger = await tigerSpawn;
   s.bossBar(tiger);
   await s.until(() => !tiger.alive);
   await s.cleared();
-  s.say('Jin', '(Two A-ranks at fifty metres. They think they\'re hidden. They\'re breathing very loudly.)', 4);
-  await s.wait(2);
-  s.objective('The Night Crows: Ghost Hand (fake clones have no heartbeat) and Blood Raven');
+  await s.beat();
+
+  await s.chapter('Part 3', 'The Night Crows');
   const gh = s.spawn('ghostHand', 1800, 400);
   const raven = s.spawn('bloodRaven', 1800, 1000);
+  gh.sprite.setAlpha(1);
+  await s.cut([
+    { who: 'Jin', text: '(Two A-ranks at fifty metres. They think they\'re hidden. They\'re breathing very loudly.)', focus: me(s) },
+    { who: 'Ghost Hand', text: 'Shadow Clone. Which of us is real, little gunner?', focus: gh },
+    { who: 'Blood Raven', text: 'Harlow pays double if you scream.', focus: raven },
+    { who: 'Jin', text: '(Fake clones have no heartbeat. Perception ring says: that one.)', focus: me(s) },
+  ]);
+  s.objective('The Night Crows: Ghost Hand (fake clones have no heartbeat) and Blood Raven');
   s.bossBar(gh);
-  s.say('Ghost Hand', 'Shadow Clone. Which of us is real, little gunner?', 3);
   const clones = async () => {
     while (gh.alive) {
       for (let i = 0; i < 3; i++) {
@@ -171,18 +261,29 @@ async function act3(s: ActScene): Promise<void> {
   };
   void clones();
   await s.until(() => !gh.alive);
-  if (raven.alive) s.bossBar(raven);
-  s.say('Blood Raven', 'GHOST HAND! ...BLOODTHIRST FRENZY!', 3);
+  if (raven.alive) {
+    s.bossBar(raven);
+    await s.cut([{ who: 'Blood Raven', text: 'GHOST HAND! ...BLOODTHIRST FRENZY!', focus: raven }]);
+  }
   await s.until(() => !raven.alive);
   await s.cleared();
-  await s.wait(2);
+  await s.beat(1.5);
+  await s.cut([{ who: 'Jin', text: '(Ghost Hand left a card with five million credits on it. I would send a thank-you note, but.)' }]);
+  await s.wait(1.5);
 }
+
+// ---------------------------------------------------------------- Act 4
 
 async function act4(s: ActScene): Promise<void> {
   run.ensureLevel(10);
   if (run.barrier.layers < 40) run.barrier.add(40 - run.barrier.layers);
-  s.say('Jin', '(The storm eats 2 to 5 barrier layers a second. Each kill gives one back. So: kill faster than the weather.)', 5);
+  await s.chapter('ACT 4', 'The Bone Storm');
+  await s.cut([
+    { who: 'Jin', text: '(The storm eats 2 to 5 barrier layers a second. Each kill gives one back.)', focus: me(s) },
+    { who: 'Jin', text: '(So: kill faster than the weather. Seventy-five seconds to the eye.)' },
+  ]);
   s.startStorm();
+  const lost0 = s.hpLost;
   let carry = 0;
   const total = STORM.duration;
   for (let elapsed = 0; elapsed < total; elapsed += 0.25) {
@@ -196,20 +297,29 @@ async function act4(s: ActScene): Promise<void> {
     await s.wait(0.25);
   }
   s.stopStorm();
+  if (s.hpLost === lost0) award('eyeWitness');
   run.ensureLevel(12);
   for (const e of [...s.enemies]) if (e.alive) s.killEnemy(e, false);
   s.objective('The Eye of the Storm');
-  s.say('Jin', '(Silence. The first person in a century to reach the eye. I should have brought snacks.)', 4);
-  await s.wait(3);
+  await s.beat(2);
+  await s.cut([{ who: 'Jin', text: '(Silence. The first person in a century to reach the eye. I should have brought snacks.)' }]);
+  await s.wait(1.5);
 }
 
+// ---------------------------------------------------------------- Act 5
+
 async function act5(s: ActScene): Promise<void> {
-  // Trial 1: Heart of the Bullet.
-  s.say('Monument', 'TRIAL ONE: HEART OF THE BULLET. YOUR PASSIVES ARE SEALED.', 3.5);
+  await s.chapter('ACT 5', 'Trial One: Heart of the Bullet');
+  await s.cut([
+    { who: 'Monument', text: 'TRIAL ONE: HEART OF THE BULLET. YOUR PASSIVES ARE SEALED. THE STARTER PISTOL ONLY.' },
+    { who: 'Jin', text: '(Forty targets in sixty seconds. No cheats. Just me and a pistol. Rude.)' },
+  ]);
   run.passives.sealed = true;
   s.forcedWeapon = 'nova';
   let passed = false;
+  let attempts = 0;
   while (!passed) {
+    attempts += 1;
     let hits = 0;
     const targets: Enemy[] = [];
     const spawnTarget = () => { const [x, y] = s.ringPoint(s.px, s.py, 200 + Math.random() * 300); targets.push(s.spawn('target', x, y)); };
@@ -225,28 +335,36 @@ async function act5(s: ActScene): Promise<void> {
     s.enemies = s.enemies.filter((e) => e.alive);
     if (hits >= TRIAL1.targets) {
       passed = true;
-      s.say('Monument', `${hits} OF ${TRIAL1.targets}. GRANTED: INSTINCTIVE SHOT.`, 3.5);
+      if (attempts === 1) award('steadyHand');
+      await s.cut([{ who: 'Monument', text: `${hits} OF ${TRIAL1.targets}. GRANTED: INSTINCTIVE SHOT.` }]);
     } else {
-      s.say('Monument', 'INSUFFICIENT. AGAIN. (The monument is patient. It has had 3,000 years of practice.)', 3.5);
-      await s.wait(2.5);
+      await s.cut([{ who: 'Monument', text: 'INSUFFICIENT. AGAIN. (The monument is patient. It has had 3,000 years of practice.)' }]);
     }
   }
   run.passives.sealed = false;
   s.forcedWeapon = null;
-  await s.wait(2.5);
+  await s.beat();
 
   // Trial 2: Soul of Slaughter.
-  s.objective('TRIAL 2: Soul of Slaughter. Defeat the Lord Ancient Bone Guardian (Lv 50)');
+  await s.chapter('Trial Two', 'Soul of Slaughter');
   const guardian = s.spawn('guardian', 1600, 650);
+  await s.cut([
+    { who: 'Monument', text: 'DEFEAT THE LORD ANCIENT BONE GUARDIAN. LEVEL FIFTY. GRANDMASTER TIER.', focus: guardian },
+    { who: 'Jin', text: '(It still has a "shoot here" sticker.)', focus: me(s) },
+  ]);
+  s.objective('TRIAL 2: Soul of Slaughter. Defeat the Lord Ancient Bone Guardian (Lv 50)');
   s.bossBar(guardian);
-  s.say('Jin', '(Level 50, Grandmaster tier. It still has a "shoot here" sticker.)', 3.5);
   const t0 = s.t;
   await s.until(() => !guardian.alive);
-  s.say('Monument', `${Math.round(s.t - t0)} SECONDS. ...GRANTED: SOUL OF SLAUGHTER.`, 3.5);
+  const secs = Math.round(s.t - t0);
+  if (secs < 45) award('speedSlaughter');
   await s.cleared();
-  await s.wait(2.5);
+  await s.beat(1.5);
+  await s.cut([{ who: 'Monument', text: `${secs} SECONDS. ...GRANTED: SOUL OF SLAUGHTER.` }]);
+  await s.beat();
 
   // Trial 3: the question.
+  await s.chapter('Trial Three', 'The Final Question');
   s.objective('TRIAL 3: The Final Question');
   let note: string | undefined;
   for (;;) {
@@ -254,38 +372,157 @@ async function act5(s: ActScene): Promise<void> {
     if (pick === TRIAL3_CORRECT) break;
     note = TRIAL3_WRONG[pick];
   }
-  s.say('Jin', 'The will of the one who holds it. A gun that refuses to miss is just a promise with a trigger.', 4.5);
-  await s.wait(3);
+  await s.cut([{ who: 'Jin', text: 'The will of the one who holds it. A gun that refuses to miss is just a promise with a trigger.' }]);
   run.spiritGunner = true;
   run.progression.cap = 60;
   const ni = run.owned.indexOf('nova');
   if (ni >= 0) run.owned[ni] = 'silver'; else run.owned.push('silver');
   run.weapon = 'silver';
   s.flashBanner('F-RANK SHATTERS  ->  SPIRIT GUNNER', 'Level cap 60. Instinctive Shot: aim snaps to targets. Nova evolves into SILVER SOUL.');
-  s.say('SYSTEM', 'DING! Class evolved: Spirit Gunner (Unique Inheritance). Silver Soul acquired.', 4);
-  await s.wait(4.5);
+  await s.wait(4);
+  await s.cut([{ who: 'SYSTEM', text: 'DING! Class evolved: Spirit Gunner (Unique Inheritance). Silver Soul acquired.' }]);
+  await s.beat();
 
   // Finale.
-  s.objective('The Showdown');
-  s.say('Uncle Harlow', 'There he is! Elites, KILL HIM and take the treasure!', 3);
+  await s.chapter('Finale', 'The Showdown');
+  await s.cut([
+    { who: 'Uncle Harlow', text: 'There he is! Elites, KILL HIM and take the treasure!', focus: { x: 1700, y: 650 } },
+    { who: 'Jin', text: '(Twelve family elites. I used to carry their bags.)', focus: me(s) },
+  ]);
+  s.objective('The Showdown: the Harlow family elites');
   for (let i = 0; i < 12; i++) s.spawn('elite');
   await s.cleared();
+  await s.beat();
   const warden = s.spawn('warden', 1700, 650);
   const uncle = s.spawn('uncle', 1900, 650);
   uncle.invulnerable = true;
   const guards = [s.spawn('bodyguard', 1820, 590), s.spawn('bodyguard', 1820, 710)];
   warden.invulnerable = true;
+  await s.cut([
+    { who: 'Grave Warden', text: 'Hold. Jin Rowe. Join the Night Crows. You will be my vice leader.', focus: warden },
+    { who: 'Jin', text: 'If you can beat me, I\'ll consider joining. Not as vice leader. As the leader.', focus: me(s) },
+    { who: 'Uncle Harlow', text: '*hides behind his bodyguards, exactly like ten years ago*', focus: uncle },
+  ]);
+  s.objective('The Showdown: the Grave Warden, his Crows and the bodyguards');
   s.bossBar(warden);
-  s.say('Grave Warden', 'Hold. Jin Rowe. Join the Night Crows. You will be my vice leader.', 4);
-  await s.wait(4);
-  s.say('Jin', 'If you can beat me, I\'ll consider joining. Not as vice leader. As the leader.', 4);
-  await s.wait(3);
   warden.invulnerable = false;
   const crows = [0, 1, 2, 3].map(() => { const [x, y] = s.ringPoint(s.px, s.py, 8 * M); return s.spawn('crow', x, y); });
-  s.say('Uncle Harlow', '*hides behind his bodyguards, exactly like ten years ago*', 3.5);
   await s.until(() => !warden.alive && crows.every((c) => !c.alive) && guards.every((g) => !g.alive));
-  s.say('Jin', '(Night Crows: under new management.)', 3);
-  await s.wait(3);
+  await s.beat(1.5);
+  await s.cut([{ who: 'Jin', text: '(Night Crows: under new management.)' }]);
+  await s.wait(1);
 }
 
-export const ACT_SCRIPTS: Record<number, (s: ActScene) => Promise<void>> = { 1: act1, 2: act2, 3: act3, 4: act4, 5: act5 };
+// ---------------------------------------------------------------- Bonus chapter: the S-rank Exam
+
+async function act6(s: ActScene): Promise<void> {
+  run.passives.sealed = false;
+  await s.chapter('BONUS CHAPTER', 'The Association\'s S-rank Exam');
+  await s.cut([
+    { who: 'Examiner Vos', text: 'Jin Rowe. Officially F-rank. Unofficially, a problem. The Association tests its problems.' },
+    { who: 'Jin', text: '(Paperwork with extra steps. Fine.)' },
+    { who: 'Examiner Vos', text: 'Exam rules. The Association Limiter caps your damage stacks at double. And my examiners have no weak spots to glow at.' },
+    { who: 'Jin', text: '(So: no cheat stickers, and the maths is capped. A fair fight. How rude.)' },
+    { who: 'Examiner Vos', text: 'Three rounds. No breaks. Begin.' },
+  ]);
+  run.passives.damageCap = EXAM_DAMAGE_CAP;
+
+  await s.chapter('Round 1', 'The Gauntlet');
+  s.objective('S-RANK EXAM  Round 1: the Gauntlet');
+  await Promise.all([s.stream('crow', 8, 0.6), s.stream('elite', 14, 0.9), s.stream('bodyguard', 4, 0.3)]);
+  await s.cleared();
+  await s.beat();
+
+  await s.chapter('Round 2', 'Family Matters');
+  const cel = s.spawn('celeste', 1700, 650);
+  await s.cut([
+    { who: 'Celeste', text: 'Jin! Mother says if I beat you, the Association gives us the house back!', focus: cel },
+    { who: 'Jin', text: '(Nobody told her the house is evidence now.)', focus: me(s) },
+    { who: 'Celeste', text: 'Frost Lance! I trained for MONTHS!', focus: cel },
+  ]);
+  s.objective('S-RANK EXAM  Round 2: Celeste Harlow, S-rank (her lances slow you)');
+  s.bossBar(cel);
+  const guards = async () => {
+    while (cel.alive) {
+      await s.wait(12);
+      if (!cel.alive) break;
+      for (let i = 0; i < 3; i++) s.spawn('elite');
+      s.say('Celeste', 'Family elites! Protect your young miss!', 2.5);
+    }
+  };
+  void guards();
+  await s.until(() => !cel.alive);
+  await s.cleared();
+  await s.beat(1.5);
+  await s.cut([
+    { who: 'Celeste', text: '...This isn\'t over! I\'m telling Mother!', focus: me(s) },
+    { who: 'Jin', text: '(Your mother is under oath, Celeste. She is telling everyone everything.)' },
+  ]);
+  await s.beat();
+
+  await s.chapter('Round 3', 'The Iron Saint');
+  const vos = s.spawn('examiner', 1750, 650);
+  await s.cut([
+    { who: 'Examiner Vos', text: 'I am the exam. Level seventy. Iron Saint. I have failed four hundred S-rank candidates.', focus: vos },
+    { who: 'Jin', text: '(Four hundred and one is a nice number. Shame about the one.)', focus: me(s) },
+  ]);
+  s.objective('S-RANK EXAM  Round 3: Examiner Vos\nPaperwork phases at 66% and 33%: clear his assistants to break the seal');
+  s.bossBar(vos);
+  for (const at of [0.66, 0.33]) {
+    await s.until(() => !vos.alive || vos.hp <= vos.maxHp * at);
+    if (!vos.alive) break;
+    vos.invulnerable = true;
+    await s.cut([{ who: 'Examiner Vos', text: 'PAPERWORK PHASE. Assistants: file him.', focus: vos }]);
+    const helpers = [0, 1, 2, 3].map(() => { const [x, y] = s.ringPoint(s.px, s.py, 8 * M); return s.spawn('crow', x, y); });
+    helpers.push(s.spawn('bodyguard', vos.x - 80, vos.y), s.spawn('bodyguard', vos.x + 80, vos.y));
+    await s.until(() => helpers.every((h) => !h.alive));
+    vos.invulnerable = false;
+    s.say('Jin', '(Seal broken. Back to the exam.)', 2.5);
+  }
+  await s.until(() => !vos.alive);
+  await s.cleared();
+  run.passives.damageCap = null;
+  award('sExam');
+  if (!run.flags.usedCharm && run.score.kills < 600) award('sExamClean');
+  await s.beat(1.5);
+  await s.cut([
+    { who: 'Examiner Vos', text: '...Passed. I will write "S-rank" on the form. In pencil.' },
+    { who: 'Jin', text: '(Officially F-rank. Unofficially S-rank. In pencil. I can live with that.)' },
+  ]);
+  await s.wait(1);
+}
+
+// ---------------------------------------------------------------- Hunting Grounds (farming)
+
+const HUNT_LINES = [
+  '(Grinding. The oldest cheat in the book, and it is in every book.)',
+  '(Another wave. My trigger finger is filing for overtime.)',
+  '(Every kill makes the next act easier. Every kill also makes me smell worse.)',
+];
+
+export async function huntScript(s: ActScene): Promise<void> {
+  const mob = HUNT_MOBS[s.act] ?? HUNT_MOBS[1];
+  await s.chapter('HUNTING GROUNDS', `${s.arena.name}: endless waves. Leave any time with L or the LEAVE button.`);
+  let wave = 0;
+  const status = async () => {
+    for (;;) {
+      s.objective(`HUNTING GROUNDS   wave ${wave}   kills ${s.huntKills}   +${s.huntCredits.toLocaleString()} cr\nLeave any time: L or the LEAVE button`);
+      await s.wait(0.5);
+    }
+  };
+  void status();
+  for (;;) {
+    wave += 1;
+    const n = Math.min(HUNT.waveCap, HUNT.baseWave + HUNT.wavePlus * (wave - 1));
+    const hp = 1 + HUNT.hpScalePerWave * (wave - 1);
+    const jobs = [s.streamMix(mob.base, n, 4, hp)];
+    if (wave % HUNT.eliteEvery === 0) jobs.push(s.streamMix(mob.elite, Math.ceil(wave / HUNT.eliteEvery) * 2, 1, hp));
+    await Promise.all(jobs);
+    await s.cleared();
+    if (wave === 10) award('farmer');
+    if (wave % 3 === 0) s.say('Jin', HUNT_LINES[(wave / 3 - 1) % HUNT_LINES.length], 3);
+    await s.wait(HUNT.restBetween);
+  }
+}
+
+export const ACT_SCRIPTS: Record<number, (s: ActScene) => Promise<void>> = { 1: act1, 2: act2, 3: act3, 4: act4, 5: act5, 6: act6 };

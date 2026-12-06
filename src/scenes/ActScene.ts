@@ -1,7 +1,7 @@
 // One act of gameplay: arena, player, bullets, enemies, and the act script (acts.ts) driving it.
 import Phaser from 'phaser';
 import { ARENAS, type Arena, type Rect } from '../config/arenas';
-import {
+import { BEAT_PAUSE,
   BOSS, CAMERA_ZOOM, ENEMIES, M, PASSIVE_NUM, PLAYER, POISON, SLOW, STEALTH, STORM, TOUCH, WEAPONS,
   type EnemyKind, type WeaponId,
 } from '../config/balance';
@@ -16,9 +16,10 @@ import { Cooldown } from '../systems/Cooldown';
 import { FlowField } from '../systems/FlowField';
 import { Heat } from '../systems/Heat';
 import { PASSIVES } from '../systems/Passives';
-import { ACT_SCRIPTS, PASSIVE_LINES } from './acts';
+import { ACT_SCRIPTS, PASSIVE_LINES, huntScript } from './acts';
 import { ARENA_ART, ATLAS, ENEMY_ART, GUN_ART, HERO_FRAME, HERO_SCALE, PROJECTILE_ART } from '../config/art';
 import type { HudScene } from './HudScene';
+import type { CineData, CineLine } from './CineScene';
 import { H, tex, text, W } from './ui';
 
 const K = Phaser.Input.Keyboard.KeyCodes;
@@ -72,24 +73,38 @@ export class ActScene extends Phaser.Scene {
   private killLines = new Set<number>();
   private numIdx = 0;
   onEnemyKilled: ((e: Enemy) => void) | null = null;
+  /** True while a cutscene or chapter card plays: the simulation (and script time) is frozen. */
+  cine = false;
+  /** Hunting Grounds trip (farming), not a story act. */
+  hunt = false;
+  huntKills = 0;
+  huntCredits = 0;
+  /** HP lost this act (for no-damage achievements). */
+  hpLost = 0;
+  private lastHp = 0;
 
   constructor() { super('Act'); }
 
-  init(data: { act: number }): void {
+  init(data: { act: number; hunt?: boolean }): void {
     this.act = data.act;
+    this.hunt = !!data.hunt;
+    this.huntKills = 0; this.huntCredits = 0; this.hpLost = 0;
     this.arena = ARENAS[this.act];
     this.t = 0;
     this.enemies = []; this.bullets = []; this.shots = []; this.npcs = []; this.barrels = []; this.particles = []; this.nums = [];
     this.checks = []; this.decals = []; this.dead = false; this.finished = false; this.storm = false; this.forcedWeapon = null;
     this.heat = new Heat(); this.flowT = 0; this.fireCd = 0; this.invuln = 0; this.slowT = 0; this.poisonT = 0; this.dashT = 0;
     this.onEnemyKilled = null;
+    this.cine = false;
     this.killLines = new Set();
   }
 
   create(): void {
     run.act = this.act;
-    run.checkpoint();
+    if (!this.hunt) run.checkpoint();
+    else run.flags.farmed = true;
     run.hp = run.maxHp;
+    this.lastHp = run.hp;
     const a = this.arena;
     this.cameras.main.setBackgroundColor(0x050505);
     this.cameras.main.setBounds(-200, -200, a.w + 400, a.h + 400);
@@ -114,6 +129,7 @@ export class ActScene extends Phaser.Scene {
     const slots = ['ONE', 'TWO', 'THREE', 'FOUR'];
     slots.forEach((k, i) => kb.on(`keydown-${k}`, () => this.selectWeapon(i)));
     kb.on('keydown-SPACE', () => this.dash());
+    kb.on('keydown-L', () => this.leaveHunt());
     kb.on('keydown-Q', () => this.selectWeapon((run.owned.indexOf(run.weapon) + 1) % run.owned.length));
     this.input.on('wheel', (_p: unknown, _o: unknown, _dx: number, dy: number) => {
       const i = run.owned.indexOf(run.weapon);
@@ -126,10 +142,11 @@ export class ActScene extends Phaser.Scene {
     bus.emit('objective', { text: a.name });
     this.events.once('shutdown', () => {
       this.checks = [];
+      for (const k of ['Wheel', 'Cine', 'Choice']) if (this.scene.isActive(k) || this.scene.isPaused(k)) this.scene.stop(k);
       this.scene.stop('Hud');
     });
     // Script
-    const script = ACT_SCRIPTS[this.act];
+    const script = this.hunt ? huntScript : ACT_SCRIPTS[this.act];
     script(this).then(() => this.complete()).catch((e) => { if (e !== 'cancel') console.error(e); });
   }
 
@@ -203,6 +220,47 @@ export class ActScene extends Phaser.Scene {
 
   objective(s: string): void { bus.emit('objective', { text: s }); }
 
+  /** A movie moment: letterbox, portrait dialogue, camera moves to each line's focus. Everything else freezes. */
+  cut(lines: CineLine[]): Promise<void> { return this.runCine({ lines }); }
+
+  /** A chapter title card between plots of the same act. */
+  chapter(title: string, sub?: string): Promise<void> { return this.runCine({ lines: [], card: { title, sub } }); }
+
+  private async runCine(d: { lines: CineLine[]; card?: { title: string; sub?: string } }): Promise<void> {
+    // Never stack on the wheel: let level-up spins finish first.
+    await this.until(() => !run.pendingWheel.length && !this.scene.isActive('Wheel'));
+    if (this.dead || this.finished) return;
+    return new Promise((res) => {
+      this.cine = true;
+      this.scene.setVisible(false, 'Hud');
+      const cam = this.cameras.main;
+      let moved = false;
+      this.scene.launch('Cine', {
+        ...d,
+        onLine: (l: CineLine) => {
+          if (!l.focus) return;
+          moved = true;
+          cam.stopFollow();
+          cam.pan(l.focus.x, l.focus.y, 700, 'Sine.easeInOut', true);
+        },
+        onDone: () => {
+          const back = () => {
+            cam.startFollow(this.playerSprite, true, 0.15, 0.15);
+            this.cine = false;
+            if (!this.dead && !this.finished) this.scene.setVisible(true, 'Hud');
+            res();
+          };
+          if (moved) cam.pan(this.px, this.py, 450, 'Sine.easeInOut', true, (_c: unknown, p: number) => { if (p >= 1) back(); });
+          else back();
+        },
+      } satisfies CineData);
+      this.scene.bringToTop('Cine');
+    });
+  }
+
+  /** A short breather after a beat, so plots do not run into each other. */
+  beat(sec = BEAT_PAUSE): Promise<void> { return this.wait(sec); }
+
   spawn(kind: EnemyKind, x?: number, y?: number, hpScale = 1): Enemy {
     let sx = x; let sy = y;
     if (sx === undefined || sy === undefined) [sx, sy] = this.edgePoint();
@@ -230,6 +288,14 @@ export class ActScene extends Phaser.Scene {
     for (let i = 0; i < count; i++) {
       const p = at?.();
       this.spawn(kind, p?.[0], p?.[1]);
+      await this.wait(1 / perSec);
+    }
+  }
+
+  /** Spawn a random mix of kinds over time, with an HP scale (Hunting Grounds). */
+  async streamMix(kinds: EnemyKind[], count: number, perSec: number, hpScale = 1): Promise<void> {
+    for (let i = 0; i < count; i++) {
+      this.spawn(kinds[Math.floor(Math.random() * kinds.length)], undefined, undefined, hpScale);
       await this.wait(1 / perSec);
     }
   }
@@ -286,6 +352,13 @@ export class ActScene extends Phaser.Scene {
     if (this.dead || this.finished) return;
     if (portraitPhone()) { touch.move = null; touch.aim = null; return; }
     const dt = Math.min(0.05, dms / 1000);
+    if (this.cine) {
+      // Frozen world: no script time, no AI, no damage. Only idle visuals.
+      this.updateNpcs(dt);
+      for (const e of this.enemies) if (e.alive) this.placeSprite(e, 0, dt);
+      this.updateFx(dt);
+      return;
+    }
     this.t += dt;
     // Script checks
     if (this.checks.length) {
@@ -312,6 +385,8 @@ export class ActScene extends Phaser.Scene {
       if (!b.alive) this.bossBar(null);
     }
     (this.scene.get('Hud') as HudScene).heat = this.heat.value;
+    if (run.hp < this.lastHp) this.hpLost += this.lastHp - run.hp;
+    this.lastHp = run.hp;
     if (run.hp <= 0) this.die();
   }
 
@@ -397,7 +472,7 @@ export class ActScene extends Phaser.Scene {
       if (l === 0 && mv.mag > 0) { vx = mv.x; vy = mv.y; }
       const l2 = Math.hypot(vx, vy);
       if (l2 > 0) {
-        const sp = PLAYER.speed * run.passives.speedMult() * (this.slowT > 0 ? SLOW.mult : 1);
+        const sp = PLAYER.speed * run.passives.speedMult() * run.gear.mult('speed') * (this.slowT > 0 ? SLOW.mult : 1);
         const k = l > 0 ? 1 / l : 1; // keyboard: unit speed; stick: analog
         vx = vx * k * sp; vy = vy * k * sp;
       }
@@ -438,7 +513,7 @@ export class ActScene extends Phaser.Scene {
       this.fire(ang);
       this.fireCd = 1 / (w.rate * run.passives.fireRateMult());
       if (wid === 'pump') {
-        this.heat.onShot(w.heatPerShot);
+        this.heat.onShot(w.heatPerShot * run.gear.mult('heat'));
         if (!this.heat.canFire()) this.say('Jin', inSewage ? 'Barrel too hot. Dunking it in the sewage. Hiss.' : 'Barrel too hot. (Sewage cools it faster. Gross, but efficient.)', 2.5);
       }
     }
@@ -460,8 +535,8 @@ export class ActScene extends Phaser.Scene {
   private fire(ang: number): void {
     const w = WEAPONS[this.currentWeapon()];
     const ps = run.passives;
-    const range = w.range * ps.rangeMult();
-    const dmg = w.damage * ps.damageMult();
+    const range = w.range * ps.rangeMult() * run.gear.mult('range');
+    const dmg = w.damage * ps.damageMult() * run.gear.mult('damage');
     for (let i = 0; i < w.pellets; i++) {
       const a = ang + (w.pellets > 1 ? (i / (w.pellets - 1) - 0.5) * w.spread : (Math.random() - 0.5) * w.spread) + (Math.random() - 0.5) * 0.04;
       const sx = this.px; const sy = this.py;
@@ -568,6 +643,7 @@ export class ActScene extends Phaser.Scene {
     if (!byRival) {
       bus.emit('enemyKilled', { id: e.id, kind: e.kind, level: def.level, xp, credits, boss: !!def.boss, stolen, x: e.x, y: e.y });
       if (stolen) bus.emit('steal', { kind: e.kind });
+      if (this.hunt) { this.huntKills += 1; this.huntCredits += credits; }
     }
     this.puff(e.x, e.y, def.color, def.boss ? 60 : 8);
     this.decal(e);
@@ -720,7 +796,7 @@ export class ActScene extends Phaser.Scene {
         default: break;
       }
       // Boss vital spot (visible with Weakness Gaze)
-      if (def.boss && e.vitalSprite) {
+      if (def.boss && e.vitalSprite && !def.noVital) {
         e.vitalT -= dt;
         if (e.vitalT <= 0) {
           e.vitalOn = !e.vitalOn;
@@ -1019,6 +1095,22 @@ export class ActScene extends Phaser.Scene {
   // ---------- End states ----------
 
   private die(): void {
+    if (run.gear.use('charm')) {
+      run.flags.usedCharm = true;
+      run.hp = run.maxHp;
+      this.invuln = 2.5;
+      this.cameras.main.flash(500, 255, 120, 120);
+      this.say('Jin', '(The Revive Charm crumbles. Death: postponed. Receipt: kept.)', 3.5);
+      return;
+    }
+    if (this.hunt) {
+      this.dead = true;
+      this.checks = [];
+      run.hp = run.maxHp;
+      text(this, W / 2, H / 2, 'Dragged back to the mall', 40, '#ff8080', { fontStyle: 'bold', stroke: '#000', strokeThickness: 6 }).setOrigin(0.5).setScrollFactor(0).setDepth(21);
+      this.time.delayedCall(1800, () => this.scene.start('Shop'));
+      return;
+    }
     this.dead = true;
     this.checks = [];
     this.add.rectangle(W / 2, H / 2, W * 2, H * 2, 0x000000, 0.6).setScrollFactor(0).setDepth(20);
@@ -1026,8 +1118,19 @@ export class ActScene extends Phaser.Scene {
     text(this, W / 2, H / 2 + 40, '(F-rank, officially.) Restarting the act...', 22, '#cccccc').setOrigin(0.5).setScrollFactor(0).setDepth(21);
     this.time.delayedCall(2200, () => {
       run.restoreCheckpoint();
+      run.flags.died = true;
       this.scene.restart({ act: this.act });
     });
+  }
+
+  /** Leave the Hunting Grounds: back to the mall, keeping everything earned. */
+  leaveHunt(): void {
+    if (!this.hunt || this.dead || this.finished || this.cine || this.scene.isActive('Wheel')) return;
+    this.finished = true;
+    this.checks = [];
+    run.hp = run.maxHp;
+    this.cameras.main.fadeOut(400);
+    this.time.delayedCall(420, () => this.scene.start('Shop'));
   }
 
   private complete(): void {

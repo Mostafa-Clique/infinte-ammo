@@ -74,8 +74,40 @@ export const HEAT = {
   overheatLockout: 1.2, // s with no firing once heat hits 1
 };
 
-export const SHOP_ITEMS = {
-  suit: { name: 'Tactical Suit (+30 max HP)', price: 5000, maxHp: 30 },
+/** Gear in the Awakened Mall. Stats add up: damage 0.15 = +15% gun damage. heat < 0 = pump heats slower.
+ *  NEW 2026-12-06 (Mostafa: more shop choices). */
+export type GearStat = 'damage' | 'range' | 'speed' | 'heat' | 'maxHp';
+export interface GearDef {
+  id: string; name: string; desc: string; price: number; icon: string; minAct: number;
+  stats: Partial<Record<GearStat, number>>;
+  /** Consumable: bought again after use, at most `max` held. */
+  consumable?: boolean; max?: number;
+}
+export const SHOP_ITEMS: GearDef[] = [
+  { id: 'suit', name: 'Tactical Suit', desc: '+30 max HP', price: 5000, icon: 'icons/armour', minAct: 1, stats: { maxHp: 30 } },
+  { id: 'cooler', name: 'Cryo Sleeve', desc: 'Rusty Pump heats 40% slower', price: 3000, icon: 'icons/evocations', minAct: 1, stats: { heat: -0.4 } },
+  { id: 'boots', name: 'Sprint Boots', desc: '+12% move speed', price: 15000, icon: 'icons/status_hasted', minAct: 1, stats: { speed: 0.12 } },
+  { id: 'barrel', name: 'Long Barrel', desc: '+15% range, every gun', price: 20000, icon: 'icons/crossbows', minAct: 1, stats: { range: 0.15 } },
+  { id: 'hollow', name: 'Hollow Points', desc: '+15% damage, every gun', price: 40000, icon: 'icons/status_might', minAct: 2, stats: { damage: 0.15 } },
+  { id: 'plates', name: 'Ceramic Plates', desc: '+80 max HP', price: 80000, icon: 'icons/shields', minAct: 2, stats: { maxHp: 80 } },
+  { id: 'charm', name: 'Revive Charm', desc: 'Cheat death once: back up at full HP', price: 30000, icon: 'icons/status_heart', minAct: 1, stats: {}, consumable: true, max: 1 },
+];
+
+/** Hunting Grounds (optional farming between acts). NEW 2026-12-06. */
+export const HUNT = {
+  baseWave: 10,        // enemies in the first wave
+  wavePlus: 4,         // more each wave
+  waveCap: 40,
+  eliteEvery: 3,       // every Nth wave adds tougher mobs
+  restBetween: 3,      // s between waves
+  hpScalePerWave: 0.06,
+};
+
+/** Which enemies each Hunting Grounds area sends (by act). */
+export const HUNT_MOBS: Record<number, { base: EnemyKind[]; elite: EnemyKind[] }> = {
+  1: { base: ['goblin', 'goblin', 'goblinWarrior'], elite: ['goblinWarrior'] },
+  2: { base: ['worker', 'worker', 'spiderling'], elite: ['spinner', 'poison'] },
+  3: { base: ['thug'], elite: ['elite'] },
 };
 
 export const STEAL_THRESHOLD = 0.3; // single hit >= 30% of max HP claims everything
@@ -101,7 +133,8 @@ export type EnemyKind =
   | 'worker' | 'spinner' | 'poison' | 'general' | 'twin' | 'queen' | 'spiderling'
   | 'thug' | 'tiger' | 'ghostHand' | 'clone' | 'bloodRaven'
   | 'boneBeast'
-  | 'target' | 'guardian' | 'elite' | 'crow' | 'warden' | 'bodyguard' | 'uncle';
+  | 'target' | 'guardian' | 'elite' | 'crow' | 'warden' | 'bodyguard' | 'uncle'
+  | 'celeste' | 'examiner';
 
 export type Behaviour = 'chase' | 'ranged' | 'charger' | 'stealth' | 'summoner' | 'static' | 'hopper' | 'coward';
 
@@ -123,6 +156,8 @@ export interface EnemyDef {
   projRadius?: number;
   slows?: boolean;
   poisons?: boolean;
+  /** Weakness Gaze shows no vital spot (bonus exam bosses). */
+  noVital?: boolean;
 }
 
 export const ENEMIES: Record<EnemyKind, EnemyDef> = {
@@ -148,6 +183,9 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
   crow:            { name: 'Night Crow', hp: 900, speed: 4.4 * M, damage: 22, radius: 13, xp: 30, credits: 20000, level: 35, color: 0x202030, behaviour: 'stealth' },
   warden:          { name: 'Grave Warden', hp: 9000, speed: 3.2 * M, damage: 36, radius: 22, xp: 0, credits: 0, level: 48, color: 0x101018, behaviour: 'charger', boss: true, armour: 30 },
   bodyguard:       { name: 'Bodyguard', hp: 1500, speed: 1.8 * M, damage: 20, radius: 18, xp: 20, credits: 0, level: 30, color: 0x505050, behaviour: 'chase', armour: 10 },
+  // Bonus chapter (NEW 2026-12-06): the Association's S-rank Exam.
+  celeste:         { name: 'Celeste Harlow, S-rank', hp: 30000, noVital: true, speed: 3.2 * M, damage: 22, radius: 15, xp: 0, credits: 0, level: 45, color: 0xc0e8ff, behaviour: 'ranged', boss: true, fireRate: 1.6, projSpeed: 360, projRadius: 12, slows: true },
+  examiner:        { name: 'Examiner Vos, the Iron Saint', hp: 90000, noVital: true, speed: 2.3 * M, damage: 45, radius: 30, xp: 0, credits: 0, level: 70, color: 0xb0b0c8, behaviour: 'charger', boss: true, armour: 40 },
   uncle:           { name: 'Uncle Harlow', hp: 999999, speed: 2.0 * M, damage: 0, radius: 16, xp: 0, credits: 0, level: 40, color: 0x2a6a9a, behaviour: 'coward' },
 };
 
@@ -188,3 +226,14 @@ export const TOUCH = {
   fontScale: 1.5,     // small text grows on touch screens
   cameraZoom: 1.5,    // closer than desktop so 32 px sprites read on a phone
 };
+
+/** The cheat wheel overlay (doughnut). */
+export const WHEEL = { inner: 74, outer: 222, labelSize: 17, spinMs: 1700, settleMs: 500, readLockMs: 500 };
+
+/** In-act cutscenes: letterbox height (px), chapter card time, typewriter speed, auto-advance holds. */
+export const CINE = { bar: 64, cardMs: 2800, charsPerSec: 45, minHold: 2.4, holdPerChar: 0.04 };
+/** Breather after a plot beat inside an act (s). */
+export const BEAT_PAUSE = 2.5;
+
+/** Bonus exam: the Association Limiter caps Damage Amplification at this multiplier. NEW 2026-12-06. */
+export const EXAM_DAMAGE_CAP = 2;

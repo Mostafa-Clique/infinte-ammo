@@ -5,6 +5,10 @@ import { bus } from '../core/events';
 import { run } from '../core/RunState';
 import { bar, H, panel, text, W } from './ui';
 import { ATLAS, GUN_ART, PORTRAIT } from '../config/art';
+import type { ActScene } from './ActScene';
+
+/** LEAVE button for the Hunting Grounds (screen px). */
+const LEAVE = { x: W - 120, y: 132, w: 180, h: 46 };
 
 interface Caption { who?: string; text: string; time: number }
 
@@ -66,9 +70,28 @@ export class HudScene extends Phaser.Scene {
       bus.on('bossBar', (b) => { this.boss = b; }),
       bus.on('objective', (o) => this.objText.setText(o.text)),
       bus.on('playerDamaged', (d) => { if (!d.blocked) this.flash = 0.25; }),
+      bus.on('achievement', (a) => this.toast(a.name)),
     ];
     this.events.once('shutdown', () => { this.unsub.forEach((u) => u()); touch.move = null; touch.aim = null; });
     this.setupTouch();
+    const act = this.scene.get('Act') as ActScene;
+    if (act.hunt) {
+      const lg = this.add.graphics();
+      panel(lg, LEAVE.x - LEAVE.w / 2, LEAVE.y - LEAVE.h / 2, LEAVE.w, LEAVE.h, 0.9, 0x60c060);
+      text(this, LEAVE.x, LEAVE.y, 'LEAVE (L)', 18, '#90e090', { fontStyle: 'bold' }).setOrigin(0.5);
+      this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
+        if (Math.abs(p.x - LEAVE.x) < LEAVE.w / 2 && Math.abs(p.y - LEAVE.y) < LEAVE.h / 2) act.leaveHunt();
+      });
+    }
+  }
+
+  /** Achievement pop-up. */
+  private toast(name: string): void {
+    const g = this.add.graphics().setDepth(20);
+    panel(g, W / 2 - 230, 150, 460, 58, 0.95, 0xf0c040);
+    const a = text(this, W / 2, 166, 'ACHIEVEMENT', 13, '#f0c040', { fontStyle: 'bold' }).setOrigin(0.5).setDepth(21);
+    const b = text(this, W / 2, 190, name, 20, '#ffffff', { fontStyle: 'bold' }).setOrigin(0.5).setDepth(21);
+    this.tweens.add({ targets: [g, a, b], alpha: 0, delay: 3200, duration: 600, onComplete: () => { g.destroy(); a.destroy(); b.destroy(); } });
   }
 
   private touchLabels: Phaser.GameObjects.Text[] = [];
@@ -82,6 +105,7 @@ export class HudScene extends Phaser.Scene {
     const inBtn = (p: Phaser.Input.Pointer, c: { x: number; y: number; r: number }) => Math.hypot(p.x - c.x, p.y - c.y) <= c.r + 10;
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
       if (!touch.enabled || !p.wasTouch) return;
+      if (Math.abs(p.x - LEAVE.x) < LEAVE.w / 2 && Math.abs(p.y - LEAVE.y) < LEAVE.h / 2 && (this.scene.get('Act') as ActScene).hunt) return;
       if (inBtn(p, b)) { touch.dashQueued = true; return; }
       if (inBtn(p, sw)) { touch.switchQueued = true; return; }
       const st = { id: p.id, ox: p.x, oy: p.y, x: p.x, y: p.y };
@@ -197,8 +221,10 @@ export class HudScene extends Phaser.Scene {
       this.objText.setY(72);
     } else { this.bossText.setText(''); this.skull.setVisible(false); this.objText.setY(touch.enabled ? 100 : 16); }
     // Captions
-    if (this.capLeft > 0) this.capLeft -= dt;
-    if (this.capLeft <= 0) {
+    // Overlays (wheel, choice, cutscene) hold the caption queue so no line is lost behind them.
+    const held = ['Wheel', 'Choice', 'Cine'].some((k) => this.scene.isActive(k));
+    if (this.capLeft > 0 && !held) this.capLeft -= dt;
+    if (this.capLeft <= 0 && !held) {
       const c = this.captions.shift();
       if (c) {
         const pf = c.who ? PORTRAIT[c.who] : undefined;

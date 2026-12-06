@@ -1,5 +1,6 @@
 // Everything that survives between scenes. Systems are wired here, through the bus.
-import { LEVEL_UP_HEAL, PASSIVE_NUM, PLAYER, XP_TABLE, type WeaponId } from '../config/balance';
+import { LEVEL_UP_HEAL, PASSIVE_NUM, PLAYER, SHOP_ITEMS, XP_TABLE, type WeaponId } from '../config/balance';
+import { Gear } from '../systems/Gear';
 import { Barrier } from '../systems/Barrier';
 import { Passives, PASSIVES } from '../systems/Passives';
 import { Progression } from '../systems/Progression';
@@ -11,6 +12,7 @@ export class RunState {
   passives = new Passives();
   barrier = new Barrier();
   score = new Score();
+  gear = new Gear(SHOP_ITEMS);
   hp = PLAYER.maxHp;
   maxHp = PLAYER.maxHp;
   credits = 325;
@@ -106,7 +108,7 @@ export class RunState {
     return {
       prog: this.progression.snapshot(), passives: this.passives.snapshot(), score: this.score.snapshot(),
       layers: this.barrier.layers, peak: this.barrier.peak, hp: this.hp, maxHp: this.maxHp, credits: this.credits,
-      owned: [...this.owned], weapon: this.weapon, act: this.act, spirit: this.spiritGunner, flags: { ...this.flags },
+      owned: [...this.owned], weapon: this.weapon, act: this.act, spirit: this.spiritGunner, flags: { ...this.flags }, gear: this.gear.snapshot(),
     };
   }
 
@@ -118,6 +120,7 @@ export class RunState {
     this.hp = s.maxHp; this.maxHp = s.maxHp; this.credits = s.credits;
     this.owned = [...s.owned]; this.weapon = s.weapon; this.act = s.act; this.spiritGunner = s.spirit;
     this.flags = { ...s.flags };
+    this.gear.restore(s.gear);
     this.pendingWheel = [];
   }
 

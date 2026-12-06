@@ -49,4 +49,11 @@ export const ARENAS: Record<number, Arena> = {
     barrels: [],
     start: [300, 650],
   },
+  6: {
+    name: 'Association Exam Hall', w: 2200, h: 1300, floor: 0x1a1c22, wall: 0x4a4a58,
+    walls: [[500, 280, 90, 90], [500, 930, 90, 90], [1050, 200, 100, 220], [1050, 880, 100, 220], [1600, 280, 90, 90], [1600, 930, 90, 90]],
+    pools: [],
+    barrels: [],
+    start: [300, 650],
+  },
 };

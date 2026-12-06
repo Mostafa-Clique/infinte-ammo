@@ -3,6 +3,9 @@ import { flow } from '../core/flow';
 import { touch } from '../core/touch';
 import { button, H, tex, text, W } from './ui';
 import { ATLAS } from '../config/art';
+import { achievements } from '../core/achieve';
+import { ACHIEVEMENTS } from '../systems/Achievements';
+import { canOfferInstall, hasPrompt, isIOS, promptInstall } from '../core/install';
 
 export class TitleScene extends Phaser.Scene {
   constructor() { super('Title'); }
@@ -31,6 +34,21 @@ export class TitleScene extends Phaser.Scene {
       button(this, W / 2 + 470, 60, 'Fullscreen', () => { try { if (!this.scale.isFullscreen) this.scale.startFullscreen(); } catch { /* the frame may refuse */ } }, 240);
     } else {
       text(this, W / 2, 375, 'WASD move   Mouse aim   Hold left click fire   Space dash   1-4 weapons   E / click advance', 16, '#888888').setOrigin(0.5);
+    }
+    if (achievements.count()) text(this, 24, 24, `Achievements ${achievements.count()} / ${ACHIEVEMENTS.length}`, 15, '#f0c040', { fontStyle: 'bold' });
+    // Install as an app (only where the game runs as its own page, not inside a viewer frame).
+    if (canOfferInstall()) {
+      const iy = touch.enabled ? 440 : 420;
+      const offer = () => {
+        const b = button(this, W / 2, iy, 'Install as an app', async () => { if (await promptInstall()) { b.t.setText('Installed: open it from your home screen'); } }, 360);
+      };
+      if (hasPrompt()) offer();
+      else if (!isIOS()) {
+        // Chrome announces installability a moment after load.
+        const ev = this.time.addEvent({ delay: 500, loop: true, callback: () => { if (hasPrompt()) { ev.remove(); offer(); } } });
+      } else {
+        text(this, W / 2, iy, 'Install: tap Share, then "Add to Home Screen"', 16, '#9ad0ff').setOrigin(0.5);
+      }
     }
     text(this, W / 2, 690, 'A silly single-player prototype. No goblins were paid fairly.   Art: Dungeon Crawl Stone Soup tiles and Kenney (CC0)', 13, '#666666').setOrigin(0.5);
   }

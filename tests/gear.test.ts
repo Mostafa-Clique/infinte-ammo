@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'vitest';
+import { Gear } from '../src/systems/Gear';
+import { Achievements, type KeyValueStore } from '../src/systems/Achievements';
+import { SHOP_ITEMS } from '../src/config/balance';
+
+describe('Gear', () => {
+  it('buys once, sums stats and respects act gates', () => {
+    const g = new Gear(SHOP_ITEMS);
+    expect(g.buy('hollow', 1e6, 1)).toBeNull(); // act 2+
+    expect(g.buy('barrel', 25000, 1)).toBe(5000);
+    expect(g.buy('barrel', 25000, 1)).toBeNull();
+    expect(g.mult('range')).toBeCloseTo(1.15);
+    expect(g.buy('suit', 5000, 1)).toBe(0);
+    expect(g.total('maxHp')).toBe(30);
+  });
+  it('consumables stack to max and are used up', () => {
+    const g = new Gear(SHOP_ITEMS);
+    expect(g.buy('charm', 1e6, 1)).not.toBeNull();
+    expect(g.canBuy('charm', 1e6, 1)).toBe(false);
+    expect(g.use('charm')).toBe(true);
+    expect(g.has('charm')).toBe(false);
+    expect(g.use('charm')).toBe(false);
+  });
+});
+
+describe('Achievements', () => {
+  it('unlocks once and persists through the store', () => {
+    const mem = new Map<string, string>();
+    const store: KeyValueStore = { get: (k) => mem.get(k) ?? null, set: (k, v) => { mem.set(k, v); } };
+    const a = new Achievements(store);
+    expect(a.unlock('thief')).toBe(true);
+    expect(a.unlock('thief')).toBe(false);
+    expect(a.unlock('nope')).toBe(false);
+    expect(new Achievements(store).has('thief')).toBe(true);
+  });
+  it('survives a throwing store', () => {
+    const bad: KeyValueStore = { get: () => { throw new Error('blocked'); }, set: () => { throw new Error('blocked'); } };
+    const a = new Achievements(bad);
+    expect(a.unlock('farmer')).toBe(true);
+    expect(a.has('farmer')).toBe(true);
+  });
+});
+
+import { Passives } from '../src/systems/Passives';
+describe('Association Limiter', () => {
+  it('caps damage amplification and clears on restore', () => {
+    const p = new Passives();
+    for (let i = 0; i < 3; i++) p.unlockNext();
+    for (let i = 0; i < 400; i++) p.onKill();
+    expect(p.damageMult()).toBeGreaterThan(4);
+    p.damageCap = 2;
+    expect(p.damageMult()).toBe(2);
+    p.restore(p.snapshot());
+    expect(p.damageCap).toBeNull();
+  });
+});

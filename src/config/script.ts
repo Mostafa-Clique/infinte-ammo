@@ -106,3 +106,18 @@ export const ENDING: StoryPage[] = [
   { who: 'Jin', text: '(Inheritance: claimed. Night Crows: under new management. Ruins map: still in my pocket.)' },
   { who: 'Jin', text: '(Officially, I\'m still F-rank. I\'ll let them keep the paperwork.)' },
 ];
+
+// Bonus chapter (NEW 2026-12-06): the Association's S-rank Exam, unlocked after the ending.
+export const SEXAM_INTRO: StoryPage[] = [
+  { who: 'Association', text: 'Mr. Rowe. After the Harlow hearing, the Association would like to... re-evaluate your rank.', bg: 0x14161c },
+  { who: 'Jin', text: '(They want to know why an F-rank ended a family, a gang and the Night Crows in one week. Fair question.)' },
+  { who: 'Celeste', text: '*arrives with a lawyer* I am entering the exam too. If I beat him, the house is ours again!' },
+  { who: 'Jin', text: '(The house is evidence. Nobody has told her. I am not going to be the one.)' },
+];
+
+export const SEXAM_OUTRO: StoryPage[] = [
+  { who: 'Association', text: 'Result: PASS. Rank on file: F. Rank in pencil: S. Please do not ask us to explain.', bg: 0x14161c },
+  { who: 'Celeste', text: '...Can I at least have my room back?' },
+  { who: 'Jin', text: '(It is a nice room. It has a door. I will think about it. Kidding. It is evidence.)' },
+  { who: 'Jin', text: '(Officially, I am still F-rank. The paperwork and I have reached an understanding.)' },
+];
