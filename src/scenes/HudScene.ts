@@ -75,6 +75,7 @@ export class HudScene extends Phaser.Scene {
     this.events.once('shutdown', () => { this.unsub.forEach((u) => u()); touch.move = null; touch.aim = null; });
     this.setupTouch();
     const act = this.scene.get('Act') as ActScene;
+    LEAVE.y = touch.enabled ? 176 : 132;
     if (act.hunt) {
       const lg = this.add.graphics();
       panel(lg, LEAVE.x - LEAVE.w / 2, LEAVE.y - LEAVE.h / 2, LEAVE.w, LEAVE.h, 0.9, 0x60c060);
@@ -137,15 +138,15 @@ export class HudScene extends Phaser.Scene {
     if (show && !this.pads.length) {
       for (let i = 0; i < 2; i++) {
         this.pads.push({
-          pad: this.add.image(0, 0, ATLAS, 'ui/touch_joystick_circle_pad_a').setScale((TOUCH.radius * 2) / 128).setDepth(10),
-          nub: this.add.image(0, 0, ATLAS, 'ui/touch_joystick_circle_nub_a').setScale(1).setDepth(11),
+          pad: this.add.image(0, 0, ATLAS, 'ui/touch_joystick_circle_pad_a').setDisplaySize(TOUCH.radius * 2, TOUCH.radius * 2).setDepth(10),
+          nub: this.add.image(0, 0, ATLAS, 'ui/touch_joystick_circle_nub_a').setDisplaySize(TOUCH.radius * 0.9, TOUCH.radius * 0.9).setDepth(11),
         });
       }
       const b = TOUCH.dashButton; const sw = TOUCH.swapButton;
       this.btnImgs = [
-        this.add.image(b.x, b.y, ATLAS, 'ui/touch_button_circle').setScale((b.r * 2) / 128).setDepth(10).setAlpha(0.8),
+        this.add.image(b.x, b.y, ATLAS, 'ui/touch_button_circle').setDisplaySize(b.r * 2, b.r * 2).setDepth(10).setAlpha(0.8),
         this.add.image(b.x, b.y - 8, ATLAS, 'ui/touch_icon_burst').setScale(0.4).setDepth(11),
-        this.add.image(sw.x, sw.y, ATLAS, 'ui/touch_button_circle').setScale((sw.r * 2) / 128).setDepth(10).setAlpha(0.8),
+        this.add.image(sw.x, sw.y, ATLAS, 'ui/touch_button_circle').setDisplaySize(sw.r * 2, sw.r * 2).setDepth(10).setAlpha(0.8),
         this.add.image(sw.x, sw.y - 4, ATLAS, GUN_ART.pump).setScale(1.6).setDepth(11),
       ];
       this.touchLabels.forEach((t, k) => t.setY((k === 0 ? b.y : sw.y) + (k === 0 ? 24 : 26)).setFontSize(13).setDepth(12));

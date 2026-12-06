@@ -4,7 +4,7 @@ import { SHOP_ITEMS, WEAPONS, type WeaponId } from '../config/balance';
 import { ARENAS } from '../config/arenas';
 import { flow } from '../core/flow';
 import { run } from '../core/RunState';
-import { button, H, panel, text, W } from './ui';
+import { button, FONT, H, panel, text, W } from './ui';
 import { ATLAS, GUN_ART } from '../config/art';
 
 const CLERK_LINES = [
@@ -125,9 +125,11 @@ export class ShopScene extends Phaser.Scene {
     };
     paint(false);
     this.add.image(c.x + 36, c.y + 36, ATLAS, o.icon).setScale(o.iconScale).setAlpha(o.state === 'no' ? 0.5 : 1);
-    text(this, c.x + 72, c.y + 14, o.name, 16, o.state === 'no' ? '#8a8a8a' : '#ffffff', { fontStyle: 'bold', wordWrap: { width: c.w - 80 } });
-    text(this, c.x + 12, c.y + 70, o.desc, 13, '#b8b8c0', { wordWrap: { width: c.w - 24 } });
-    text(this, c.x + c.w / 2, c.y + c.h - 20, o.status, 14, o.state === 'buy' ? '#ffd860' : o.state === 'owned' ? '#90e090' : '#777777', { fontStyle: 'bold' }).setOrigin(0.5);
+    // Fixed sizes here (no touch upscaling): the cards are already sized for the 1280 canvas.
+    const fixed = (x: number, y: number, str: string, px: number, color: string, extra: Phaser.Types.GameObjects.Text.TextStyle = {}) => this.add.text(x, y, str, { fontFamily: FONT, fontSize: `${px}px`, color, ...extra });
+    fixed(c.x + 72, c.y + 14, o.name, 17, o.state === 'no' ? '#8a8a8a' : '#ffffff', { fontStyle: 'bold', wordWrap: { width: c.w - 80 } });
+    fixed(c.x + 12, c.y + 70, o.desc, 15, '#c8c8d0', { wordWrap: { width: c.w - 24 } });
+    fixed(c.x + c.w / 2, c.y + c.h - 20, o.status, 15, o.state === 'buy' ? '#ffd860' : o.state === 'owned' ? '#90e090' : '#777777', { fontStyle: 'bold' }).setOrigin(0.5);
     if (o.state === 'no') return;
     const hit = this.add.zone(c.x + c.w / 2, c.y + c.h / 2, c.w, c.h).setInteractive({ useHandCursor: true });
     hit.on('pointerover', () => paint(true));
