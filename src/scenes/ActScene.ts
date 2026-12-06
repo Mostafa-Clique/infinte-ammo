@@ -2,7 +2,7 @@
 import Phaser from 'phaser';
 import { ARENAS, type Arena, type Rect } from '../config/arenas';
 import {
-  BOSS, ENEMIES, M, PASSIVE_NUM, PLAYER, POISON, SLOW, STEALTH, STORM, TOUCH, WEAPONS,
+  BOSS, CAMERA_ZOOM, ENEMIES, M, PASSIVE_NUM, PLAYER, POISON, SLOW, STEALTH, STORM, TOUCH, WEAPONS,
   type EnemyKind, type WeaponId,
 } from '../config/balance';
 import { bus } from '../core/events';
@@ -13,9 +13,11 @@ import { portraitPhone, stickVector, touch } from '../core/touch';
 import { Enemy } from '../entities/Enemy';
 import { isSoloClaim, resolveHit } from '../systems/Combat';
 import { Cooldown } from '../systems/Cooldown';
+import { FlowField } from '../systems/FlowField';
 import { Heat } from '../systems/Heat';
 import { PASSIVES } from '../systems/Passives';
 import { ACT_SCRIPTS, PASSIVE_LINES } from './acts';
+import { ARENA_ART, ATLAS, ENEMY_ART, GUN_ART, HERO_FRAME, HERO_SCALE, PROJECTILE_ART } from '../config/art';
 import type { HudScene } from './HudScene';
 import { H, tex, text, W } from './ui';
 
@@ -46,7 +48,8 @@ export class ActScene extends Phaser.Scene {
   dashCd = new Cooldown(PLAYER.dashCooldown);
   dashT = 0; dashVX = 0; dashVY = 0;
   private dashHit = new Set<number>();
-  private fewT = 0;
+  private flowField!: FlowField;
+  private flowT = 0;
   meleeCd = new Cooldown(PASSIVE_NUM.meleeCooldown);
   invuln = 0;
   slowT = 0;
@@ -57,6 +60,7 @@ export class ActScene extends Phaser.Scene {
   stormT = 0;
   forcedWeapon: WeaponId | null = null;
   playerSprite!: Phaser.GameObjects.Image;
+  playerShadow!: Phaser.GameObjects.Image;
   gunSprite!: Phaser.GameObjects.Image;
   percRing!: Phaser.GameObjects.Image;
   barrierRing!: Phaser.GameObjects.Image;
@@ -76,8 +80,8 @@ export class ActScene extends Phaser.Scene {
     this.arena = ARENAS[this.act];
     this.t = 0;
     this.enemies = []; this.bullets = []; this.shots = []; this.npcs = []; this.barrels = []; this.particles = []; this.nums = [];
-    this.checks = []; this.dead = false; this.finished = false; this.storm = false; this.forcedWeapon = null;
-    this.heat = new Heat(); this.fewT = 0; this.fireCd = 0; this.invuln = 0; this.slowT = 0; this.poisonT = 0; this.dashT = 0;
+    this.checks = []; this.decals = []; this.dead = false; this.finished = false; this.storm = false; this.forcedWeapon = null;
+    this.heat = new Heat(); this.flowT = 0; this.fireCd = 0; this.invuln = 0; this.slowT = 0; this.poisonT = 0; this.dashT = 0;
     this.onEnemyKilled = null;
     this.killLines = new Set();
   }
@@ -89,25 +93,19 @@ export class ActScene extends Phaser.Scene {
     const a = this.arena;
     this.cameras.main.setBackgroundColor(0x050505);
     this.cameras.main.setBounds(-200, -200, a.w + 400, a.h + 400);
-    this.cameras.main.setZoom(0.9);
-    // Floor, pools, walls
-    this.add.rectangle(a.w / 2, a.h / 2, a.w, a.h, a.floor);
-    const deco = this.add.graphics();
-    deco.lineStyle(1, 0xffffff, 0.04);
-    for (let x = 0; x <= a.w; x += M * 2) deco.lineBetween(x, 0, x, a.h);
-    for (let y = 0; y <= a.h; y += M * 2) deco.lineBetween(0, y, a.w, y);
-    for (const p of a.pools) this.add.rectangle(p[0] + p[2] / 2, p[1] + p[3] / 2, p[2], p[3], 0x2c3810, 0.9);
-    for (const w of a.walls) this.add.rectangle(w[0] + w[2] / 2, w[1] + w[3] / 2, w[2], w[3], a.wall).setStrokeStyle(3, 0x000000, 0.5);
-    this.add.rectangle(a.w / 2, a.h / 2, a.w, a.h).setStrokeStyle(8, a.wall);
+    this.cameras.main.setZoom(CAMERA_ZOOM);
+    this.drawArena();
     for (const b of a.barrels) {
-      this.barrels.push({ x: b[0], y: b[1], alive: true, img: this.add.image(b[0], b[1], tex(this, 'circle', 0xc03018)).setScale(16 / 32) });
+      this.barrels.push({ x: b[0], y: b[1], alive: true, img: this.add.image(b[0], b[1], 'barrel').setDepth(1.5) });
     }
+    this.flowField = new FlowField(a.w, a.h, M, a.walls, 10);
     // Player
     [this.px, this.py] = a.start;
     this.percRing = this.add.image(this.px, this.py, tex(this, 'ring', 0x40e0ff)).setAlpha(0.12);
     this.barrierRing = this.add.image(this.px, this.py, tex(this, 'ring', 0x40e0ff)).setAlpha(0).setScale(22 / 32);
-    this.gunSprite = this.add.image(this.px, this.py, tex(this, 'tracer', 0xbbbbbb)).setOrigin(0, 0.5).setScale(1, 1.3).setDepth(3);
-    this.playerSprite = this.add.image(this.px, this.py, tex(this, 'circle', 0xf0c040)).setScale(PLAYER.radius / 32).setDepth(3);
+    this.playerShadow = this.add.image(this.px, this.py, 'shadow').setScale(0.55).setDepth(1.6);
+    this.gunSprite = this.add.image(this.px, this.py, ATLAS, GUN_ART[run.weapon]).setOrigin(0.25, 0.6).setDepth(3.1);
+    this.playerSprite = this.add.image(this.px, this.py, ATLAS, HERO_FRAME).setScale(HERO_SCALE).setOrigin(0.5, 0.6).setDepth(3);
     this.fx = this.add.graphics().setDepth(5);
     this.cameras.main.startFollow(this.playerSprite, true, 0.15, 0.15);
     // Input
@@ -135,6 +133,55 @@ export class ActScene extends Phaser.Scene {
     script(this).then(() => this.complete()).catch((e) => { if (e !== 'cancel') console.error(e); });
   }
 
+  /** Paint floor, sludge, walls and props once into a canvas texture (one draw call, works in every renderer). */
+  private drawArena(): void {
+    const a = this.arena; const art = ARENA_ART[this.act];
+    const key = `arena-${this.act}`;
+    if (!this.textures.exists(key)) {
+      const ct = this.textures.createCanvas(key, a.w, a.h)!;
+      const ctx = ct.getContext();
+      ctx.imageSmoothingEnabled = false;
+      const draw = (frame: string, x: number, y: number, w = 32, h = 32) => {
+        const f = this.textures.getFrame(ATLAS, frame);
+        ctx.drawImage(f.source.image as CanvasImageSource, f.cutX, f.cutY, f.cutWidth, f.cutHeight, x, y, w, h);
+      };
+      let seed = this.act * 9973;
+      const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+      for (let y = 0; y < a.h; y += 32) for (let x = 0; x < a.w; x += 32) draw(art.floors[Math.floor(rnd() * art.floors.length)], x, y);
+      if (art.pool) {
+        for (const p of a.pools) {
+          ctx.save(); ctx.beginPath(); ctx.rect(p[0], p[1], p[2], p[3]); ctx.clip();
+          for (let y = p[1]; y < p[1] + p[3]; y += 32) for (let x = p[0]; x < p[0] + p[2]; x += 32) draw(art.pool, x, y);
+          ctx.restore();
+          ctx.strokeStyle = 'rgba(20,40,0,0.8)'; ctx.lineWidth = 3; ctx.strokeRect(p[0], p[1], p[2], p[3]);
+        }
+      }
+      for (let i = 0; i < art.propCount; i++) {
+        const x = Math.floor(rnd() * (a.w - 32)); const y = Math.floor(rnd() * (a.h - 32));
+        if (!this.inWall(x + 16, y + 16)) { ctx.globalAlpha = 0.85; draw(art.props[Math.floor(rnd() * art.props.length)], x, y); ctx.globalAlpha = 1; }
+      }
+      for (const w of a.walls) {
+        ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(w[0] + 6, w[1] + 10, w[2], w[3]);
+        ctx.save(); ctx.beginPath(); ctx.rect(w[0], w[1], w[2], w[3]); ctx.clip();
+        let k = 0;
+        for (let y = w[1]; y < w[1] + w[3]; y += 32) for (let x = w[0]; x < w[0] + w[2]; x += 32) draw(art.walls[(k++) % art.walls.length], x, y);
+        ctx.restore();
+        ctx.strokeStyle = 'rgba(0,0,0,0.9)'; ctx.lineWidth = 3; ctx.strokeRect(w[0] + 1.5, w[1] + 1.5, w[2] - 3, w[3] - 3);
+        ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(w[0] + 3, w[1] + 3, w[2] - 6, 3);
+      }
+      // Edge vignette so the arena reads as a room.
+      const gr = ctx.createRadialGradient(a.w / 2, a.h / 2, Math.min(a.w, a.h) * 0.35, a.w / 2, a.h / 2, Math.max(a.w, a.h) * 0.75);
+      gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.55)');
+      ctx.fillStyle = gr; ctx.fillRect(0, 0, a.w, a.h);
+      ct.refresh();
+      ct.setFilter(Phaser.Textures.FilterMode.NEAREST);
+    }
+    this.add.image(0, 0, key).setOrigin(0).setDepth(0);
+    const edge = this.add.graphics().setDepth(1);
+    edge.lineStyle(10, 0x000000, 1).strokeRect(-5, -5, a.w + 10, a.h + 10);
+    edge.lineStyle(3, 0xc89a3a, 0.5).strokeRect(-1, -1, a.w + 2, a.h + 2);
+  }
+
   // ---------- Script API ----------
 
   until(fn: () => boolean): Promise<void> {
@@ -160,10 +207,13 @@ export class ActScene extends Phaser.Scene {
     let sx = x; let sy = y;
     if (sx === undefined || sy === undefined) [sx, sy] = this.edgePoint();
     const def = ENEMIES[kind];
-    const img = this.add.image(sx, sy, tex(this, 'circle', def.color)).setScale(def.radius / 32).setDepth(2);
+    const art = ENEMY_ART[kind];
+    const img = this.add.image(sx, sy, ATLAS, art.frame).setScale(art.scale).setOrigin(0.5, 0.6).setDepth(2);
     const e = new Enemy(kind, sx, sy, img, hpScale);
+    e.shadow = this.add.image(sx, sy, 'shadow').setScale(art.scale * 0.5).setDepth(1.6);
+    if (kind === 'clone') img.setAlpha(0.6);
     if (def.boss || ['twin', 'crow', 'bodyguard', 'uncle', 'elite'].includes(kind)) {
-      e.label = text(this, sx, sy - def.radius - 18, def.name, 14, def.boss ? '#ff9090' : '#dddddd', { stroke: '#000', strokeThickness: 3 }).setOrigin(0.5).setDepth(6);
+      e.label = text(this, sx, sy - art.scale * 20 - 10, def.name, 14, def.boss ? '#ff9090' : '#dddddd', { stroke: '#000', strokeThickness: 3 }).setOrigin(0.5).setDepth(6);
     }
     if (def.boss) {
       e.vitalSprite = this.add.image(sx, sy, tex(this, 'circle', 0xff40ff)).setScale(BOSS.vitalRadius / 32).setDepth(3).setVisible(false);
@@ -184,8 +234,8 @@ export class ActScene extends Phaser.Scene {
     }
   }
 
-  npc(name: string, x: number, y: number, color: number): Npc {
-    const sprite = this.add.image(x, y, tex(this, 'circle', color)).setScale(13 / 32).setDepth(2);
+  npc(name: string, x: number, y: number, frame: string): Npc {
+    const sprite = this.add.image(x, y, ATLAS, frame).setScale(1.25).setOrigin(0.5, 0.6).setDepth(2);
     const label = text(this, x, y - 30, name, 13, '#c0ffc0', { stroke: '#000', strokeThickness: 3 }).setOrigin(0.5).setDepth(6);
     const n: Npc = { x, y, sprite, label, speed: 3 * M, angle: Math.random() * 6.28 };
     this.npcs.push(n);
@@ -248,8 +298,9 @@ export class ActScene extends Phaser.Scene {
     if (run.pendingWheel.length) { this.openWheel(); return; }
     this.updatePlayer(dt);
     this.updateBullets(dt);
+    this.flowT -= dt;
+    if (this.flowT <= 0) { this.flowT = 0.2; this.flowField.update(this.px, this.py); }
     this.updateEnemies(dt);
-    this.updateStragglers(dt);
     this.updateShots(dt);
     this.updateNpcs(dt);
     this.updateMelee(dt);
@@ -354,7 +405,7 @@ export class ActScene extends Phaser.Scene {
     this.px += vx * dt; this.py += vy * dt;
     [this.px, this.py] = this.collide(this.px, this.py, PLAYER.radius);
     this.playerSprite.setPosition(this.px, this.py).setAlpha(this.invuln > 0 && this.dashT <= 0 ? 0.6 : 1);
-    this.playerSprite.setTexture(tex(this, 'circle', this.slowT > 0 ? 0xa0d0ff : this.poisonT > 0 ? 0x90ff60 : 0xf0c040));
+    if (this.slowT > 0) this.playerSprite.setTint(0xa0d0ff); else if (this.poisonT > 0) this.playerSprite.setTint(0x90ff60); else this.playerSprite.clearTint();
     // Aim (Instinctive Shot snaps to the nearest enemy, or its vital spot)
     let ax = this.aimX; let ay = this.aimY;
     if (run.spiritGunner) {
@@ -369,7 +420,10 @@ export class ActScene extends Phaser.Scene {
       }
     }
     const ang = Math.atan2(ay - this.py, ax - this.px);
-    this.gunSprite.setPosition(this.px, this.py).setRotation(ang);
+    const left = Math.cos(ang) < 0;
+    this.playerSprite.setFlipX(left).setDepth(3 + this.py / 10000);
+    this.playerShadow.setPosition(this.px, this.py + 8);
+    this.gunSprite.setFrame(GUN_ART[this.currentWeapon()]).setPosition(this.px + (left ? -4 : 4), this.py + 2).setRotation(ang).setFlipY(left).setScale(this.currentWeapon() === 'longwind' ? 1.4 : 1.15).setDepth(3.1 + this.py / 10000);
     this.percRing.setPosition(this.px, this.py);
     const pr = run.passives.perceptionRadius();
     this.percRing.setVisible(pr > 0).setScale(pr / 32);
@@ -388,7 +442,7 @@ export class ActScene extends Phaser.Scene {
         if (!this.heat.canFire()) this.say('Jin', inSewage ? 'Barrel too hot. Dunking it in the sewage. Hiss.' : 'Barrel too hot. (Sewage cools it faster. Gross, but efficient.)', 2.5);
       }
     }
-    const base = touch.enabled ? TOUCH.cameraZoom : 0.9;
+    const base = touch.enabled ? TOUCH.cameraZoom : CAMERA_ZOOM;
     this.cameras.main.setZoom(wid === 'longwind' ? base * 0.78 : base);
   }
 
@@ -415,6 +469,9 @@ export class ActScene extends Phaser.Scene {
       const sprite = this.add.image(sx, sy, tex(this, 'tracer', tint)).setRotation(a).setDepth(4).setScale(w.id === 'longwind' || w.id === 'silver' ? 1.4 : 0.8, 1);
       this.bullets.push({ x: sx, y: sy, vx: Math.cos(a) * w.speed, vy: Math.sin(a) * w.speed, dmg, left: range, pierce: ps.has('penetration'), warp: ps.has('warp'), hit: new Set(), sprite, dead: false });
     }
+    const mx = this.px + Math.cos(ang) * 26; const my = this.py + 2 + Math.sin(ang) * 26;
+    const flash = this.add.image(mx, my, ATLAS, `fx/muzzle${Math.floor(Math.random() * 3)}`).setRotation(ang).setDepth(4).setScale(w.pellets > 1 ? 1.2 : 0.9);
+    this.time.delayedCall(50, () => flash.destroy());
     this.cameras.main.shake(40, w.id === 'longwind' || w.id === 'silver' ? 0.004 : 0.0015);
   }
 
@@ -486,8 +543,7 @@ export class ActScene extends Phaser.Scene {
     });
     e.hits += 1;
     e.hp -= r.damage;
-    e.sprite.setTexture(tex(this, 'circle', 0xffffff));
-    this.time.delayedCall(40, () => { if (e.alive) e.sprite.setTexture(tex(this, 'circle', e.def.color)); });
+    e.flashT = 0.06;
     if (r.vital) {
       this.number(e.x, e.y - e.radius, `VITAL ${Math.round(r.damage)}`, '#ff40ff', 26);
       this.puff(e.x, e.y, 0xff40ff, 14);
@@ -514,6 +570,8 @@ export class ActScene extends Phaser.Scene {
       if (stolen) bus.emit('steal', { kind: e.kind });
     }
     this.puff(e.x, e.y, def.color, def.boss ? 60 : 8);
+    this.decal(e);
+    if (def.boss) this.boom(e.x, e.y, ENEMY_ART[e.kind].scale * 1.6);
     if (def.boss) this.cameras.main.shake(300, 0.01);
     e.destroy();
     this.onEnemyKilled?.(e);
@@ -532,18 +590,23 @@ export class ActScene extends Phaser.Scene {
       const dx = this.px - e.x; const dy = this.py - e.y;
       const dist = Math.hypot(dx, dy) || 1;
       const nx = dx / dist; const ny = dy / dist;
+      // Walk direction: straight at the player when in sight, else follow the path around walls.
+      e.losT -= dt;
+      if (e.losT <= 0) { e.losT = 0.15 + Math.random() * 0.1; e.los = this.lineOfSight(e.x, e.y, this.px, this.py); }
+      let wx = nx; let wy = ny;
+      if (!e.los) { const d = this.flowField.direction(e.x, e.y); if (d) { wx = d.x; wy = d.y; } }
       let sp = def.speed * (e.slowT > 0 ? 0.5 : 1);
       if (e.kind === 'bloodRaven' && e.hp < e.maxHp * 0.5) sp *= 1.5;
       let vx = 0; let vy = 0;
       e.cd -= dt;
       switch (def.behaviour) {
         case 'chase':
-          vx = nx * sp; vy = ny * sp;
+          vx = wx * sp; vy = wy * sp;
           break;
         case 'ranged': {
           const want = 6 * M;
-          const los = this.lineOfSight(e.x, e.y, this.px, this.py);
-          if (!los || dist > want + 60) { vx = nx * sp; vy = ny * sp; }
+          const los = e.los;
+          if (!los || dist > want + 60) { vx = wx * sp; vy = wy * sp; }
           else if (dist < want - 80) { vx = -nx * sp; vy = -ny * sp; }
           else { vx = -ny * sp * 0.6 * e.strafe; vy = nx * sp * 0.6 * e.strafe; }
           if (e.cd <= 0 && dist < 14 * M && los) {
@@ -584,21 +647,21 @@ export class ActScene extends Phaser.Scene {
             }
           }
           if (e.state === 'move') {
-            vx = nx * sp; vy = ny * sp;
+            vx = wx * sp; vy = wy * sp;
             if (dist < 8 * M && e.cd <= 0) { e.state = 'windup'; e.stateT = BOSS.chargeWindup; e.dirX = nx; e.dirY = ny; }
           } else if (e.state === 'windup') {
             e.stateT -= dt;
-            e.sprite.setTexture(tex(this, 'circle', Math.floor(this.t * 20) % 2 ? 0xff4040 : def.color));
+            e.warnT = 0.1;
             if (e.stateT <= 0) { e.state = 'charge'; e.stateT = BOSS.chargeTime; }
           } else if (e.state === 'charge') {
             e.stateT -= dt;
             vx = e.dirX * sp * BOSS.chargeSpeedMult; vy = e.dirY * sp * BOSS.chargeSpeedMult;
-            if (e.stateT <= 0) { e.state = 'move'; e.cd = BOSS.chargeCooldown * (0.7 + Math.random() * 0.6); e.sprite.setTexture(tex(this, 'circle', def.color)); }
+            if (e.stateT <= 0) { e.state = 'move'; e.cd = BOSS.chargeCooldown * (0.7 + Math.random() * 0.6); }
           }
           break;
         }
         case 'summoner':
-          vx = nx * sp; vy = ny * sp;
+          vx = wx * sp; vy = wy * sp;
           e.summonT -= dt;
           if (e.summonT <= 0) {
             e.summonT = BOSS.summonEvery;
@@ -618,7 +681,8 @@ export class ActScene extends Phaser.Scene {
           } else {
             const want = 5 * M;
             const radial = dist > want ? 1 : -0.6;
-            vx = (nx * radial - ny * e.strafe * 0.9) * sp * 0.7; vy = (ny * radial + nx * e.strafe * 0.9) * sp * 0.7;
+            if (!e.los) { vx = wx * sp * 0.8; vy = wy * sp * 0.8; }
+            else { vx = (nx * radial - ny * e.strafe * 0.9) * sp * 0.7; vy = (ny * radial + nx * e.strafe * 0.9) * sp * 0.7; }
             if (e.cd <= 0 && !e.isClone) { e.state = 'charge'; e.stateT = 0.45; e.dirX = nx; e.dirY = ny; }
             if (e.isClone && e.cd <= 0) { e.state = 'charge'; e.stateT = 0.45; e.dirX = nx; e.dirY = ny; }
           }
@@ -669,30 +733,18 @@ export class ActScene extends Phaser.Scene {
         e.vitalSprite.setVisible(show).setPosition(v.x, v.y).setScale((BOSS.vitalRadius / 32) * (1 + 0.3 * Math.sin(this.t * 14)));
       }
       if (e.slowT > 0) e.slowT -= dt;
-      // Wall detour: if blocked last frame, slide sideways for a moment.
-      if (e.detourT > 0) {
-        e.detourT -= dt;
-        const tx = -vy * e.strafe; const ty = vx * e.strafe;
-        vx = tx * 0.9 + vx * 0.1; vy = ty * 0.9 + vy * 0.1;
-      }
-      const ox = e.x; const oy = e.y;
       e.x += vx * dt; e.y += vy * dt;
       if (def.behaviour !== 'hopper') {
         const pdx = e.x - this.px; const pdy = e.y - this.py; const pd = Math.hypot(pdx, pdy) || 0.01; const rr = e.radius + PLAYER.radius;
         if (pd < rr && e.state !== 'charge') { e.x = this.px + (pdx / pd) * rr; e.y = this.py + (pdy / pd) * rr; }
-        if (!e.ghost) [e.x, e.y] = this.collide(e.x, e.y, e.radius); else [e.x, e.y] = this.clampArena(e.x, e.y, e.radius);
-        const want = Math.hypot(vx, vy) * dt;
-        if (want > 0.5 && Math.hypot(e.x - ox, e.y - oy) < want * 0.3) {
-          if (e.detourT <= 0) { e.detourT = 0.9; e.stuckCount += 1; if (e.stuckCount % 2 === 0) e.strafe = -e.strafe; }
-        }
+        [e.x, e.y] = this.collide(e.x, e.y, e.radius);
       }
       // Contact damage
       if (def.damage > 0 && !e.invulnerable && dist < e.radius + PLAYER.radius + 4 && this.invuln <= 0) {
         this.hurtPlayer(def.damage, e);
       }
       // Mastery melee is handled in updateMelee.
-      e.sprite.setPosition(e.x, e.y);
-      e.label?.setPosition(e.x, e.y - e.radius - 18);
+      this.placeSprite(e, vx, dt);
     }
     // Separation (cheap)
     const live = list.filter((e) => e.alive && e.def.behaviour !== 'hopper');
@@ -710,14 +762,31 @@ export class ActScene extends Phaser.Scene {
         }
       }
     }
+    // Bodies never sit on the player: push out after separation, then keep them out of walls.
+    for (const e of live) {
+      if (e.state === 'charge' || e.invulnerable) continue;
+      const pdx = e.x - this.px; const pdy = e.y - this.py; const pd = Math.hypot(pdx, pdy) || 0.01; const rr = e.radius + PLAYER.radius;
+      if (pd < rr) { e.x = this.px + (pdx / pd) * rr; e.y = this.py + (pdy / pd) * rr; }
+      [e.x, e.y] = this.collide(e.x, e.y, e.radius);
+      e.sprite.x = e.x; e.shadow?.setPosition(e.x, e.y + e.radius * 0.55);
+    }
     this.enemies = this.enemies.filter((e) => e.alive);
   }
 
-  /** Stragglers: when only a few enemies are left for a while, they walk through walls toward the player. */
-  private updateStragglers(dt: number): void {
-    const live = this.enemies.filter((e) => e.alive && e.kind !== 'uncle' && e.kind !== 'target' && !e.def.boss);
-    if (live.length > 0 && live.length <= 3) this.fewT += dt; else this.fewT = 0;
-    if (this.fewT > 12) for (const e of live) { e.ghost = true; e.sprite.setAlpha(Math.max(e.sprite.alpha, 0.5)); }
+  /** Sprite follows the body: faces the player, bobs while walking, flashes when hit or winding up. */
+  private placeSprite(e: Enemy, vx: number, dt: number): void {
+    const art = ENEMY_ART[e.kind];
+    e.walkT += dt * (Math.abs(vx) > 1 ? 1 : 0);
+    const bob = Math.abs(Math.sin(e.walkT * 12)) * 2 * art.scale;
+    e.sprite.setPosition(e.x, e.y - bob);
+    e.sprite.setFlipX(this.px < e.x);
+    e.sprite.setDepth(2 + e.y / 10000);
+    e.shadow?.setPosition(e.x, e.y + e.radius * 0.55);
+    e.label?.setPosition(e.x, e.y - art.scale * 20 - 10);
+    if (e.state === 'flee') { e.sprite.setScale(art.scale * 0.45); return; }
+    if (e.flashT > 0) { e.flashT -= dt; e.sprite.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL); e.sprite.setScale(art.scale * 1.08); }
+    else if (e.warnT > 0) { e.warnT -= dt; const on = Math.floor(this.t * 20) % 2 === 0; e.sprite.setTint(on ? 0xff3030 : 0xffffff).setTintMode(on ? Phaser.TintModes.FILL : Phaser.TintModes.MULTIPLY); e.sprite.setScale(art.scale * (on ? 1.12 : 1)); }
+    else { e.sprite.clearTint().setTintMode(Phaser.TintModes.MULTIPLY); e.sprite.setScale(art.scale); }
   }
 
   lineOfSight(x1: number, y1: number, x2: number, y2: number): boolean {
@@ -735,7 +804,8 @@ export class ActScene extends Phaser.Scene {
       const a = Math.atan2(ny, nx) + (n > 1 ? (i - (n - 1) / 2) * 0.25 : 0);
       const r = def.projRadius ?? 6;
       const color = e.kind === 'elite' ? 0xa0e0ff : def.slows ? 0xeeeeee : e.kind === 'queen' ? 0x80ff40 : 0xffa040;
-      const sprite = this.add.image(e.x, e.y, tex(this, 'circle', color)).setScale(r / 32).setDepth(3);
+      const pf = PROJECTILE_ART[e.kind];
+      const sprite = pf ? this.add.image(e.x, e.y, ATLAS, pf).setScale(Math.max(1, r / 8)).setRotation(a).setDepth(3) : this.add.image(e.x, e.y, tex(this, 'circle', color)).setScale(r / 32).setDepth(3);
       const sp = def.projSpeed ?? 300;
       this.shots.push({ x: e.x, y: e.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r, dmg: def.damage, slows: !!def.slows, sprite, life: 4 });
     }
@@ -873,7 +943,28 @@ export class ActScene extends Phaser.Scene {
     n.life = 0.8;
   }
 
+  private decals: Phaser.GameObjects.Image[] = [];
+
+  /** Leave a splat on the floor (green for goblins and bugs, none for bones and dummies). */
+  private decal(e: Enemy): void {
+    if (e.isClone || e.kind === 'target' || e.kind === 'boneBeast' || e.kind === 'guardian') return;
+    const green = ['goblin', 'goblinWarrior', 'goblinCommander', 'worker', 'spinner', 'poison', 'general', 'queen', 'spiderling'].includes(e.kind);
+    const d = this.add.image(e.x, e.y + 4, ATLAS, green ? 'fx/blood_green0' : (Math.random() < 0.5 ? 'fx/blood_red0' : 'fx/blood_red1'))
+      .setDepth(0.5).setAlpha(0.85).setScale(ENEMY_ART[e.kind].scale).setRotation(Math.random() * 6.28);
+    this.decals.push(d);
+    if (this.decals.length > 90) this.decals.shift()?.destroy();
+  }
+
+  /** Three-frame explosion. */
+  boom(x: number, y: number, scale: number): void {
+    const img = this.add.image(x, y, ATLAS, 'fx/explosion0').setScale(scale).setDepth(6);
+    this.time.delayedCall(90, () => img.setFrame('fx/explosion1'));
+    this.time.delayedCall(180, () => img.setFrame('fx/explosion2'));
+    this.time.delayedCall(300, () => img.destroy());
+  }
+
   private explodeBarrel(b: Barrel): void {
+    this.boom(b.x, b.y, 3.5);
     b.alive = false;
     b.img.destroy();
     this.puff(b.x, b.y, 0xff8020, 40);

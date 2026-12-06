@@ -1,6 +1,9 @@
 // Every tunable number lives here. 1 metre = 32 px.
 export const M = 32;
 
+/** Camera zoom on desktop (sprites are 32 px pixel art). */
+export const CAMERA_ZOOM = 1.25;
+
 export const PLAYER = {
   maxHp: 110,
   radius: 12,
@@ -183,5 +186,5 @@ export const TOUCH = {
   dashButton: { x: 1130, y: 600, r: 56 },
   swapButton: { x: 1200, y: 470, r: 44 },
   fontScale: 1.5,     // small text grows on touch screens
-  cameraZoom: 1.0,    // a little closer than desktop (0.9) so sprites read on a phone
+  cameraZoom: 1.5,    // closer than desktop so 32 px sprites read on a phone
 };

@@ -22,8 +22,8 @@ export const PASSIVE_LINES: string[] = [
 ];
 
 async function act1(s: ActScene): Promise<void> {
-  const skeeve = s.npc('Foreman Skeeve', 260, 500, 0xa08060);
-  const wang = s.npc('Old Wang', 300, 700, 0x909090);
+  const skeeve = s.npc('Foreman Skeeve', 260, 500, 'chars/thug');
+  const wang = s.npc('Old Wang', 300, 700, 'chars/hero_alt');
   s.objective('Clear the Goblin Sewer\nThe Rusty Pump overheats: stand in green sewage to cool it fast');
   await s.wait(1.2);
   for (let i = 0; i < 3; i++) s.spawn('goblin', 760, 520 + i * 70);
@@ -82,9 +82,9 @@ async function act2(s: ActScene): Promise<void> {
   gen.rivalFight = true;
   s.bossBar(gen);
   const rivals = [
-    s.npc('Brax Tolle', 1500, 560, 0xe06030),
-    s.npc('Tank (C-rank gear)', 1700, 560, 0x808080),
-    s.npc('Healer', 1600, 860, 0xffffff),
+    s.npc('Brax Tolle', 1500, 560, 'chars/bodyguard_alt'),
+    s.npc('Tank (C-rank gear)', 1700, 560, 'chars/bodyguard'),
+    s.npc('Healer', 1600, 860, 'chars/elite_alt'),
   ];
   rivals.forEach((n) => { n.orbit = gen; });
   s.say('Brax Tolle', 'Ten minutes on this thing. Stay back, F-rank. It\'s MINE.', 3.5);

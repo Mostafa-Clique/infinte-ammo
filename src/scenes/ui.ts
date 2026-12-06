@@ -5,10 +5,12 @@ import { touch } from '../core/touch';
 export const W = 1280;
 export const H = 720;
 export const FONT = '"Trebuchet MS", Verdana, sans-serif';
+/** Display face (Kenney Future Narrow, CC0) for big titles only; small sizes read better in the system face. */
+export const FONT_TITLE = '"Future", "Trebuchet MS", Verdana, sans-serif';
 
 export function text(scene: Phaser.Scene, x: number, y: number, s: string, size = 20, color = '#ffffff', extra: Phaser.Types.GameObjects.Text.TextStyle = {}) {
   const px = touch.enabled && size <= 20 ? Math.round(size * TOUCH.fontScale) : size;
-  return scene.add.text(x, y, s, { fontFamily: FONT, fontSize: `${px}px`, color, ...extra });
+  return scene.add.text(x, y, s, { fontFamily: size >= 30 ? FONT_TITLE : FONT, fontSize: `${px}px`, color, ...extra });
 }
 
 /** A clickable text button. */
@@ -36,4 +38,23 @@ export function tex(scene: Phaser.Scene, shape: 'circle' | 'ring' | 'px' | 'trac
   else { g.fillStyle(color, 1).fillRoundedRect(0, 0, 24, 6, 3); g.generateTexture(key, 24, 6); }
   g.destroy();
   return key;
+}
+
+/** A dark rounded panel with a gold rim (drawn, so it works in every renderer). */
+export function panel(g: Phaser.GameObjects.Graphics, x: number, y: number, w: number, h: number, alpha = 0.72, rim = 0xc89a3a): void {
+  g.fillStyle(0x000000, 0.35).fillRoundedRect(x + 3, y + 4, w, h, 10);
+  g.fillStyle(0x15121c, alpha).fillRoundedRect(x, y, w, h, 10);
+  g.lineStyle(2, rim, 0.9).strokeRoundedRect(x, y, w, h, 10);
+  g.lineStyle(1, 0xffffff, 0.08).strokeRoundedRect(x + 3, y + 3, w - 6, h - 6, 8);
+}
+
+/** A bar with a dark track, a fill and a light top edge. */
+export function bar(g: Phaser.GameObjects.Graphics, x: number, y: number, w: number, h: number, frac: number, color: number): void {
+  const f = Math.max(0, Math.min(1, frac));
+  g.fillStyle(0x000000, 0.65).fillRoundedRect(x, y, w, h, h / 2);
+  if (f > 0) {
+    g.fillStyle(color, 1).fillRoundedRect(x, y, Math.max(h, w * f), h, h / 2);
+    g.fillStyle(0xffffff, 0.25).fillRect(x + h / 2, y + 2, Math.max(0, w * f - h), Math.max(1, h / 4));
+  }
+  g.lineStyle(1, 0x000000, 0.8).strokeRoundedRect(x, y, w, h, h / 2);
 }

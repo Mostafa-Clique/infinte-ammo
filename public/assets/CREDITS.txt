@@ -1,0 +1,9 @@
+Infinite Ammo - art credits (all CC0 1.0, no attribution required; credited with thanks)
+
+Characters, tiles, effects, icons: Dungeon Crawl Stone Soup tile artists (RLTiles-derived),
+  CC0 export github.com/crawl/tiles (releases/Nov-2015). Some characters are composited from
+  its player doll layers; goblins are hue-shifted.
+Guns and crosshairs: Kenney "Desert Shooter Pack" (kenney.nl), CC0.
+Panels: Kenney "UI Pack - Pixel Adventure" (kenney.nl), CC0.
+Touch joystick and buttons: Kenney "Mobile Controls" (kenney.nl), CC0.
+Fonts: Kenney Fonts "Kenney Future Narrow" and "Kenney Pixel" (kenney.nl), CC0.

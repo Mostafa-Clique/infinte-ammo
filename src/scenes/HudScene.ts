@@ -3,7 +3,8 @@ import { LEVEL_CAP_F, LEVEL_CAP_SPIRIT, TOUCH, WEAPONS } from '../config/balance
 import { touch } from '../core/touch';
 import { bus } from '../core/events';
 import { run } from '../core/RunState';
-import { H, text, W } from './ui';
+import { bar, H, panel, text, W } from './ui';
+import { ATLAS, GUN_ART, PORTRAIT } from '../config/art';
 
 interface Caption { who?: string; text: string; time: number }
 
@@ -27,17 +28,35 @@ export class HudScene extends Phaser.Scene {
 
   constructor() { super('Hud'); }
 
+  private shieldIcon!: Phaser.GameObjects.Image;
+  private portrait!: Phaser.GameObjects.Image;
+  private slotGuns: Phaser.GameObjects.Image[] = [];
+  private slotNums: Phaser.GameObjects.Text[] = [];
+  private skull!: Phaser.GameObjects.Image;
+
   create(): void {
     this.g = this.add.graphics();
-    this.hpText = text(this, 24, 18, '', 16, '#ffffff', { fontStyle: 'bold' });
-    this.lvText = text(this, 24, 66, '', 16, '#f0c040', { fontStyle: 'bold' });
-    this.statText = text(this, 24, 104, '', 14, '#a0d0ff', { lineSpacing: 2 });
-    this.moneyText = text(this, W - 24, 18, '', 18, '#f0c040', { align: 'right' }).setOrigin(1, 0);
-    this.weaponText = touch.enabled ? text(this, 24, 200, '', 18, '#ffffff') : text(this, 24, H - 34, '', 18, '#ffffff');
-    this.bossText = text(this, W / 2, 16, '', 18, '#ff8080', { fontStyle: 'bold' }).setOrigin(0.5, 0);
-    this.objText = text(this, W / 2, 70, '', 18, '#ffffff', { align: 'center', stroke: '#000000', strokeThickness: 4 }).setOrigin(0.5, 0);
-    this.capWho = text(this, W / 2, H - 98, '', 18, '#f0c040', { fontStyle: 'bold', stroke: '#000000', strokeThickness: 4 }).setOrigin(0.5, 0);
-    this.capText = text(this, W / 2, H - 74, '', 20, '#ffffff', { align: 'center', stroke: '#000000', strokeThickness: 4, wordWrap: { width: 900 } }).setOrigin(0.5, 0);
+    const tStroke = { stroke: '#000000', strokeThickness: 4 };
+    this.add.image(38, 38, ATLAS, 'icons/status_heart').setScale(1.1);
+    this.shieldIcon = this.add.image(38, 70, ATLAS, 'icons/shields').setScale(0.9);
+    this.hpText = text(this, 66, 29, '', 15, '#ffffff', { fontStyle: 'bold', ...tStroke });
+    this.lvText = text(this, 66, 61, '', 15, '#80e8ff', { fontStyle: 'bold', ...tStroke });
+    this.statText = text(this, 24, 92, '', 15, '#f0c040', { fontStyle: 'bold', ...tStroke, lineSpacing: 2 });
+    this.moneyText = text(this, W - 30, 22, '', 17, '#f0c040', { align: 'right', fontStyle: 'bold', ...tStroke, lineSpacing: 3 }).setOrigin(1, 0);
+    this.weaponText = text(this, touch.enabled ? 24 : 340, touch.enabled ? 214 : H - 44, '', 15, '#ffffff', { fontStyle: 'bold', ...tStroke });
+    this.skull = this.add.image(W / 2 - 296, 37, ATLAS, 'ui/touch_icon_skull').setScale(0.42).setVisible(false);
+    this.bossText = text(this, W / 2, 18, '', 17, '#ffb0b0', { fontStyle: 'bold', ...tStroke }).setOrigin(0.5, 0);
+    this.objText = text(this, W / 2, 70, '', 17, '#ffffff', { align: 'center', fontStyle: 'bold', ...tStroke }).setOrigin(0.5, 0);
+    const capY = touch.enabled ? 150 : H - 206;
+    this.portrait = this.add.image(W / 2 - 384, capY + 44, ATLAS, 'chars/hero').setScale(2.2).setVisible(false);
+    this.capWho = text(this, W / 2 - 330, capY + 10, '', 17, '#f0c040', { fontStyle: 'bold', ...tStroke }).setOrigin(0, 0);
+    this.capText = text(this, W / 2 - 330, capY + 34, '', 19, '#ffffff', { ...tStroke, wordWrap: { width: 740 } }).setOrigin(0, 0);
+    if (!touch.enabled) {
+      for (let i = 0; i < 4; i++) {
+        this.slotGuns.push(this.add.image(52 + i * 72, H - 44, ATLAS, GUN_ART.pump).setScale(2).setVisible(false));
+        this.slotNums.push(text(this, 24 + i * 72, H - 76, `${i + 1}`, 13, '#c8c0a0', { fontStyle: 'bold' }));
+      }
+    }
     this.unsub = [
       bus.on('caption', (c) => {
         // Jin's lines interrupt; keep the queue short so captions stay timely.
@@ -52,11 +71,9 @@ export class HudScene extends Phaser.Scene {
     this.setupTouch();
   }
 
-  private touchG!: Phaser.GameObjects.Graphics;
   private touchLabels: Phaser.GameObjects.Text[] = [];
 
   private setupTouch(): void {
-    this.touchG = this.add.graphics().setDepth(10);
     const b = TOUCH.dashButton; const sw = TOUCH.swapButton;
     this.touchLabels = [
       text(this, b.x, b.y, 'DASH', 18, '#ffffff', { fontStyle: 'bold' }).setOrigin(0.5).setDepth(11),
@@ -88,84 +105,115 @@ export class HudScene extends Phaser.Scene {
     this.input.on('pointerupoutside', up);
   }
 
+  private pads: { pad: Phaser.GameObjects.Image; nub: Phaser.GameObjects.Image }[] = [];
+  private btnImgs: Phaser.GameObjects.Image[] = [];
+
   private drawTouch(): void {
-    const g = this.touchG;
-    g.clear();
     const show = touch.enabled;
+    if (show && !this.pads.length) {
+      for (let i = 0; i < 2; i++) {
+        this.pads.push({
+          pad: this.add.image(0, 0, ATLAS, 'ui/touch_joystick_circle_pad_a').setScale((TOUCH.radius * 2) / 128).setDepth(10),
+          nub: this.add.image(0, 0, ATLAS, 'ui/touch_joystick_circle_nub_a').setScale(1).setDepth(11),
+        });
+      }
+      const b = TOUCH.dashButton; const sw = TOUCH.swapButton;
+      this.btnImgs = [
+        this.add.image(b.x, b.y, ATLAS, 'ui/touch_button_circle').setScale((b.r * 2) / 128).setDepth(10).setAlpha(0.8),
+        this.add.image(b.x, b.y - 8, ATLAS, 'ui/touch_icon_burst').setScale(0.4).setDepth(11),
+        this.add.image(sw.x, sw.y, ATLAS, 'ui/touch_button_circle').setScale((sw.r * 2) / 128).setDepth(10).setAlpha(0.8),
+        this.add.image(sw.x, sw.y - 4, ATLAS, GUN_ART.pump).setScale(1.6).setDepth(11),
+      ];
+      this.touchLabels.forEach((t, k) => t.setY((k === 0 ? b.y : sw.y) + (k === 0 ? 24 : 26)).setFontSize(13).setDepth(12));
+    }
     this.touchLabels.forEach((t) => t.setVisible(show));
     if (!show) return;
-    const b = TOUCH.dashButton; const sw = TOUCH.swapButton;
-    g.fillStyle(0xffffff, 0.12).fillCircle(b.x, b.y, b.r).lineStyle(3, 0xffffff, 0.4).strokeCircle(b.x, b.y, b.r);
-    g.fillStyle(0xffffff, 0.12).fillCircle(sw.x, sw.y, sw.r).lineStyle(3, 0xffffff, 0.4).strokeCircle(sw.x, sw.y, sw.r);
-    const stick = (st: typeof touch.move, ghostX: number, ghostY: number, color: number) => {
-      const ox = st ? st.ox : ghostX; const oy = st ? st.oy : ghostY;
-      g.fillStyle(color, st ? 0.18 : 0.07).fillCircle(ox, oy, TOUCH.radius);
-      g.lineStyle(2, color, st ? 0.5 : 0.2).strokeCircle(ox, oy, TOUCH.radius);
+    this.btnImgs[3]?.setFrame(GUN_ART[run.weapon]);
+    const sticks = [touch.move, touch.aim];
+    const ghosts = [[170, 560], [960, 560]];
+    sticks.forEach((st, i) => {
+      const { pad, nub } = this.pads[i];
+      const ox = st ? st.ox : ghosts[i][0]; const oy = st ? st.oy : ghosts[i][1];
       let kx = ox; let ky = oy;
       if (st) {
         const dx = st.x - ox; const dy = st.y - oy; const d = Math.hypot(dx, dy); const k = d > TOUCH.radius ? TOUCH.radius / d : 1;
         kx = ox + dx * k; ky = oy + dy * k;
       }
-      g.fillStyle(color, st ? 0.6 : 0.2).fillCircle(kx, ky, 30);
-    };
-    stick(touch.move, 170, 560, 0xffffff);
-    stick(touch.aim, 960, 560, 0xff8060);
+      pad.setPosition(ox, oy).setAlpha(st ? 0.75 : 0.3).setTint(i === 1 ? 0xffb0a0 : 0xffffff);
+      nub.setPosition(kx, ky).setAlpha(st ? 0.95 : 0.35).setTint(i === 1 ? 0xffb0a0 : 0xffffff);
+    });
   }
 
   update(_t: number, dms: number): void {
     const dt = dms / 1000;
     const g = this.g;
     g.clear();
-    // HP
+    // Status panel
+    panel(g, 14, 12, 368, 72);
     const hpFrac = run.hp / run.maxHp;
-    g.fillStyle(0x000000, 0.6).fillRect(20, 14, 304, 26);
-    g.fillStyle(hpFrac > 0.3 ? 0x40c060 : 0xe04040, 1).fillRect(22, 16, 300 * hpFrac, 22);
-    this.hpText.setText(`HP ${Math.ceil(run.hp)} / ${run.maxHp}`).setPosition(28, 18);
-    // Barrier
-    if (run.passives.has('barrier') || run.barrier.layers > 0) {
-      g.fillStyle(0x40e0ff, 0.9).fillRect(22, 42, Math.min(300, run.barrier.layers * 2), 6);
-    }
-    // Level / XP
+    bar(g, 60, 26, 310, 20, hpFrac, hpFrac > 0.3 ? 0x3cc060 : 0xe04040);
+    this.hpText.setText(`${Math.ceil(run.hp)} / ${run.maxHp}`);
     const p = run.progression;
-    g.fillStyle(0x000000, 0.6).fillRect(20, 88, 304, 10);
-    g.fillStyle(0xf0c040, 1).fillRect(22, 90, 300 * p.progress(), 6);
-    const cap = run.spiritGunner ? `${LEVEL_CAP_SPIRIT} (Spirit Gunner)` : `${LEVEL_CAP_F} (F-rank)`;
-    this.lvText.setText(`Lv ${p.level} / cap ${cap}    Barrier ${run.barrier.layers}`);
+    const hasB = run.passives.has('barrier') || run.barrier.layers > 0;
+    bar(g, 60, 58, 310, 16, p.progress(), 0xf0c040);
+    const cap = run.spiritGunner ? `${LEVEL_CAP_SPIRIT} Spirit Gunner` : `${LEVEL_CAP_F} F-rank`;
+    this.lvText.setText(`Lv ${p.level} / ${cap}${hasB ? `    Barrier ${run.barrier.layers}` : ''}`).setColor('#ffffff');
+    this.shieldIcon.setFrame(hasB ? 'icons/shields' : 'icons/status_might');
     const ps = run.passives;
     const lines: string[] = [];
-    if (ps.has('damage')) lines.push(`Damage +${Math.round((ps.damageMult() - 1) * 100)}%`);
-    if (ps.has('extension')) lines.push(`Range +${Math.round((ps.rangeMult() - 1) * 100)}%`);
-    if (ps.has('agility')) lines.push(`Speed +${Math.round((ps.speedMult() - 1) * 100)}%`);
+    if (ps.has('damage')) lines.push(`DMG +${Math.round((ps.damageMult() - 1) * 100)}%`);
+    if (ps.has('extension')) lines.push(`RANGE +${Math.round((ps.rangeMult() - 1) * 100)}%`);
+    if (ps.has('agility')) lines.push(`SPEED +${Math.round((ps.speedMult() - 1) * 100)}%`);
     if (ps.sealed) lines.push('PASSIVES SEALED');
-    this.statText.setText(lines.join('\n'));
+    this.statText.setText(lines.join('   ')).setPosition(24, 92);
+    // Money panel
+    panel(g, W - 236, 12, 222, 86);
     this.moneyText.setText(`${run.credits.toLocaleString()} cr\nScore ${run.score.points.toLocaleString()}\nKills ${run.score.kills}`);
     // Weapons
-    this.weaponText.setText(touch.enabled
-      ? `${WEAPONS[run.weapon].name}${ps.has('infinite') ? '   AMMO: INF' : ''}`
-      : run.owned.map((id, i) => `${i + 1} ${id === run.weapon ? '[' + WEAPONS[id].name + ']' : WEAPONS[id].name}`).join('   ') + (ps.has('infinite') ? '     AMMO: INF' : ''));
+    if (!touch.enabled) {
+      panel(g, 14, H - 86, 300, 76, 0.6);
+      for (let i = 0; i < 4; i++) {
+        const id = run.owned[i];
+        const sel = id === run.weapon;
+        g.fillStyle(sel ? 0x3a3020 : 0x000000, sel ? 0.9 : 0.4).fillRoundedRect(20 + i * 72, H - 80, 64, 64, 8);
+        if (sel) g.lineStyle(2, 0xf0c040, 1).strokeRoundedRect(20 + i * 72, H - 80, 64, 64, 8);
+        this.slotGuns[i].setVisible(!!id);
+        if (id) this.slotGuns[i].setFrame(GUN_ART[id]).setAlpha(sel ? 1 : 0.55);
+      }
+      this.weaponText.setText(`${WEAPONS[run.weapon].name}${ps.has('infinite') ? '\nAMMO  \u221e' : ''}`);
+    } else this.weaponText.setText(`${WEAPONS[run.weapon].name}${ps.has('infinite') ? '   AMMO \u221e' : ''}`);
     if (run.weapon === 'pump' && this.heat > 0) {
-      const hy = touch.enabled ? 190 : H - 50;
-      g.fillStyle(0x000000, 0.6).fillRect(20, hy, 160, 8);
-      g.fillStyle(this.heat >= 0.99 ? 0xff2020 : 0xff8020, 1).fillRect(20, hy, 160 * this.heat, 8);
+      const hx = touch.enabled ? 24 : 340; const hy = touch.enabled ? 244 : H - 58;
+      bar(g, hx, hy, 160, 8, this.heat, this.heat >= 0.99 ? 0xff2020 : 0xff8020);
     }
     // Boss
     if (this.boss) {
       const f = Math.max(0, this.boss.hp / this.boss.maxHp);
-      g.fillStyle(0x000000, 0.7).fillRect(W / 2 - 300, 40, 600, 16);
-      g.fillStyle(0xc02040, 1).fillRect(W / 2 - 298, 42, 596 * f, 12);
-      g.lineStyle(2, 0xffffff, 0.8).lineBetween(W / 2 - 298 + 596 * 0.3, 38, W / 2 - 298 + 596 * 0.3, 58);
-      this.bossText.setText(this.boss.name);
-    } else this.bossText.setText('');
+      panel(g, W / 2 - 320, 10, 640, 52, 0.75, 0xa03040);
+      bar(g, W / 2 - 270, 38, 580, 14, f, 0xd02848);
+      g.lineStyle(2, 0xffffff, 0.8).lineBetween(W / 2 - 270 + 580 * 0.3, 34, W / 2 - 270 + 580 * 0.3, 56);
+      this.bossText.setText(this.boss.name.toUpperCase()).setY(14);
+      this.skull.setVisible(true);
+      this.objText.setY(72);
+    } else { this.bossText.setText(''); this.skull.setVisible(false); this.objText.setY(touch.enabled ? 100 : 16); }
     // Captions
     if (this.capLeft > 0) this.capLeft -= dt;
     if (this.capLeft <= 0) {
       const c = this.captions.shift();
       if (c) {
+        const pf = c.who ? PORTRAIT[c.who] : undefined;
+        this.portrait.setVisible(!!pf);
+        if (pf) this.portrait.setFrame(pf);
         this.capWho.setText(c.who ?? '');
         this.capWho.setColor(c.who === 'Jin' || !c.who ? '#f0c040' : '#ff9090');
         this.capText.setText(c.text);
         this.capLeft = c.time;
-      } else { this.capWho.setText(''); this.capText.setText(''); }
+      } else { this.capWho.setText(''); this.capText.setText(''); this.portrait.setVisible(false); }
+    }
+    if (this.capText.text) {
+      const capY = touch.enabled ? 150 : H - 206;
+      panel(g, W / 2 - 440, capY, 880, Math.max(88, this.capText.height + 48), 0.8);
+      if (this.portrait.visible) { g.fillStyle(0x000000, 0.5).fillRoundedRect(W / 2 - 424, capY + 8, 80, 72, 8); }
     }
     this.drawTouch();
     if (this.flash > 0) {

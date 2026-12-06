@@ -6,11 +6,13 @@
     <link rel="icon" href="data:," />
     <title>Infinite Ammo</title>
     <style>
+      @font-face { font-family: "Future"; src: url("./fonts/future-narrow.ttf") format("truetype"); font-display: block; }
+      @font-face { font-family: "PixelK"; src: url("./fonts/pixel.ttf") format("truetype"); font-display: block; }
       html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
       #app { width: 100%; height: 100%; }
       html, body, #app, canvas { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
       #rotate { display: none; position: fixed; inset: 0; z-index: 10; background: #0d0d14; color: #f0c040;
-        font: bold 22px "Trebuchet MS", Verdana, sans-serif; text-align: center; align-items: center; justify-content: center; padding: 24px; }
+        font: 24px "Future", "Trebuchet MS", Verdana, sans-serif; text-align: center; align-items: center; justify-content: center; padding: 24px; }
       #rotate small { display: block; color: #aaa; font-weight: normal; font-size: 15px; margin-top: 10px; }
       @media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }
     </style>

@@ -3,6 +3,7 @@ import { SHOP_ITEMS, WEAPONS, type WeaponId } from '../config/balance';
 import { flow } from '../core/flow';
 import { run } from '../core/RunState';
 import { button, text, W } from './ui';
+import { ATLAS, GUN_ART } from '../config/art';
 
 export class ShopScene extends Phaser.Scene {
   private left = false;
@@ -33,6 +34,7 @@ export class ShopScene extends Phaser.Scene {
         run.weapon = id;
         this.draw();
       }, 560, !owned && afford);
+      this.add.image(W / 2 - 320, y, ATLAS, GUN_ART[id]).setScale(2.2);
       text(this, W / 2 + 300, y, `${w.damage}${w.pellets > 1 ? ' x' + w.pellets : ''} dmg, ${w.rate}/s, ${Math.round(w.range / 32)} m`, 15, '#999999').setOrigin(0, 0.5);
       y += 64;
     }

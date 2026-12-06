@@ -22,9 +22,8 @@ export class Enemy {
   slowT = 0;
   hopT = 0;
   blinkT = 0;
-  detourT = 0;
-  ghost = false;
-  stuckCount = 0;
+  los = true;
+  losT = 0;
   strafe = Math.random() < 0.5 ? 1 : -1;
   // Boss vital spot
   vitalOn = false;
@@ -37,6 +36,10 @@ export class Enemy {
   revealed = false;
   invulnerable = false;
   label?: Phaser.GameObjects.Text;
+  shadow?: Phaser.GameObjects.Image;
+  flashT = 0;
+  warnT = 0;
+  walkT = Math.random() * 3;
   vitalSprite?: Phaser.GameObjects.Image;
   mark?: Phaser.GameObjects.Image;
 
@@ -59,5 +62,6 @@ export class Enemy {
     this.label?.destroy();
     this.vitalSprite?.destroy();
     this.mark?.destroy();
+    this.shadow?.destroy();
   }
 }
