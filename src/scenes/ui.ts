@@ -1,11 +1,14 @@
 import type Phaser from 'phaser';
+import { TOUCH } from '../config/balance';
+import { touch } from '../core/touch';
 
 export const W = 1280;
 export const H = 720;
 export const FONT = '"Trebuchet MS", Verdana, sans-serif';
 
 export function text(scene: Phaser.Scene, x: number, y: number, s: string, size = 20, color = '#ffffff', extra: Phaser.Types.GameObjects.Text.TextStyle = {}) {
-  return scene.add.text(x, y, s, { fontFamily: FONT, fontSize: `${size}px`, color, ...extra });
+  const px = touch.enabled && size <= 20 ? Math.round(size * TOUCH.fontScale) : size;
+  return scene.add.text(x, y, s, { fontFamily: FONT, fontSize: `${px}px`, color, ...extra });
 }
 
 /** A clickable text button. */

@@ -2,13 +2,14 @@
 import Phaser from 'phaser';
 import { ARENAS, type Arena, type Rect } from '../config/arenas';
 import {
-  BOSS, ENEMIES, M, PASSIVE_NUM, PLAYER, POISON, SLOW, STEALTH, STORM, WEAPONS,
+  BOSS, ENEMIES, M, PASSIVE_NUM, PLAYER, POISON, SLOW, STEALTH, STORM, TOUCH, WEAPONS,
   type EnemyKind, type WeaponId,
 } from '../config/balance';
 import { bus } from '../core/events';
 import { flow } from '../core/flow';
 import { isHeld } from '../core/heldKeys';
 import { run } from '../core/RunState';
+import { portraitPhone, stickVector, touch } from '../core/touch';
 import { Enemy } from '../entities/Enemy';
 import { isSoloClaim, resolveHit } from '../systems/Combat';
 import { Cooldown } from '../systems/Cooldown';
@@ -233,6 +234,7 @@ export class ActScene extends Phaser.Scene {
 
   update(_time: number, dms: number): void {
     if (this.dead || this.finished) return;
+    if (portraitPhone()) { touch.move = null; touch.aim = null; return; }
     const dt = Math.min(0.05, dms / 1000);
     this.t += dt;
     // Script checks
@@ -290,6 +292,8 @@ export class ActScene extends Phaser.Scene {
     if (!this.dashCd.ready() || this.dead) return;
     let dx = 0; let dy = 0;
     if (isHeld(K.A)) dx -= 1; if (isHeld(K.D)) dx += 1; if (isHeld(K.W)) dy -= 1; if (isHeld(K.S)) dy += 1;
+    const mv = stickVector(touch.move);
+    if (mv.mag > 0) { dx += mv.x; dy += mv.y; }
     if (!dx && !dy) { dx = this.aimX - this.px; dy = this.aimY - this.py; }
     const l = Math.hypot(dx, dy) || 1;
     const sp = PLAYER.dashDistance / PLAYER.dashTime;
@@ -302,8 +306,24 @@ export class ActScene extends Phaser.Scene {
 
   private updatePlayer(dt: number): void {
     const p = this.input.activePointer;
-    const wp = this.cameras.main.getWorldPoint(p.x, p.y);
-    this.aimX = wp.x; this.aimY = wp.y;
+    let wantFire = false;
+    if (touch.enabled) {
+      if (touch.dashQueued) { touch.dashQueued = false; this.dash(); }
+      if (touch.switchQueued) { touch.switchQueued = false; this.selectWeapon((run.owned.indexOf(run.weapon) + 1) % run.owned.length); }
+      const av = stickVector(touch.aim);
+      if (touch.aim) {
+        wantFire = true;
+        if (av.mag > TOUCH.aimDeadZoneMag) { this.aimX = this.px + (av.x / av.mag) * TOUCH.aimDistance; this.aimY = this.py + (av.y / av.mag) * TOUCH.aimDistance; }
+        else {
+          const t = this.nearestTarget();
+          if (t) { const v = t.vitalOn ? t.vitalPoint() : t; this.aimX = v.x; this.aimY = v.y; }
+        }
+      }
+    } else {
+      const wp = this.cameras.main.getWorldPoint(p.x, p.y);
+      this.aimX = wp.x; this.aimY = wp.y;
+      wantFire = p.isDown && p.leftButtonDown();
+    }
     this.dashCd.update(dt);
     if (this.invuln > 0) this.invuln -= dt;
     if (this.slowT > 0) this.slowT -= dt;
@@ -322,9 +342,13 @@ export class ActScene extends Phaser.Scene {
     } else {
       if (isHeld(K.A)) vx -= 1; if (isHeld(K.D)) vx += 1; if (isHeld(K.W)) vy -= 1; if (isHeld(K.S)) vy += 1;
       const l = Math.hypot(vx, vy);
-      if (l > 0) {
+      const mv = stickVector(touch.move);
+      if (l === 0 && mv.mag > 0) { vx = mv.x; vy = mv.y; }
+      const l2 = Math.hypot(vx, vy);
+      if (l2 > 0) {
         const sp = PLAYER.speed * run.passives.speedMult() * (this.slowT > 0 ? SLOW.mult : 1);
-        vx = (vx / l) * sp; vy = (vy / l) * sp;
+        const k = l > 0 ? 1 / l : 1; // keyboard: unit speed; stick: analog
+        vx = vx * k * sp; vy = vy * k * sp;
       }
     }
     this.px += vx * dt; this.py += vy * dt;
@@ -356,7 +380,7 @@ export class ActScene extends Phaser.Scene {
     this.fireCd -= dt;
     const wid = this.currentWeapon();
     const w = WEAPONS[wid];
-    if (p.isDown && p.leftButtonDown() && this.fireCd <= 0 && (wid !== 'pump' || this.heat.canFire())) {
+    if (wantFire && this.fireCd <= 0 && (wid !== 'pump' || this.heat.canFire())) {
       this.fire(ang);
       this.fireCd = 1 / (w.rate * run.passives.fireRateMult());
       if (wid === 'pump') {
@@ -364,7 +388,19 @@ export class ActScene extends Phaser.Scene {
         if (!this.heat.canFire()) this.say('Jin', inSewage ? 'Barrel too hot. Dunking it in the sewage. Hiss.' : 'Barrel too hot. (Sewage cools it faster. Gross, but efficient.)', 2.5);
       }
     }
-    this.cameras.main.setZoom(wid === 'longwind' ? 0.7 : 0.9);
+    const base = touch.enabled ? TOUCH.cameraZoom : 0.9;
+    this.cameras.main.setZoom(wid === 'longwind' ? base * 0.78 : base);
+  }
+
+  /** Nearest hittable enemy, bosses preferred a little (touch auto-aim). */
+  nearestTarget(): Enemy | null {
+    let best: Enemy | null = null; let bd = 1e9;
+    for (const e of this.enemies) {
+      if (!e.alive || e.invulnerable || e.kind === 'uncle') continue;
+      const d = Math.hypot(e.x - this.px, e.y - this.py) * (e.def.boss ? 0.8 : 1);
+      if (d < bd) { bd = d; best = e; }
+    }
+    return best;
   }
 
   private fire(ang: number): void {
@@ -917,6 +953,7 @@ export class ActScene extends Phaser.Scene {
   /** Play-test hooks. */
   debugState() {
     return {
+      portraitPaused: portraitPhone(),
       act: this.act, t: this.t, px: this.px, py: this.py, enemies: this.enemies.filter((e) => e.alive).map((e) => ({ kind: e.kind, hp: Math.round(e.hp), x: Math.round(e.x), y: Math.round(e.y), vital: e.vitalOn })),
       hp: run.hp, level: run.progression.level, layers: run.barrier.layers, passives: run.passives.count, weapon: this.currentWeapon(), dead: this.dead, finished: this.finished, storm: this.storm,
       passiveNames: PASSIVES.slice(0, run.passives.count).map((p) => p.name),

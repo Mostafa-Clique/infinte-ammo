@@ -2,16 +2,22 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no" />
     <link rel="icon" href="data:," />
     <title>Infinite Ammo</title>
     <style>
       html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
       #app { width: 100%; height: 100%; }
+      html, body, #app, canvas { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
+      #rotate { display: none; position: fixed; inset: 0; z-index: 10; background: #0d0d14; color: #f0c040;
+        font: bold 22px "Trebuchet MS", Verdana, sans-serif; text-align: center; align-items: center; justify-content: center; padding: 24px; }
+      #rotate small { display: block; color: #aaa; font-weight: normal; font-size: 15px; margin-top: 10px; }
+      @media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }
     </style>
   </head>
   <body>
     <div id="app"></div>
+    <div id="rotate"><div>Turn your phone sideways<small>Infinite Ammo plays in landscape. The game pauses until you do.</small></div></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

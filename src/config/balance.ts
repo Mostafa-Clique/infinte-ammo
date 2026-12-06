@@ -173,3 +173,15 @@ export const SLOW = { mult: 0.5, time: 1.2 };
 export const PAYDAY = { haul: 50000, lowball: 3000, wallet: 40000 };
 export const EXAM_PRIZE = 100000;
 export const EXAM_RIVAL_SCORES = { brax: 35600, jiao: 32400, celeste: 9800 };
+
+/** Touch controls, in screen px of the 1280x720 game. */
+export const TOUCH = {
+  radius: 80,         // stick travel
+  deadZone: 14,
+  aimDeadZoneMag: 0.2, // aim stick held but barely moved = auto-aim at the nearest enemy
+  aimDistance: 300,   // world px ahead of the player when aiming by stick
+  dashButton: { x: 1130, y: 600, r: 56 },
+  swapButton: { x: 1200, y: 470, r: 44 },
+  fontScale: 1.5,     // small text grows on touch screens
+  cameraZoom: 1.0,    // a little closer than desktop (0.9) so sprites read on a phone
+};
