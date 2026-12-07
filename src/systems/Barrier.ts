@@ -6,10 +6,13 @@ export class Barrier {
 
   add(n: number): void { this.layers += n; this.peak = Math.max(this.peak, this.layers); }
 
-  /** Try to block a hit. True = blocked (one layer used). */
-  absorb(): boolean {
+  /** Try to block a hit that costs `cost` layers. True = blocked. A hit costing more than what is left
+   *  breaks through and takes the last layers with it. */
+  absorb(cost = 1): boolean {
     if (this.layers <= 0) return false;
-    this.layers -= 1;
+    const c = Math.max(1, cost);
+    if (this.layers < c) { this.layers = 0; return false; }
+    this.layers -= c;
     return true;
   }
 

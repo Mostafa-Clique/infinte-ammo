@@ -13,6 +13,10 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'deathless', name: 'Officially F-rank', desc: 'Finish the story without dying or using a Revive Charm.', hard: true },
   { id: 'farmer', name: 'Honest Farmer', desc: 'Clear 10 waves in one Hunting Grounds trip.' },
   { id: 'sExam', name: 'S-rank, Unofficially', desc: 'Pass the Association\'s S-rank Exam (bonus chapter).', hard: true },
+  // Book Two (NEW 2026-12-07).
+  { id: 'echoClean', name: 'Mirror, Unbroken', desc: 'Beat the Echo of Jin without losing HP.', hard: true },
+  { id: 'overtime', name: 'Overtime', desc: 'Clear every wave of a Hunting Grounds trip (3 x act waves).' },
+  { id: 'bookTwo', name: 'S-rank, in Pen', desc: 'Finish Book Two without dying or using a Revive Charm.', hard: true },
   { id: 'sExamClean', name: 'Paperwork Problem', desc: 'Beat the Examiner without the Revive Charm and with under 600 kills in the run.', hard: true },
 ];
 

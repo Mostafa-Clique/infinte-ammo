@@ -2,6 +2,7 @@
 // Pacing: every plot inside an act opens with a chapter card, plot beats are cutscenes (world frozen),
 // and a breather follows each fight so the story does not run into itself.
 import { EXAM_DAMAGE_CAP, HUNT, HUNT_MOBS, M, STORM, TRIAL1 } from '../config/balance';
+import { huntWaves } from '../systems/PowerCurve';
 import { TRIAL3_ANSWERS, TRIAL3_CORRECT, TRIAL3_QUESTION, TRIAL3_WRONG } from '../config/script';
 import { award } from '../core/achieve';
 import { bus } from '../core/events';
@@ -492,6 +493,200 @@ async function act6(s: ActScene): Promise<void> {
   await s.wait(1);
 }
 
+// ---------------------------------------------------------------- Book Two (NEW 2026-12-07)
+// Every enemy here is written at 1x and scaled by the power curve (PowerCurve.actScale):
+// HP by the expected Damage Amplification, hits by the expected max HP, counts by s.n().
+
+async function act7(s: ActScene): Promise<void> {
+  await s.chapter('ACT 7', 'The Sunken Ruins');
+  await s.cut([
+    { who: 'Jin', text: '(The map says "X". The sand says "hhhhhh". Sand should not breathe.)', focus: me(s) },
+    { who: 'Jin', text: '(Three thousand years of naps, and I am the alarm clock.)' },
+  ]);
+  s.objective('The Sunken Ruins: the dead are awake and annoyed');
+  await Promise.all([s.stream('mummy', s.n(30), 3), s.stream('mummyPriest', s.n(6), 0.5)]);
+  await s.cleared();
+  s.say('Jin', '(Tomb Guardians next. Heavy armour. Spirit penetration says hello.)', 3.5);
+  await s.beat(3.5);
+  await Promise.all([s.stream('mummy', s.n(24), 3), s.stream('tombGuardian', s.n(4), 0.4)]);
+  await s.cleared();
+  await s.beat();
+
+  await s.chapter('Part 2', 'The Tolle Expedition');
+  // Parked (an NPC prop) while the mercenaries fight, so "area cleared" does not wait on it.
+  const parked = s.npc('"Dad\'s Credit Card" Mk II (parked)', 2000, 700, 'chars/braxMech');
+  parked.sprite.setScale(2.4); parked.speed = 0;
+  const mech = { x: 2000, y: 700 };
+  await s.cut([
+    { who: 'Brax Tolle', text: 'Behold! "Dad\'s Credit Card", Mark TWO! Forty tonnes of financing!', focus: mech },
+    { who: 'Jin', text: '(He named the mech after the payment method. Respect.)', focus: me(s) },
+    { who: 'Brax Tolle', text: 'Mercenaries! Twelve of you! Professionals! Do something professional!', focus: mech },
+  ]);
+  s.objective('The Tolle Expedition: clear the mercenaries');
+  await s.stream('merc', s.n(12), 1.2);
+  await s.cleared();
+  await s.beat(1.5);
+  await s.cut([{ who: 'Brax Tolle', text: 'Fine! I will do it MYSELF! Engaging... um... the big red button!', focus: mech }]);
+  s.removeNpc(parked);
+  const boss = s.spawn('braxMech', 2000, 700);
+  s.objective('Brax Tolle in "Dad\'s Credit Card" Mk II');
+  s.bossBar(boss);
+  await s.until(() => !boss.alive);
+  await s.cleared();
+  await s.beat(1.5);
+  await s.cut([
+    { who: 'Brax Tolle', text: '*climbs out of the smoke* This isn\'t over! I\'m telling my DAD!', focus: boss },
+    { who: 'Jin', text: '(Celeste tells her mother. Brax tells his dad. I tell no one. I am an orphan with a gun.)', focus: me(s) },
+  ]);
+  await s.beat();
+
+  await s.chapter('Part 3', 'The Pharaoh\'s Tax');
+  const ph = s.spawn('pharaoh', 2050, 700);
+  ph.invulnerable = true;
+  await s.cut([
+    { who: 'Pharaoh Ankhet', text: 'WHO DISTURBS THE SLEEP OF ANKHET? ...Wait. Do you have a permit?', focus: ph },
+    { who: 'Jin', text: 'I have infinite ammo.', focus: me(s) },
+    { who: 'Pharaoh Ankhet', text: 'That is not a permit. GUARDS! Tax him! Tax him to DEATH!', focus: ph },
+    { who: 'Jin', text: '(No glowing "shoot here" sticker. Ancient things learned to cover their weak spots.)', focus: me(s) },
+  ]);
+  ph.invulnerable = false;
+  s.objective('Pharaoh Ankhet (no vital spots; he summons mummies)');
+  s.bossBar(ph);
+  await s.until(() => !ph.alive);
+  for (const e of [...s.enemies]) if (e.alive && e.kind === 'mummy') s.killEnemy(e, false);
+  await s.cleared();
+  await s.beat(1.5);
+  await s.cut([{ who: 'Jin', text: '(The Pharaoh\'s crown had a key in it. A vault key. Of course it did.)' }]);
+  await s.wait(1.5);
+}
+
+async function act8(s: ActScene): Promise<void> {
+  await s.chapter('ACT 8', 'The Vault of Echoes');
+  await s.cut([
+    { who: 'Jin', text: '(Crystal walls. Every footstep comes back twice. One of them is not mine.)', focus: me(s) },
+  ]);
+  s.objective('The Vault of Echoes: the crystal halls');
+  await Promise.all([s.stream('crystalGuardian', s.n(8), 0.8), s.stream('hollowArmour', s.n(8), 0.7), s.stream('phantom', s.n(8), 0.6)]);
+  await s.cleared();
+  s.say('Jin', '(Phantoms. My perception ring sees them. The ring is very smug about it.)', 3.5);
+  await s.beat(3.5);
+  await Promise.all([s.stream('phantom', s.n(10), 0.9), s.stream('crystalGuardian', s.n(10), 0.9)]);
+  await s.cleared();
+  await s.beat();
+
+  await s.chapter('Part 2', 'Mirror, Mirror');
+  const echo = s.spawn('echo', 1600, 700);
+  echo.invulnerable = true;
+  await s.cut([
+    { who: 'Echo of Jin', text: '(Every kill you ever made, I remember. Every joke too. Mostly the bad ones.)', focus: echo },
+    { who: 'Jin', text: 'You copied my kills? Then you copied my homework. Cheater.', focus: me(s) },
+    { who: 'Echo of Jin', text: '(Shoot first. Talk in brackets later.)', focus: echo },
+  ]);
+  echo.invulnerable = false;
+  s.objective('Mirror, Mirror: beat the Echo of Jin (it fires as fast as you)');
+  s.bossBar(echo);
+  const lost0 = s.hpLost;
+  const helpers = async () => {
+    while (echo.alive) {
+      await s.wait(10);
+      if (!echo.alive) break;
+      for (let i = 0; i < s.n(3); i++) s.spawn('phantom');
+    }
+  };
+  void helpers();
+  await s.until(() => !echo.alive);
+  if (s.hpLost === lost0) award('echoClean');
+  await s.cleared();
+  await s.beat(1.5);
+  await s.cut([{ who: 'Jin', text: '(It vanished laughing at my joke. Good taste. Terrible ending.)' }]);
+  await s.beat();
+
+  await s.chapter('Part 3', 'The Director');
+  const mal = s.npc('Director Malvane', 1650, 700, 'chars/malvane');
+  await s.cut([
+    { who: 'Director Malvane', text: 'Bravo, Mr. Rowe. You opened the door. The Association will take it from here.', focus: mal },
+    { who: 'Jin', text: '(He said "thank you" without saying it. Nobody is polite before a heist.)', focus: me(s) },
+    { who: 'Director Malvane', text: 'The First Gun belongs in the First Armory. Enforcers, please file Mr. Rowe under "missing".', focus: mal },
+  ]);
+  mal.tx = 2150; mal.ty = 700; mal.speed = 6 * M;
+  await s.wait(1.5);
+  s.removeNpc(mal);
+  s.objective('The Director\'s enforcers: get out of the Vault');
+  await Promise.all([s.stream('enforcer', s.n(12), 1), s.stream('hollowArmour', s.n(6), 0.5)]);
+  await s.cleared();
+  await s.beat(1.5);
+  await s.cut([{ who: 'Jin', text: '(He took the relic. He left the enforcers. He did not leave a tip.)' }]);
+  await s.wait(1.5);
+}
+
+async function act9(s: ActScene): Promise<void> {
+  await s.chapter('ACT 9', 'The First Armory');
+  const cel = s.npc('Celeste', 360, 600, 'chars/elite');
+  const brax = s.npc('Brax Tolle', 360, 900, 'chars/bodyguard_alt');
+  await s.cut([
+    { who: 'Celeste', text: 'Frost Lance is on cooldown. Morally. I am here for the vending machine.', focus: cel },
+    { who: 'Brax Tolle', text: 'I brought a sandwich. And moral support. Mostly the sandwich.', focus: brax },
+    { who: 'Jin', text: '(Stay behind me. Way behind me. Infinite-ammo behind me.)', focus: me(s) },
+  ]);
+  s.objective('The First Armory: enforcers and drones');
+  await Promise.all([s.stream('enforcer', s.n(16), 0.9), s.stream('drone', s.n(24), 1.4)]);
+  await s.cleared();
+  s.say('Celeste', 'There! Golems! Big ones! I will... cheer. Very loudly.', 3.5);
+  await s.beat(3);
+  await Promise.all([s.stream('armoryGolem', s.n(5), 0.4), s.stream('drone', s.n(20), 2)]);
+  await s.cleared();
+  await s.beat();
+
+  await s.chapter('Part 2', 'The Armory Titan');
+  const titan = s.spawn('titan', 2200, 750);
+  titan.invulnerable = true;
+  await s.cut([
+    { who: 'Director Malvane (radio)', text: 'Meet the Armory Titan. Built to guard the First Gun. Also from Gun.', focus: titan },
+    { who: 'Brax Tolle', text: 'It is bigger than my mech! That is not FAIR! Who is financing THAT?', focus: brax },
+    { who: 'Jin', text: '(Taxpayers, Brax. Taxpayers.)', focus: me(s) },
+  ]);
+  titan.invulnerable = false;
+  s.objective('The Armory Titan (it charges: dash sideways)');
+  s.bossBar(titan);
+  await s.until(() => !titan.alive);
+  await s.cleared();
+  await s.beat();
+
+  await s.chapter('Finale', 'Director Malvane');
+  const mal = s.spawn('malvane', 2200, 750);
+  mal.invulnerable = true;
+  await s.cut([
+    { who: 'Director Malvane', text: 'Do you know why there are no S-ranks under thirty, Mr. Rowe? I audit them.', focus: mal },
+    { who: 'Jin', text: '(He has the relic on his belt. A pistol with a sticker. I would know that sticker anywhere.)', focus: me(s) },
+    { who: 'Director Malvane', text: 'AUDIT PHASE. Enforcers, he is overdue.', focus: mal },
+  ]);
+  mal.invulnerable = false;
+  s.objective('Director Malvane\nAudit phases at 66% and 33%: clear the enforcers to break his seal');
+  s.bossBar(mal);
+  for (const at of [0.66, 0.33]) {
+    await s.until(() => !mal.alive || mal.hp <= mal.maxHp * at);
+    if (!mal.alive) break;
+    mal.invulnerable = true;
+    await s.cut([{ who: 'Director Malvane', text: at > 0.5 ? 'AUDIT! Enforcers: itemise him!' : 'FINAL AUDIT! Golems: depreciate him!', focus: mal }]);
+    const team = at > 0.5
+      ? Array.from({ length: s.n(6) }, () => { const [x, y] = s.ringPoint(s.px, s.py, 8 * M); return s.spawn('enforcer', x, y); })
+      : Array.from({ length: s.n(3) }, () => { const [x, y] = s.ringPoint(s.px, s.py, 9 * M); return s.spawn('armoryGolem', x, y); });
+    await s.until(() => team.every((h) => !h.alive));
+    mal.invulnerable = false;
+    s.say('Jin', '(Seal broken. Audit failed. Mine, not his.)', 2.5);
+  }
+  await s.until(() => !mal.alive);
+  await s.cleared();
+  if (!run.flags.diedB2 && !run.flags.charmB2) award('bookTwo');
+  await s.beat(1.5);
+  await s.cut([
+    { who: 'Director Malvane', text: '...You shot the audit. Nobody shoots the audit.', focus: me(s) },
+    { who: 'Jin', text: '(Somebody had to.)' },
+  ]);
+  s.removeNpc(cel); s.removeNpc(brax);
+  await s.wait(1);
+}
+
 // ---------------------------------------------------------------- Hunting Grounds (farming)
 
 const HUNT_LINES = [
@@ -502,16 +697,18 @@ const HUNT_LINES = [
 
 export async function huntScript(s: ActScene): Promise<void> {
   const mob = HUNT_MOBS[s.act] ?? HUNT_MOBS[1];
-  await s.chapter('HUNTING GROUNDS', `${s.arena.name}: endless waves. Leave any time with L or the LEAVE button.`);
+  const total = Math.max(1, huntWaves(s.act));
+  await s.chapter('HUNTING GROUNDS', `${s.arena.name}: ${total} waves. Leave any time with L or the LEAVE button.`);
   let wave = 0;
+  let done = false;
   const status = async () => {
-    for (;;) {
-      s.objective(`HUNTING GROUNDS   wave ${wave}   kills ${s.huntKills}   +${s.huntCredits.toLocaleString()} cr\nLeave any time: L or the LEAVE button`);
+    while (!done) {
+      s.objective(`HUNTING GROUNDS   wave ${wave} / ${total}   kills ${s.huntKills}   +${s.huntCredits.toLocaleString()} cr\nLeave any time: L or the LEAVE button`);
       await s.wait(0.5);
     }
   };
   void status();
-  for (;;) {
+  while (wave < total) {
     wave += 1;
     const n = Math.min(HUNT.waveCap, HUNT.baseWave + HUNT.wavePlus * (wave - 1));
     const hp = 1 + HUNT.hpScalePerWave * (wave - 1);
@@ -520,9 +717,15 @@ export async function huntScript(s: ActScene): Promise<void> {
     await Promise.all(jobs);
     await s.cleared();
     if (wave === 10) award('farmer');
-    if (wave % 3 === 0) s.say('Jin', HUNT_LINES[(wave / 3 - 1) % HUNT_LINES.length], 3);
-    await s.wait(HUNT.restBetween);
+    if (wave % 3 === 0 && wave < total) s.say('Jin', HUNT_LINES[(wave / 3 - 1) % HUNT_LINES.length], 3);
+    if (wave < total) await s.wait(HUNT.restBetween);
   }
+  done = true;
+  award('overtime');
+  s.objective(`HUNTING GROUNDS CLEARED   ${total} / ${total} waves   kills ${s.huntKills}   +${s.huntCredits.toLocaleString()} cr`);
+  await s.cut([{ who: 'Jin', text: '(That is every wave this place has. The grounds are empty. My trigger finger wants a holiday.)' }]);
+  await s.wait(1);
+  await s.until(() => !run.pendingWheel.length && !s.scene.isActive('Wheel'));
 }
 
-export const ACT_SCRIPTS: Record<number, (s: ActScene) => Promise<void>> = { 1: act1, 2: act2, 3: act3, 4: act4, 5: act5, 6: act6 };
+export const ACT_SCRIPTS: Record<number, (s: ActScene) => Promise<void>> = { 1: act1, 2: act2, 3: act3, 4: act4, 5: act5, 6: act6, 7: act7, 8: act8, 9: act9 };

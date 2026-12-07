@@ -91,6 +91,11 @@ export const SHOP_ITEMS: GearDef[] = [
   { id: 'hollow', name: 'Hollow Points', desc: '+15% damage, every gun', price: 40000, icon: 'icons/status_might', minAct: 2, stats: { damage: 0.15 } },
   { id: 'plates', name: 'Ceramic Plates', desc: '+80 max HP', price: 80000, icon: 'icons/shields', minAct: 2, stats: { maxHp: 80 } },
   { id: 'charm', name: 'Revive Charm', desc: 'Cheat death once: back up at full HP', price: 30000, icon: 'icons/status_heart', minAct: 1, stats: {}, consumable: true, max: 1 },
+  // NEW 2026-12-07 (Mostafa: new shop items for the new acts). Priced against Act 3's 5M payout and Book Two loot.
+  { id: 'scope', name: 'Spirit Scope', desc: '+25% range, every gun', price: 1200000, icon: 'icons/slings', minAct: 5, stats: { range: 0.25 } },
+  { id: 'exo', name: 'Exo Frame', desc: '+300 max HP', price: 2000000, icon: 'icons/dodging', minAct: 6, stats: { maxHp: 300 } },
+  { id: 'chamber', name: 'Overclock Chamber', desc: '+25% damage, every gun', price: 3000000, icon: 'icons/fighting', minAct: 6, stats: { damage: 0.25 } },
+  { id: 'wraps', name: 'Sandstrider Wraps', desc: '+10% speed and +200 max HP', price: 4000000, icon: 'icons/translocations', minAct: 7, stats: { speed: 0.1, maxHp: 200 } },
 ];
 
 /** Hunting Grounds (optional farming between acts). NEW 2026-12-06. */
@@ -108,6 +113,30 @@ export const HUNT_MOBS: Record<number, { base: EnemyKind[]; elite: EnemyKind[] }
   1: { base: ['goblin', 'goblin', 'goblinWarrior'], elite: ['goblinWarrior'] },
   2: { base: ['worker', 'worker', 'spiderling'], elite: ['spinner', 'poison'] },
   3: { base: ['thug'], elite: ['elite'] },
+  5: { base: ['boneBeast', 'boneBeast', 'elite'], elite: ['bodyguard'] },
+  6: { base: ['elite', 'elite', 'bodyguard'], elite: ['crow'] },
+  7: { base: ['mummy', 'mummy', 'mummyPriest'], elite: ['tombGuardian'] },
+  8: { base: ['crystalGuardian', 'phantom', 'hollowArmour'], elite: ['crystalGuardian'] },
+};
+
+/** Grinding allowance and the power curve. CHANGED 2026-12-07 (Mostafa): the Hunting Grounds after Act N
+ *  hold 3 x N waves (was endless), and Book Two acts scale to a player who cleared every one of them.
+ *  storyKills = rough kills inside each act without farming (from the play-test logs) for the model. */
+export const GRIND = {
+  wavesPerAct: 3,
+  storyKills: { 1: 60, 2: 100, 3: 25, 4: 220, 5: 50, 6: 45, 7: 170, 8: 150, 9: 160 } as Record<number, number>,
+  /** Acts followed by the Awakened Mall (and so by a Hunting Grounds trip). */
+  shopAfter: [1, 2, 3, 5, 6, 7, 8],
+  /** Book Two enemies are written at 1x; these acts scale them to the expected player. */
+  scaledFrom: 7,
+  /** Enemy counts are written for this act; later acts get sqrt(power growth) more. */
+  densityRefAct: 7,
+  /** Kinetic Barrier: in Book Two a blocked hit costs 1 layer per this many expected kills (the barrier grows a layer a kill). */
+  killsPerLayerCost: 60,
+  /** Book Two: Weakness Gaze procs take this share of a mob's max HP instead of killing it (so mob life scales too). */
+  gazePct: 0.34,
+  /** Most enemies a Book Two summoner calls in per fight (keeps the grind allowance honest). */
+  summonMax: 24,
 };
 
 export const STEAL_THRESHOLD = 0.3; // single hit >= 30% of max HP claims everything
@@ -134,7 +163,11 @@ export type EnemyKind =
   | 'thug' | 'tiger' | 'ghostHand' | 'clone' | 'bloodRaven'
   | 'boneBeast'
   | 'target' | 'guardian' | 'elite' | 'crow' | 'warden' | 'bodyguard' | 'uncle'
-  | 'celeste' | 'examiner';
+  | 'celeste' | 'examiner'
+  // Book Two (NEW 2026-12-07). Stats are at 1x: Book Two acts multiply them by the power curve.
+  | 'mummy' | 'mummyPriest' | 'tombGuardian' | 'merc' | 'braxMech' | 'pharaoh'
+  | 'crystalGuardian' | 'phantom' | 'hollowArmour' | 'echo'
+  | 'enforcer' | 'drone' | 'armoryGolem' | 'titan' | 'malvane';
 
 export type Behaviour = 'chase' | 'ranged' | 'charger' | 'stealth' | 'summoner' | 'static' | 'hopper' | 'coward';
 
@@ -158,6 +191,8 @@ export interface EnemyDef {
   poisons?: boolean;
   /** Weakness Gaze shows no vital spot (bonus exam bosses). */
   noVital?: boolean;
+  /** Summoners: what they call in and how many each time (default spiderlings x BOSS.summonCount). */
+  summons?: EnemyKind; summonCount?: number;
 }
 
 export const ENEMIES: Record<EnemyKind, EnemyDef> = {
@@ -186,6 +221,22 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
   // Bonus chapter (NEW 2026-12-06): the Association's S-rank Exam.
   celeste:         { name: 'Celeste Harlow, S-rank', hp: 30000, noVital: true, speed: 3.2 * M, damage: 22, radius: 15, xp: 0, credits: 0, level: 45, color: 0xc0e8ff, behaviour: 'ranged', boss: true, fireRate: 1.6, projSpeed: 360, projRadius: 12, slows: true },
   examiner:        { name: 'Examiner Vos, the Iron Saint', hp: 90000, noVital: true, speed: 2.3 * M, damage: 45, radius: 30, xp: 0, credits: 0, level: 70, color: 0xb0b0c8, behaviour: 'charger', boss: true, armour: 40 },
+  // Book Two, at 1x (scaled per act by PowerCurve: HP x expected damage, hits x expected max HP / 110).
+  mummy:           { name: 'Sand Mummy', hp: 420, speed: 2.4 * M, damage: 5, radius: 12, xp: 2, credits: 6000, level: 60, color: 0xc8b070, behaviour: 'chase' },
+  mummyPriest:     { name: 'Tomb Priest', hp: 520, speed: 1.8 * M, damage: 4, radius: 12, xp: 3, credits: 9000, level: 62, color: 0x9a7a40, behaviour: 'ranged', fireRate: 0.7, projSpeed: 300, projRadius: 8 },
+  tombGuardian:    { name: 'Tomb Guardian', hp: 1400, speed: 2.0 * M, damage: 9, radius: 15, xp: 6, credits: 20000, level: 65, color: 0xb09050, behaviour: 'chase', armour: 40 },
+  merc:            { name: 'Tolle Mercenary', hp: 600, speed: 2.4 * M, damage: 4, radius: 13, xp: 4, credits: 12000, level: 60, color: 0x8a6a4a, behaviour: 'ranged', fireRate: 0.9, projSpeed: 440, projRadius: 4 },
+  braxMech:        { name: 'Brax Tolle in "Dad\'s Credit Card" Mk II', hp: 20000, noVital: true, speed: 2.2 * M, damage: 14, radius: 30, xp: 0, credits: 0, level: 66, color: 0x8080a0, behaviour: 'charger', boss: true, armour: 30 },
+  pharaoh:         { name: 'Pharaoh Ankhet', hp: 30000, noVital: true, speed: 1.4 * M, damage: 16, radius: 34, xp: 0, credits: 0, level: 75, color: 0xe0c060, behaviour: 'summoner', boss: true, armour: 20, summons: 'mummy', summonCount: 3 },
+  crystalGuardian: { name: 'Crystal Guardian', hp: 1300, speed: 2.0 * M, damage: 8, radius: 15, xp: 5, credits: 18000, level: 70, color: 0x80e0e0, behaviour: 'charger', armour: 30 },
+  phantom:         { name: 'Vault Phantom', hp: 550, speed: 4.0 * M, damage: 6, radius: 12, xp: 3, credits: 10000, level: 70, color: 0x80c0ff, behaviour: 'stealth' },
+  hollowArmour:    { name: 'Hollow Armoury', hp: 800, speed: 1.6 * M, damage: 5, radius: 14, xp: 4, credits: 14000, level: 70, color: 0xa040c0, behaviour: 'ranged', fireRate: 0.6, projSpeed: 280, projRadius: 12, slows: true },
+  echo:            { name: 'Echo of Jin', hp: 30000, noVital: true, speed: 3.6 * M, damage: 4, radius: 13, xp: 0, credits: 0, level: 80, color: 0x80c0ff, behaviour: 'ranged', boss: true, fireRate: 1.1, projSpeed: 360, projRadius: 6 },
+  enforcer:        { name: 'Association Enforcer', hp: 900, speed: 2.4 * M, damage: 5, radius: 13, xp: 4, credits: 15000, level: 75, color: 0x6080c0, behaviour: 'ranged', fireRate: 0.8, projSpeed: 400, projRadius: 6 },
+  drone:           { name: 'Armory Drone', hp: 350, speed: 4.6 * M, damage: 5, radius: 10, xp: 2, credits: 6000, level: 72, color: 0xff80ff, behaviour: 'chase' },
+  armoryGolem:     { name: 'Armory Golem', hp: 2600, speed: 1.8 * M, damage: 12, radius: 18, xp: 8, credits: 30000, level: 78, color: 0x707080, behaviour: 'chase', armour: 60 },
+  titan:           { name: 'The Armory Titan', hp: 25000, noVital: true, speed: 2.0 * M, damage: 18, radius: 40, xp: 0, credits: 0, level: 85, color: 0x505060, behaviour: 'charger', boss: true, armour: 80 },
+  malvane:         { name: 'Director Malvane', hp: 35000, noVital: true, speed: 2.6 * M, damage: 12, radius: 16, xp: 0, credits: 0, level: 90, color: 0xd0d0f0, behaviour: 'ranged', boss: true, fireRate: 1.8, projSpeed: 420, projRadius: 12, slows: true },
   uncle:           { name: 'Uncle Harlow', hp: 999999, speed: 2.0 * M, damage: 0, radius: 16, xp: 0, credits: 0, level: 40, color: 0x2a6a9a, behaviour: 'coward' },
 };
 

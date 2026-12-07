@@ -43,6 +43,11 @@ export class Enemy {
   vitalSprite?: Phaser.GameObjects.Image;
   mark?: Phaser.GameObjects.Image;
 
+  /** Multiplies contact and projectile damage (Book Two power curve). */
+  dmgScale = 1;
+  /** Enemies this summoner has called in. */
+  summoned = 0;
+
   constructor(public kind: EnemyKind, public x: number, public y: number, public sprite: Phaser.GameObjects.Image, hpScale = 1) {
     this.def = ENEMIES[kind];
     this.maxHp = Math.round(this.def.hp * hpScale);

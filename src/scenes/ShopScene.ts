@@ -2,6 +2,7 @@
 import Phaser from 'phaser';
 import { SHOP_ITEMS, WEAPONS, type WeaponId } from '../config/balance';
 import { ARENAS } from '../config/arenas';
+import { huntWaves } from '../systems/PowerCurve';
 import { flow } from '../core/flow';
 import { run } from '../core/RunState';
 import { button, FONT, H, panel, text, W } from './ui';
@@ -20,11 +21,13 @@ interface Card { x: number; y: number; w: number; h: number }
 export class ShopScene extends Phaser.Scene {
   private left = false;
   private line = 0;
+  private gearPage = 0;
 
   constructor() { super('Shop'); }
 
   create(): void {
     this.left = false;
+    this.gearPage = 0;
     this.line = run.credits > 30000 ? 3 : 0;
     flow.save(); // also after a Hunting Grounds trip
     this.draw();
@@ -80,8 +83,19 @@ export class ShopScene extends Phaser.Scene {
 
     // Gear grid.
     text(this, 40, 312, 'GEAR', 16, '#9a9aaa', { fontStyle: 'bold' });
-    const gw = 162; const gh = 150;
-    SHOP_ITEMS.forEach((it, i) => {
+    const gw = 162; const gh = 150; const per = 7;
+    // What is for sale now, plus a peek at the next act's stock; 7 cards a page.
+    const stock = SHOP_ITEMS.filter((it) => it.minAct <= Math.max(2, run.act + 1));
+    const pages = Math.ceil(stock.length / per);
+    this.gearPage = Math.min(this.gearPage, pages - 1);
+    if (pages > 1) {
+      const newer = stock.slice(per).some((it) => g.canBuy(it.id, run.credits, run.act));
+      button(this, 1044, 314, '<', () => { this.gearPage = (this.gearPage + pages - 1) % pages; this.draw(); }, 44);
+      text(this, 1120, 314, `page ${this.gearPage + 1} / ${pages}`, 15, '#d0d0d0').setOrigin(0.5);
+      button(this, 1196, 314, '>', () => { this.gearPage = (this.gearPage + 1) % pages; this.draw(); }, 44);
+      if (newer && this.gearPage === 0) text(this, 1010, 314, 'NEW GEAR >', 15, '#ffd860', { fontStyle: 'bold' }).setOrigin(1, 0.5);
+    }
+    stock.slice(this.gearPage * per, this.gearPage * per + per).forEach((it, i) => {
       const locked = run.act < it.minAct;
       const owned = it.consumable ? (g.charges[it.id] ?? 0) >= (it.max ?? 1) : g.owned.includes(it.id);
       const can = g.canBuy(it.id, run.credits, run.act);
@@ -105,7 +119,7 @@ export class ShopScene extends Phaser.Scene {
     panel(hb, 40, 512, 760, 150, 0.85, 0x60c060);
     const area = ARENAS[run.act]?.name ?? 'the last area';
     text(this, 60, 526, 'HUNTING GROUNDS (optional)', 20, '#90e090', { fontStyle: 'bold' });
-    text(this, 60, 556, `Go back to ${area} for endless waves. Every kill still counts: XP, credits and kill-scaling passives. Leave any time. Farm to make the next act easier, or skip it and do it the hard way.`, 14, '#d0d0d0', { wordWrap: { width: 500 } });
+    text(this, 60, 556, `Go back to ${area} for ${huntWaves(run.act)} waves (3 per act so far). Every kill still counts: XP, credits and kill-scaling passives. The next acts are tuned for a hunter who clears them all. Skip it to do it the hard way.`, 14, '#d0d0d0', { wordWrap: { width: 500 } });
     button(this, 680, 596, 'HUNT', () => this.go(() => this.scene.start('Act', { act: run.act, hunt: true })), 200);
     button(this, 1030, 596, 'Continue the story', () => this.go(() => flow.next(this)), 380);
   }

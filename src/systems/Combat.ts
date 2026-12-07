@@ -11,6 +11,8 @@ export interface HitInput {
   vital: boolean;        // hit a boss vital spot
   maxHp: number;
   hp: number;
+  /** Book Two: a Gaze proc deals this share of max HP instead of killing outright. */
+  gazePct?: number;
 }
 
 export interface HitResult { damage: number; gazeKill: boolean; vital: boolean }
@@ -23,8 +25,8 @@ export function resolveHit(h: HitInput): HitResult {
     if (h.boss) {
       if (h.vital) { dmg = Math.max(dmg, h.maxHp * PASSIVE_NUM.gazeVitalBossPct); vital = true; }
     } else if ((h.hitsSoFar + 1) % PASSIVE_NUM.gazeEveryNthHit === 0) {
-      dmg = Math.max(dmg, h.hp);
-      gazeKill = true;
+      dmg = Math.max(dmg, h.gazePct ? h.maxHp * h.gazePct : h.hp);
+      gazeKill = dmg >= h.hp;
     }
   }
   return { damage: dmg, gazeKill, vital };

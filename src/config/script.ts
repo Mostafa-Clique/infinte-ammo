@@ -122,3 +122,47 @@ export const SEXAM_OUTRO: StoryPage[] = [
   { who: 'Jin', text: '(It is a nice room. It has a door. I will think about it. Kidding. It is evidence.)' },
   { who: 'Jin', text: '(Officially, I am still F-rank. The paperwork and I have reached an understanding.)' },
 ];
+
+// ---------------------------------------------------------------- Book Two: the Ruins Map (NEW 2026-12-07)
+
+export const BOOK2_MALL: StoryPage[] = [
+  { who: 'Jin', text: '(Before the exam: the mall. The Hunting Grounds now come with a wave limit. Even grinding has paperwork.)', bg: 0x14161c },
+];
+
+export const BOOK2_INTRO: StoryPage[] = [
+  { who: 'Jin', text: '(The S-rank form says "pencil". The ruins map in my pocket says "X". I trust the map more.)', bg: 0x18120a },
+  { who: 'Association', text: 'Mr. Rowe. Director Malvane requests the map "for safekeeping". The Association keeps things very safe. Forever.' },
+  { who: 'Jin', text: '(He asked nicely. That is how I know it is a trap.)' },
+  { who: 'Brax Tolle', text: 'ROWE! My father\'s guild, Tolle Expedition Co., has a permit for those ruins. And a mech. A BIG mech.' },
+  { who: 'Jin', text: '(He brought his dad\'s credit card to a gunfight. Again. The ruins it is.)' },
+];
+
+export const ACT7_OUTRO: StoryPage[] = [
+  { who: 'Pharaoh Ankhet', text: '*crumbling* The Vault below... copies whoever enters. Even you, permitless one.', bg: 0x18120a },
+  { who: 'Brax Tolle', text: '*on the radio* Dad cut my allowance. Because of YOU. I am... I am going to stand over here and sulk.' },
+  { who: 'Jin', text: '(A vault that copies me. Finally, someone who will understand my jokes.)' },
+  { who: 'Director Malvane (radio)', text: 'Excellent work, Mr. Rowe. Do keep going. We will be right behind you. Respectfully.' },
+];
+
+export const ACT8_INTRO: StoryPage[] = [
+  { who: 'Jin', text: '(The Pharaoh\'s key fits a door under the ruins. The door is made of mirrors. I look great. Suspiciously great.)', bg: 0x0a1418 },
+  { who: 'Director Malvane (radio)', text: 'The Vault of Echoes. Mind the reflections, Mr. Rowe. They hold grudges.' },
+  { who: 'Jin', text: '(He keeps calling. He never says why. Classic villain phone etiquette.)' },
+];
+
+export const ACT8_OUTRO: StoryPage[] = [
+  { who: 'Celeste', text: 'Jin! Director Malvane froze Mother\'s accounts! ...Fine. I will help. ONCE. Do not make it weird.', bg: 0x0a1418 },
+  { who: 'Celeste', text: 'He took the relic to the First Armory, under Association HQ. Mother says it has a vending machine. I want a snack.' },
+  { who: 'Brax Tolle', text: 'Dad says if I help, he restores my allowance. So. I am helping. For money. Like a professional.' },
+  { who: 'Jin', text: '(An S-rank in pencil, a sulking B-rank and a girl who wants snacks. The best team I have ever had.)' },
+];
+
+export const BOOK2_ENDING: StoryPage[] = [
+  { who: 'Director Malvane', text: 'You cannot arrest the Director of the Association! I wrote the rules!', bg: 0x12121a },
+  { who: 'Examiner Vos', text: 'We can. I have the form. This time... in pen.' },
+  { who: 'Jin', text: '(The First Gun was a plain pistol. Taped to the grip, a sticker: "INFINITE AMMO". The original cheat.)' },
+  { who: 'Celeste', text: 'So... the vending machine. Does it take credits? I have NONE. Mother is under oath.' },
+  { who: 'Brax Tolle', text: 'Allowance restored! ...Rowe. You were okay today. Do not tell anyone I said that.' },
+  { who: 'Association', text: 'Jin Rowe. Rank on file: S. In pen. Please stop bringing us directors.' },
+  { who: 'Jin', text: '(Officially S-rank. I will miss being underestimated. Mostly I will miss the discount.)' },
+];
