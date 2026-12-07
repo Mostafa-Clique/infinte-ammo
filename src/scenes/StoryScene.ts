@@ -120,16 +120,24 @@ export class StoryScene extends Phaser.Scene {
       this.objs.push(text(this, W / 2, 150, 'SYSTEM', 30, '#40e0ff', { fontStyle: 'bold' }).setOrigin(0.5));
       this.objs.push(text(this, W / 2, 200, 'DING!', 22, '#c0f8ff', { fontStyle: 'bold' }).setOrigin(0.5));
     }
-    panel(g, 50, H - 280, W - 100, 240, 0.92);
+    // The box fits the line: name, then the text with even padding, anchored above the bottom edge.
     const pf = PORTRAIT[who];
-    const tx = pf ? 260 : 90;
+    const tx = pf ? 262 : 96;
+    const name = text(this, tx, 0, who, 26, color, { fontStyle: 'bold' });
+    const body = text(this, tx, 0, p.text, 24, who === 'Jin' ? '#f8e8b0' : '#ffffff', { wordWrap: { width: W - tx - 110 }, lineSpacing: 8 });
+    const pad = 26;
+    const inner = Math.max(pf ? 170 : 120, name.height + 14 + body.height);
+    const boxH = inner + pad * 2;
+    const boxY = H - 28 - boxH;
+    panel(g, 50, boxY, W - 100, boxH, 0.92);
+    name.setY(boxY + pad);
+    body.setY(boxY + pad + name.height + 14);
     if (pf) {
-      g.fillStyle(0x000000, 0.55).fillRoundedRect(72, H - 260, 168, 200, 12);
-      g.lineStyle(2, 0xc89a3a, 0.7).strokeRoundedRect(72, H - 260, 168, 200, 12);
-      this.objs.push(this.add.image(156, H - 155, ATLAS, pf).setScale(5));
+      const ph = Math.min(inner, 200);
+      g.fillStyle(0x000000, 0.55).fillRoundedRect(74, boxY + pad, 168, ph, 12);
+      g.lineStyle(2, 0xc89a3a, 0.7).strokeRoundedRect(74, boxY + pad, 168, ph, 12);
+      this.objs.push(this.add.image(158, boxY + pad + ph / 2, ATLAS, pf).setScale(Math.min(5, (ph - 20) / 32)));
     }
-    const name = text(this, tx, H - 260, who, 26, color, { fontStyle: 'bold' });
-    const body = text(this, tx, H - 220, p.text, 24, who === 'Jin' ? '#f8e8b0' : '#ffffff', { wordWrap: { width: W - tx - 90 } });
     this.objs.unshift(g);
     this.objs.push(name, body);
     this.locked = !!p.choices;
@@ -145,7 +153,7 @@ export class StoryScene extends Phaser.Scene {
         this.objs.push(b.bg, b.t);
       });
     } else {
-      this.objs.push(text(this, W - 90, H - 70, 'click / E', 16, '#777777').setOrigin(1, 0.5));
+      this.objs.push(text(this, W - 76, H - 44, 'click / E', 14, '#777777').setOrigin(1, 0.5));
     }
   }
 

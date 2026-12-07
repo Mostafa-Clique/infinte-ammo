@@ -2,7 +2,7 @@
 import { ACHIEVEMENTS, Achievements, type KeyValueStore } from '../systems/Achievements';
 import { bus } from './events';
 
-function browserStore(): KeyValueStore | null {
+export function browserStore(): KeyValueStore | null {
   try {
     const ls = window.localStorage;
     return { get: (k) => ls.getItem(k), set: (k, v) => ls.setItem(k, v) };

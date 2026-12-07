@@ -231,7 +231,7 @@ export const TOUCH = {
 export const WHEEL = { inner: 74, outer: 222, labelSize: 17, spinMs: 1700, settleMs: 500, readLockMs: 500 };
 
 /** In-act cutscenes: letterbox height (px), chapter card time, typewriter speed, auto-advance holds. */
-export const CINE = { bar: 64, cardMs: 2800, charsPerSec: 45, minHold: 2.4, holdPerChar: 0.04 };
+export const CINE = { bar: 64, cardMs: 2800, charsPerSec: 45, minHold: 2.6, holdPerChar: 0.045 };
 /** Breather after a plot beat inside an act (s). */
 export const BEAT_PAUSE = 2.5;
 

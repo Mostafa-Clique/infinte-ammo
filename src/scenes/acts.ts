@@ -268,7 +268,7 @@ async function act3(s: ActScene): Promise<void> {
   await s.until(() => !raven.alive);
   await s.cleared();
   await s.beat(1.5);
-  await s.cut([{ who: 'Jin', text: '(Ghost Hand left a card with five million credits on it. I would send a thank-you note, but.)' }]);
+  await s.cut([{ who: 'Jin', text: '(Two Night Crows down. Somewhere across town, my uncle just dropped his cigar.)' }]);
   await s.wait(1.5);
 }
 
@@ -312,7 +312,7 @@ async function act5(s: ActScene): Promise<void> {
   await s.chapter('ACT 5', 'Trial One: Heart of the Bullet');
   await s.cut([
     { who: 'Monument', text: 'TRIAL ONE: HEART OF THE BULLET. YOUR PASSIVES ARE SEALED. THE STARTER PISTOL ONLY.' },
-    { who: 'Jin', text: '(Forty targets in sixty seconds. No cheats. Just me and a pistol. Rude.)' },
+    { who: 'Jin', text: `(${TRIAL1.targets} targets in ${TRIAL1.time} seconds. No cheats. Just me and a pistol. Rude.)` },
   ]);
   run.passives.sealed = true;
   s.forcedWeapon = 'nova';

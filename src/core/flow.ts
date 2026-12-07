@@ -3,7 +3,12 @@ import type Phaser from 'phaser';
 import { PAYDAY, EXAM_PRIZE } from '../config/balance';
 import * as S from '../config/script';
 import { run } from './RunState';
-import { award } from './achieve';
+import { award, browserStore } from './achieve';
+import { ARENAS } from '../config/arenas';
+import { SaveSlot, type SaveData } from '../systems/SaveGame';
+
+type RunJSON = ReturnType<typeof run.toJSON>;
+const slot = new SaveSlot<RunJSON>(typeof window === 'undefined' ? null : browserStore());
 
 type Step =
   | { kind: 'story'; set: string; pages: () => S.StoryPage[] }
@@ -17,7 +22,7 @@ const STEPS: Step[] = [
   { kind: 'fn', fn: () => run.grantPassive() },
   { kind: 'story', set: 'sewer', pages: () => S.ACT1_INTRO },
   { kind: 'act', act: 1 },
-  { kind: 'story', set: 'sewer', pages: () => S.PAYDAY },
+  { kind: 'story', set: 'sewer', pages: () => S.PAYDAY(run.score.kills) },
   {
     kind: 'fn', fn: () => {
       if (run.flags.shotSkeeve) { run.credits += PAYDAY.wallet; award('wallet'); }
@@ -56,6 +61,18 @@ const STEPS: Step[] = [
 
 let index = -1;
 
+/** What the save slot calls a step, e.g. "Act 2: Mutant Spider Nest". */
+function stepLabel(i: number): string {
+  const st = STEPS[i];
+  if (!st) return '';
+  if (st.kind === 'act') return st.act === 6 ? 'Bonus: the S-rank Exam' : `Act ${st.act}: ${ARENAS[st.act].name}`;
+  if (st.kind === 'shop') return `Awakened Mall, after Act ${run.act}`;
+  if (st.kind === 'end') return 'Run complete';
+  const nextAct = STEPS.slice(i).find((x) => x.kind === 'act') as { act: number } | undefined;
+  if (!nextAct) return 'The ending';
+  return nextAct.act === 6 ? 'Bonus: the S-rank Exam (story)' : `Act ${nextAct.act} (story)`;
+}
+
 export const flow = {
   get index() { return index; },
   start(scene: Phaser.Scene): void {
@@ -65,10 +82,29 @@ export const flow = {
   },
   /** Jump to a step (debug / play-test). */
   goto(scene: Phaser.Scene, i: number): void { index = i - 1; this.next(scene); },
+  /** The save on this browser, if any. */
+  saved(): SaveData<RunJSON> | null { return slot.read(); },
+  /** Autosave at the current step (act steps save the state the act starts from). */
+  save(): void {
+    const st = STEPS[index];
+    if (!st || st.kind === 'fn') return;
+    slot.write(index, stepLabel(index), run.toJSON());
+  },
+  /** Resume the saved run. */
+  resume(scene: Phaser.Scene): boolean {
+    const d = slot.read();
+    if (!d) return false;
+    run.reset();
+    run.fromJSON(d.run);
+    index = d.step - 1;
+    this.next(scene);
+    return true;
+  },
   next(scene: Phaser.Scene): void {
     index += 1;
     const step = STEPS[index];
     if (!step) return;
+    if (step.kind !== 'fn') this.save();
     switch (step.kind) {
       case 'fn': step.fn(); this.next(scene); return;
       case 'story': scene.scene.start('Story', { pages: step.pages(), set: step.set }); return;

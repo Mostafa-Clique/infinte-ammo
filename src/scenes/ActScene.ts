@@ -20,6 +20,7 @@ import { ACT_SCRIPTS, PASSIVE_LINES, huntScript } from './acts';
 import { ARENA_ART, ATLAS, ENEMY_ART, GUN_ART, HERO_FRAME, HERO_SCALE, PROJECTILE_ART } from '../config/art';
 import type { HudScene } from './HudScene';
 import type { CineData, CineLine } from './CineScene';
+import type { PauseData } from './PauseScene';
 import { H, tex, text, W } from './ui';
 
 const K = Phaser.Input.Keyboard.KeyCodes;
@@ -130,6 +131,13 @@ export class ActScene extends Phaser.Scene {
     slots.forEach((k, i) => kb.on(`keydown-${k}`, () => this.selectWeapon(i)));
     kb.on('keydown-SPACE', () => this.dash());
     kb.on('keydown-L', () => this.leaveHunt());
+    kb.on('keydown-ESC', () => this.openPause());
+    kb.on('keydown-P', () => this.openPause());
+    // Switching tabs or apps pauses the fight.
+    const away = () => this.openPause();
+    this.game.events.on('blur', away);
+    this.game.events.on('hidden', away);
+    this.events.once('shutdown', () => { this.game.events.off('blur', away); this.game.events.off('hidden', away); });
     kb.on('keydown-Q', () => this.selectWeapon((run.owned.indexOf(run.weapon) + 1) % run.owned.length));
     this.input.on('wheel', (_p: unknown, _o: unknown, _dx: number, dy: number) => {
       const i = run.owned.indexOf(run.weapon);
@@ -142,7 +150,7 @@ export class ActScene extends Phaser.Scene {
     bus.emit('objective', { text: a.name });
     this.events.once('shutdown', () => {
       this.checks = [];
-      for (const k of ['Wheel', 'Cine', 'Choice']) if (this.scene.isActive(k) || this.scene.isPaused(k)) this.scene.stop(k);
+      for (const k of ['Wheel', 'Cine', 'Choice', 'Pause']) if (this.scene.isActive(k) || this.scene.isPaused(k)) this.scene.stop(k);
       this.scene.stop('Hud');
     });
     // Script
@@ -1121,6 +1129,25 @@ export class ActScene extends Phaser.Scene {
       run.flags.died = true;
       this.scene.restart({ act: this.act });
     });
+  }
+
+  /** Pause menu: resume, fullscreen, save and quit. Not over a cutscene, the wheel or a choice. */
+  openPause(): void {
+    if (this.dead || this.finished || this.cine || this.scene.isPaused() || ['Wheel', 'Choice', 'Cine', 'Pause'].some((k) => this.scene.isActive(k))) return;
+    this.scene.pause();
+    this.scene.pause('Hud');
+    touch.move = null; touch.aim = null;
+    this.scene.launch('Pause', {
+      hunt: this.hunt,
+      onResume: () => { touch.move = null; touch.aim = null; this.scene.resume('Hud'); this.scene.resume(); },
+      onQuit: () => {
+        if (this.hunt) flow.save(); // the mall step, with everything this trip earned
+        this.finished = true;
+        this.scene.stop('Hud');
+        this.scene.start('Title');
+      },
+    } satisfies PauseData);
+    this.scene.bringToTop('Pause');
   }
 
   /** Leave the Hunting Grounds: back to the mall, keeping everything earned. */

@@ -18,8 +18,9 @@ export const ACT1_INTRO: StoryPage[] = [
   { who: 'Jin', text: '(Five shells. Infinite Magazine. I think the maths just changed.)' },
 ];
 
-export const PAYDAY: StoryPage[] = [
-  { who: 'Foreman Skeeve', text: 'One hundred and twenty corpses? Heh. Company rate is... 3,000 credits. Take it or leave it, trash.', bg: 0x10180c },
+/** Skeeve counts the bodies Jin actually left. */
+export const PAYDAY = (kills: number): StoryPage[] => [
+  { who: 'Foreman Skeeve', text: `${kills} corpses? Heh. Company rate is... 3,000 credits. Take it or leave it, trash.`, bg: 0x10180c },
   { who: 'Jin', text: '(The haul is worth 50,000. He is very confident for a man with two hands.)' },
   {
     who: 'Jin', text: '(Options.)',
@@ -43,7 +44,7 @@ export const PAYDAY_SHOT: StoryPage[] = [
 export const ACT2_INTRO: StoryPage[] = [
   { who: 'Announcer', text: 'Welcome to the Newcomer Exam! Today\'s dungeon: the Mutant Spider Nest. Survive. Score. Impress the universities!', bg: 0x180c1c },
   { who: 'Celeste', text: '*tears up for the cameras* Jin, I saved you a pity spot on my team... you can carry our bags!' },
-  { who: 'Jin', text: 'You told your mum to throw me out with 2,000 yuan. The whole arena can hear me, by the way.' },
+  { who: 'Jin', text: 'You told your mum to throw me out with 2,000 credits. The whole arena can hear me, by the way.' },
   { who: 'Crowd', text: '...the Harlows did WHAT?' },
   { who: 'Brax Tolle', text: 'Heh. Ten credits says the F-rank lasts five minutes.' },
   { who: 'Jin', text: '(I raise one finger. Not the index one. Wait and see.)' },
@@ -68,7 +69,7 @@ export const ACT3_INTRO: StoryPage[] = [
 export const ACT3_OUTRO: StoryPage[] = [
   { who: 'Grave Warden', text: 'Blood Raven failed. *crushes the little bird* Post a Blood Kill Order. Twenty million. Say he carries an ancient treasure.', bg: 0x0c0c14 },
   { who: 'Jin', text: '(Ghost Hand left me a card with 5 million on it. I\'d send a thank-you note, but.)' },
-  { who: 'Jin', text: '(Next stop: the Bone Storm. Survival rate 0%. Kills restore barrier layers. Sounds like a rhythm game.)' },
+  { who: 'Jin', text: '(Next stop: the Bone Storm. Survival rate: zero. Nowhere to go but up.)' },
 ];
 
 export const ACT4_OUTRO: StoryPage[] = [
