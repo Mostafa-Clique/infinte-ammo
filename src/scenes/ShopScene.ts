@@ -90,10 +90,16 @@ export class ShopScene extends Phaser.Scene {
     this.gearPage = Math.min(this.gearPage, pages - 1);
     if (pages > 1) {
       const newer = stock.slice(per).some((it) => g.canBuy(it.id, run.credits, run.act));
-      button(this, 1044, 314, '<', () => { this.gearPage = (this.gearPage + pages - 1) % pages; this.draw(); }, 44);
-      text(this, 1120, 314, `page ${this.gearPage + 1} / ${pages}`, 15, '#d0d0d0').setOrigin(0.5);
-      button(this, 1196, 314, '>', () => { this.gearPage = (this.gearPage + 1) % pages; this.draw(); }, 44);
-      if (newer && this.gearPage === 0) text(this, 1010, 314, 'NEW GEAR >', 15, '#ffd860', { fontStyle: 'bold' }).setOrigin(1, 0.5);
+      // Small pager (fits the 36 px gap between the kit panel and the cards).
+      const pager = (x: number, label: string, step: number) => {
+        const r = this.add.rectangle(x, 316, 40, 28, 0x2a2a3a).setStrokeStyle(2, 0xf0c040).setInteractive({ useHandCursor: true });
+        r.on('pointerdown', () => { this.gearPage = (this.gearPage + pages + step) % pages; this.draw(); });
+        this.add.text(x, 316, label, { fontFamily: FONT, fontSize: '18px', color: '#ffffff', fontStyle: 'bold' }).setOrigin(0.5);
+      };
+      pager(1100, '<', -1);
+      this.add.text(1160, 316, `${this.gearPage + 1} / ${pages}`, { fontFamily: FONT, fontSize: '15px', color: '#d0d0d0' }).setOrigin(0.5);
+      pager(1220, '>', 1);
+      if (newer && this.gearPage === 0) this.add.text(1072, 316, 'NEW GEAR', { fontFamily: FONT, fontSize: '15px', color: '#ffd860', fontStyle: 'bold' }).setOrigin(1, 0.5);
     }
     stock.slice(this.gearPage * per, this.gearPage * per + per).forEach((it, i) => {
       const locked = run.act < it.minAct;
@@ -119,7 +125,7 @@ export class ShopScene extends Phaser.Scene {
     panel(hb, 40, 512, 760, 150, 0.85, 0x60c060);
     const area = ARENAS[run.act]?.name ?? 'the last area';
     text(this, 60, 526, 'HUNTING GROUNDS (optional)', 20, '#90e090', { fontStyle: 'bold' });
-    text(this, 60, 556, `Go back to ${area} for ${huntWaves(run.act)} waves (3 per act so far). Every kill still counts: XP, credits and kill-scaling passives. The next acts are tuned for a hunter who clears them all. Skip it to do it the hard way.`, 14, '#d0d0d0', { wordWrap: { width: 500 } });
+    text(this, 60, 556, `Back to ${area}: ${huntWaves(run.act)} waves (3 per act so far). Kills still count. Later acts expect a hunter who clears them all; skip it for the hard way.`, 14, '#d0d0d0', { wordWrap: { width: 500 } });
     button(this, 680, 596, 'HUNT', () => this.go(() => this.scene.start('Act', { act: run.act, hunt: true })), 200);
     button(this, 1030, 596, 'Continue the story', () => this.go(() => flow.next(this)), 380);
   }
