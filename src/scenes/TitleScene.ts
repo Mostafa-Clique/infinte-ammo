@@ -27,18 +27,29 @@ export class TitleScene extends Phaser.Scene {
     text(this, W / 2, 120, 'INFINITE AMMO', 84, '#f0c040', { fontStyle: 'bold' }).setOrigin(0.5);
     text(this, W / 2, 195, 'Everyone calls the Gunslinger trash.', 26, '#cccccc').setOrigin(0.5);
     text(this, W / 2, 228, 'He has infinite ammo, x9999 range and +9999 attack.', 22, '#999999').setOrigin(0.5);
-    button(this, W / 2, 300, 'START (F-rank, officially)', () => flow.start(this));
+    // Continue a saved run, or start a new one (a second press confirms over a save).
+    const save = flow.saved();
+    if (save) {
+      const when = new Date(save.savedAt);
+      button(this, W / 2, 284, `CONTINUE: ${save.label}`, () => flow.resume(this), 520);
+      text(this, W / 2, 318, `saved ${when.toLocaleDateString()} ${when.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`, 13, '#888888').setOrigin(0.5);
+      let armed = false;
+      const nb = button(this, W / 2, 356, 'New game', () => {
+        if (!armed) { armed = true; nb.t.setText('Press again: this replaces your save'); this.time.delayedCall(3000, () => { armed = false; nb.t.setText('New game'); }); return; }
+        flow.start(this);
+      }, 520);
+    } else button(this, W / 2, 300, 'START (F-rank, officially)', () => flow.start(this));
     if (touch.enabled) {
-      text(this, W / 2, 370, 'Left thumb: move.   Right thumb: drag to aim and fire, or just hold to auto-aim.', 16, '#bbbbbb').setOrigin(0.5);
-      text(this, W / 2, 398, 'DASH and GUN buttons on the right.   Tap to advance dialogue.', 16, '#bbbbbb').setOrigin(0.5);
-      button(this, W / 2 + 470, 60, 'Fullscreen', () => { try { if (!this.scale.isFullscreen) this.scale.startFullscreen(); } catch { /* the frame may refuse */ } }, 240);
+      text(this, W / 2, 392, 'Left thumb: move.   Right thumb: drag to aim and fire, or just hold to auto-aim.', 16, '#bbbbbb').setOrigin(0.5);
+      text(this, W / 2, 420, 'DASH and GUN buttons on the right.   Tap to advance dialogue.   Pause: top-right button.', 16, '#bbbbbb').setOrigin(0.5);
     } else {
-      text(this, W / 2, 375, 'WASD move   Mouse aim   Hold left click fire   Space dash   1-4 weapons   E / click advance', 16, '#888888').setOrigin(0.5);
+      text(this, W / 2, 400, 'WASD move   Mouse aim   Hold left click fire   Space dash   1-4 weapons   E / click advance   Esc pause   F fullscreen', 16, '#888888').setOrigin(0.5);
     }
+    button(this, W - 140, 40, 'Fullscreen (F)', () => { try { this.scale.toggleFullscreen(); } catch { /* the frame may refuse */ } }, 220);
     if (achievements.count()) text(this, 24, 24, `Achievements ${achievements.count()} / ${ACHIEVEMENTS.length}`, 15, '#f0c040', { fontStyle: 'bold' });
     // Install as an app (only where the game runs as its own page, not inside a viewer frame).
     if (canOfferInstall()) {
-      const iy = touch.enabled ? 440 : 420;
+      const iy = touch.enabled ? 462 : 440;
       const offer = () => {
         const b = button(this, W / 2, iy, 'Install as an app', async () => { if (await promptInstall()) { b.t.setText('Installed: open it from your home screen'); } }, 360);
       };

@@ -26,6 +26,7 @@ export class ShopScene extends Phaser.Scene {
   create(): void {
     this.left = false;
     this.line = run.credits > 30000 ? 3 : 0;
+    flow.save(); // also after a Hunting Grounds trip
     this.draw();
   }
 

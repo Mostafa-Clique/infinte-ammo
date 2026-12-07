@@ -54,3 +54,24 @@ describe('Association Limiter', () => {
     expect(p.damageCap).toBeNull();
   });
 });
+
+import { SaveSlot } from '../src/systems/SaveGame';
+describe('SaveSlot', () => {
+  it('round-trips, rejects junk and clears', () => {
+    const mem = new Map<string, string>();
+    const slot = new SaveSlot<{ hp: number }>({ get: (k) => mem.get(k) ?? null, set: (k, v) => { mem.set(k, v); } });
+    expect(slot.read()).toBeNull();
+    expect(slot.write(9, 'Act 2', { hp: 50 }, 123)).toBe(true);
+    expect(slot.read()).toEqual({ v: 1, step: 9, label: 'Act 2', savedAt: 123, run: { hp: 50 } });
+    mem.set('infinite-ammo.save', '{bad json');
+    expect(slot.read()).toBeNull();
+    slot.write(3, 'Act 1', { hp: 1 });
+    slot.clear();
+    expect(slot.read()).toBeNull();
+  });
+  it('works without storage', () => {
+    const slot = new SaveSlot(null);
+    expect(slot.write(1, 'x', {})).toBe(false);
+    expect(slot.read()).toBeNull();
+  });
+});

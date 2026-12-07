@@ -6,6 +6,7 @@ import { ActScene } from './scenes/ActScene';
 import { HudScene } from './scenes/HudScene';
 import { WheelScene } from './scenes/WheelScene';
 import { CineScene } from './scenes/CineScene';
+import { PauseScene } from './scenes/PauseScene';
 import { ChoiceScene } from './scenes/ChoiceScene';
 import { ShopScene } from './scenes/ShopScene';
 import { EndScene } from './scenes/EndScene';
@@ -29,7 +30,7 @@ const game = new Phaser.Game({
   backgroundColor: '#000000',
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   input: { activePointers: 4 },
-  scene: [BootScene, TitleScene, StoryScene, ActScene, HudScene, WheelScene, ChoiceScene, CineScene, ShopScene, EndScene],
+  scene: [BootScene, TitleScene, StoryScene, ActScene, HudScene, WheelScene, ChoiceScene, CineScene, PauseScene, ShopScene, EndScene],
 });
 
 // Play-test handles.
@@ -44,3 +45,9 @@ window.addEventListener('blur', () => { touch.move = null; touch.aim = null; });
 if ('serviceWorker' in navigator && window.top === window && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => { /* not allowed here */ }); });
 }
+
+// F toggles fullscreen anywhere in the game (desktop). The page may refuse inside some viewers.
+window.addEventListener('keydown', (e) => {
+  if (e.key !== 'f' && e.key !== 'F') return;
+  try { game.scale.toggleFullscreen(); } catch { /* refused */ }
+});

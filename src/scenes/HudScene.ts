@@ -9,6 +9,8 @@ import type { ActScene } from './ActScene';
 
 /** LEAVE button for the Hunting Grounds (screen px). */
 const LEAVE = { x: W - 120, y: 132, w: 180, h: 46 };
+/** Pause button (screen px), left of the money panel. */
+const PAUSE = { x: 1004, y: 40, r: 26 };
 
 interface Caption { who?: string; text: string; time: number }
 
@@ -76,6 +78,14 @@ export class HudScene extends Phaser.Scene {
     this.setupTouch();
     const act = this.scene.get('Act') as ActScene;
     LEAVE.y = touch.enabled ? 176 : 132;
+    // Pause button: works with mouse and touch.
+    const pg = this.add.graphics().setDepth(12);
+    pg.fillStyle(0x15121c, 0.85).fillCircle(PAUSE.x, PAUSE.y, PAUSE.r);
+    pg.lineStyle(2, 0xc89a3a, 0.9).strokeCircle(PAUSE.x, PAUSE.y, PAUSE.r);
+    this.add.image(PAUSE.x, PAUSE.y, ATLAS, 'ui/touch_icon_pause').setDisplaySize(PAUSE.r * 1.1, PAUSE.r * 1.1).setDepth(13);
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      if (Math.hypot(p.x - PAUSE.x, p.y - PAUSE.y) <= PAUSE.r + 8) (this.scene.get('Act') as ActScene).openPause();
+    });
     if (act.hunt) {
       const lg = this.add.graphics();
       panel(lg, LEAVE.x - LEAVE.w / 2, LEAVE.y - LEAVE.h / 2, LEAVE.w, LEAVE.h, 0.9, 0x60c060);
@@ -107,6 +117,7 @@ export class HudScene extends Phaser.Scene {
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
       if (!touch.enabled || !p.wasTouch) return;
       if (Math.abs(p.x - LEAVE.x) < LEAVE.w / 2 && Math.abs(p.y - LEAVE.y) < LEAVE.h / 2 && (this.scene.get('Act') as ActScene).hunt) return;
+      if (Math.hypot(p.x - PAUSE.x, p.y - PAUSE.y) <= PAUSE.r + 8) return;
       if (inBtn(p, b)) { touch.dashQueued = true; return; }
       if (inBtn(p, sw)) { touch.switchQueued = true; return; }
       const st = { id: p.id, ox: p.x, oy: p.y, x: p.x, y: p.y };
