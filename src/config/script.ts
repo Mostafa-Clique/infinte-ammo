@@ -166,3 +166,41 @@ export const BOOK2_ENDING: StoryPage[] = [
   { who: 'Association', text: 'Jin Rowe. Rank on file: S. In pen. Please stop bringing us directors.' },
   { who: 'Jin', text: '(Officially S-rank. I will miss being underestimated. Mostly I will miss the discount.)' },
 ];
+
+// ---------------------------------------------------------------- Book Three: the Patch Notes (NEW 2026-12-08)
+
+export const BOOK3_INTRO: StoryPage[] = [
+  { who: 'SYSTEM', text: 'DING! Notice: unauthorised modification "INFINITE AMMO" detected on user Jin Rowe. A patch has been scheduled.', bg: 0x1a0808 },
+  { who: 'Jin', text: '(The System that gave me my cheat wants it back. Customer service has a sense of humour.)' },
+  { who: 'Examiner Vos (radio)', text: 'Rowe. The sky over West City has a crack in it. The crack is... loading.' },
+  { who: 'Celeste', text: 'Mother says the sky is evidence now too. Everything is evidence. I live in a hotel.' },
+  { who: 'Jin', text: '(Patch 1.0.1 is coming. I would like to file a bug report. With bullets.)' },
+];
+
+export const ACT10_OUTRO: StoryPage[] = [
+  { who: 'SYSTEM', text: 'DING! Patch 1.0.1 failed to apply. Retrying in a test environment.', bg: 0x1a0808 },
+  { who: 'Jin', text: '(They are moving me to the test server. I have never been so flattered.)' },
+  { who: 'Brax Tolle', text: 'Dad says the hole in the sky is a tax write-off now. He is VERY happy with you.' },
+];
+
+export const ACT11_INTRO: StoryPage[] = [
+  { who: 'Jin', text: '(Green walls. Floating numbers. Something called "QA Tester #4" is staring at me with a clipboard.)', bg: 0x081008 },
+  { who: 'QA Tester #4', text: 'Reproducing the bug. Step one: shoot him. Step two: see if he dies. Step three: lunch.' },
+  { who: 'Jin', text: '(Step two is where everyone gets stuck.)' },
+];
+
+export const ACT11_OUTRO: StoryPage[] = [
+  { who: 'SYSTEM', text: 'DING! Patch 1.0.2 failed. Ticket escalated to: THE ADMINISTRATOR.', bg: 0x081008 },
+  { who: 'Examiner Vos (radio)', text: 'Rowe, the moon just asked me for a password. I said "pencil". It did not work.' },
+  { who: 'Jin', text: '(One level up from the test server: the place with the password. Let us go and guess it.)' },
+];
+
+export const BOOK3_ENDING: StoryPage[] = [
+  { who: 'The Administrator', text: '...Closing ticket number one: "INFINITE AMMO". Resolution: WON\'T FIX.', bg: 0x1a1608 },
+  { who: 'SYSTEM', text: 'DING! Infinite Magazine: working as intended. Thank you for your patience.' },
+  { who: 'Jin', text: '(Working as intended. The best review I have ever had.)' },
+  { who: 'Celeste', text: 'Does this mean the sky gives the house back? No? ...I am keeping the hotel slippers.' },
+  { who: 'Examiner Vos', text: 'Rank: S. In pen. I have also stapled it. Twice.' },
+  { who: 'Brax Tolle', text: 'Dad says I can be your sidekick. Paid. By the hour. Starting yesterday.' },
+  { who: 'Jin', text: '(Officially: S-rank, unpatched, infinite. Unofficially: still the F-rank who carried the bags. I kept one. For loot.)' },
+];

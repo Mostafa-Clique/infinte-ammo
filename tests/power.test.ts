@@ -61,3 +61,14 @@ describe('Weakness Gaze in Book Two', () => {
     expect(resolveHit({ ...hit, gazePct: 0.34, hp: 300 })).toMatchObject({ damage: 340, gazeKill: true });
   });
 });
+
+describe('Book Three curve', () => {
+  it('hunts 3N waves after Acts 9 to 11 and scales past Book Two', () => {
+    expect(huntWaves(9)).toBe(27); expect(huntWaves(11)).toBe(33); expect(huntWaves(12)).toBe(0);
+    expect(GRIND.shopAfter).toContain(11);
+    const s9 = actScale(9), s10 = actScale(10), s12 = actScale(12);
+    expect(s10.hp).toBeGreaterThan(s9.hp); expect(s12.hp).toBeGreaterThan(s10.hp);
+    expect(s12.damage).toBeGreaterThan(s9.damage); expect(s12.layers).toBeGreaterThan(s9.layers);
+    expect(killsAtStart(12, true)).toBeGreaterThan(killsAtStart(10, true));
+  });
+});

@@ -1,7 +1,7 @@
 // The act scripts. Each drives the ActScene through its script API.
 // Pacing: every plot inside an act opens with a chapter card, plot beats are cutscenes (world frozen),
 // and a breather follows each fight so the story does not run into itself.
-import { EXAM_DAMAGE_CAP, HUNT, HUNT_MOBS, M, STORM, TRIAL1 } from '../config/balance';
+import { EXAM_DAMAGE_CAP, HUNT, HUNT_MOBS, M, STORM, TRIAL1, type EnemyKind } from '../config/balance';
 import { huntWaves } from '../systems/PowerCurve';
 import { TRIAL3_ANSWERS, TRIAL3_CORRECT, TRIAL3_QUESTION, TRIAL3_WRONG } from '../config/script';
 import { award } from '../core/achieve';
@@ -687,6 +687,195 @@ async function act9(s: ActScene): Promise<void> {
   await s.wait(1);
 }
 
+// ---------------------------------------------------------------- Book Three (NEW 2026-12-08)
+// Same rules as Book Two: enemies written at 1x, scaled by PowerCurve.actScale for these acts.
+
+/** A boss fight with "patch phases": at each share of HP it seals itself until its adds are cleared. */
+async function sealPhases(s: ActScene, boss: Enemy, phases: { at: number; line: string; adds: () => Enemy[] }[]): Promise<void> {
+  for (const ph of phases) {
+    await s.until(() => !boss.alive || boss.hp <= boss.maxHp * ph.at);
+    if (!boss.alive) return;
+    boss.invulnerable = true;
+    await s.cut([{ who: boss.def.name, text: ph.line, focus: boss }]);
+    const adds = ph.adds();
+    await s.until(() => adds.every((a) => !a.alive));
+    boss.invulnerable = false;
+    s.say('Jin', '(Seal broken. Back to it.)', 2.5);
+  }
+}
+
+const ring = (s: ActScene, kind: EnemyKind, n: number, r = 8 * M): Enemy[] =>
+  Array.from({ length: s.n(n) }, () => { const [x, y] = s.ringPoint(s.px, s.py, r); return s.spawn(kind, x, y); });
+
+async function act10(s: ActScene): Promise<void> {
+  await s.chapter('ACT 10', 'The Sky Rift');
+  await s.cut([
+    { who: 'Jin', text: '(A crack in the sky, and it is raining imps. The forecast did not mention imps.)', focus: me(s) },
+    { who: 'SYSTEM', text: 'DING! Patch 1.0.1 downloading... 3%... 3%... 3%...' },
+  ]);
+  s.objective('The Sky Rift: imps and brimstone fiends pour out');
+  await Promise.all([s.stream('riftImp', s.n(34), 3), s.stream('riftFiend', s.n(8), 0.6)]);
+  await s.cleared();
+  s.say('Jin', '(Hellwings next. They dive. I dash. We all have our hobbies.)', 3.5);
+  await s.beat(3.5);
+  await Promise.all([s.stream('hellwing', s.n(8), 0.6), s.stream('riftImp', s.n(24), 2.5)]);
+  await s.cleared();
+  await s.beat();
+
+  await s.chapter('Part 2', 'The Patch Notes');
+  const herald = s.spawn('riftHerald', 1700, 700);
+  herald.invulnerable = true;
+  await s.cut([
+    { who: 'The Rift Herald', text: 'HEAR THE PATCH NOTES, VERSION 1.0.1! "Infinite Ammo" will now be called "Some Ammo".', focus: herald },
+    { who: 'Jin', text: '"Some" is not a number.', focus: me(s) },
+    { who: 'The Rift Herald', text: '...The developers are aware of the issue.', focus: herald },
+  ]);
+  herald.invulnerable = false;
+  s.objective('The Rift Herald (reads patch notes at you, loudly)');
+  s.bossBar(herald);
+  await s.until(() => !herald.alive);
+  await s.cleared();
+  await s.beat(1.5);
+  await s.cut([{ who: 'Jin', text: '(Patch notes: shredded. Something much bigger is climbing out of the crack. It has a tax form.)' }]);
+  await s.beat();
+
+  await s.chapter('Part 3', 'The Rift Tyrant');
+  const ty = s.spawn('riftTyrant', 2100, 700);
+  ty.invulnerable = true;
+  await s.cut([
+    { who: 'The Rift Tyrant', text: 'I AM THE ROLLBACK. EVERY KILL YOU MADE... I WILL UNDO.', focus: ty },
+    { who: 'Jin', text: '(He wants my kill counter. He can have it when he pries it from my cold, infinite magazine.)', focus: me(s) },
+  ]);
+  ty.invulnerable = false;
+  s.objective('The Rift Tyrant (no weak spots; he calls imps)');
+  s.bossBar(ty);
+  const lost0 = s.hpLost;
+  await s.until(() => !ty.alive);
+  if (s.hpLost === lost0) award('riftClean');
+  for (const e of [...s.enemies]) if (e.alive && e.kind === 'riftImp') s.killEnemy(e, false);
+  await s.cleared();
+  await s.beat(1.5);
+  await s.cut([{ who: 'Jin', text: '(The crack closes with a sound like a modem. Somewhere, a server sighs.)' }]);
+  await s.wait(1.5);
+}
+
+async function act11(s: ActScene): Promise<void> {
+  await s.chapter('ACT 11', 'The Debug Room');
+  await s.cut([
+    { who: 'Jin', text: '(The floor is a circuit board. The walls flicker. One goblin from Act 1 is T-posing in the corner.)', focus: me(s) },
+  ]);
+  s.objective('The Debug Room: glitches, bugs and lag spikes (lag spikes slow you)');
+  await Promise.all([s.stream('glitch', s.n(24), 2), s.stream('bug', s.n(24), 3), s.stream('lagSpike', s.n(4), 0.4)]);
+  await s.cleared();
+  s.say('Jin', '(The bugs are literal. The lag is personal.)', 3.5);
+  await s.beat(3.5);
+  await Promise.all([s.stream('glitch', s.n(20), 2), s.stream('lagSpike', s.n(5), 0.4)]);
+  await s.cleared();
+  await s.beat();
+
+  await s.chapter('Part 2', 'QA Tester #4');
+  const qa = s.spawn('qaTester', 1750, 700);
+  qa.invulnerable = true;
+  await s.cut([
+    { who: 'QA Tester #4', text: 'Bug reported. Bug reproduced. Bug... escalated. Releasing the bugs!', focus: qa },
+    { who: 'Jin', text: '(He is releasing bugs on purpose. That is the opposite of his job.)', focus: me(s) },
+  ]);
+  qa.invulnerable = false;
+  s.objective('QA Tester #4 (he summons bugs)');
+  s.bossBar(qa);
+  const t0 = s.t;
+  await s.until(() => !qa.alive);
+  if (s.t - t0 < 60) award('bugReport');
+  for (const e of [...s.enemies]) if (e.alive && e.kind === 'bug') s.killEnemy(e, false);
+  await s.cleared();
+  await s.beat(1.5);
+  await s.cut([{ who: 'QA Tester #4', text: '...Marking as "cannot reproduce". I am going to lunch.', focus: me(s) }]);
+  await s.beat();
+
+  await s.chapter('Part 3', 'The Patch Daemon');
+  const pd = s.spawn('patchDaemon', 2000, 700);
+  pd.invulnerable = true;
+  await s.cut([
+    { who: 'The Patch Daemon', text: 'I AM THE NERF. I HAVE FLATTENED A THOUSAND BUILDS. YOURS IS NEXT.', focus: pd },
+    { who: 'Jin', text: '(You are the nerf. I am the buff. Only one of us has infinite ammo.)', focus: me(s) },
+  ]);
+  pd.invulnerable = false;
+  s.objective('The Patch Daemon (it charges; it seals itself twice: clear the glitches)');
+  s.bossBar(pd);
+  await sealPhases(s, pd, [
+    { at: 0.6, line: 'HOTFIX! Glitches, cover me!', adds: () => ring(s, 'glitch', 8) },
+    { at: 0.3, line: 'EMERGENCY HOTFIX! Lag spikes, LAG HIM!', adds: () => ring(s, 'lagSpike', 4, 9 * M) },
+  ]);
+  await s.until(() => !pd.alive);
+  await s.cleared();
+  await s.beat(1.5);
+  await s.cut([{ who: 'Jin', text: '(Nerf: deleted. The Debug Room goes quiet. The T-posing goblin waves goodbye.)' }]);
+  await s.wait(1.5);
+}
+
+async function act12(s: ActScene): Promise<void> {
+  await s.chapter('ACT 12', 'The Final Patch');
+  const cel = s.npc('Celeste', 360, 620, 'chars/elite');
+  const brax = s.npc('Brax Tolle', 360, 880, 'chars/bodyguard_alt');
+  const vos = s.npc('Examiner Vos', 300, 750, 'chars/guardian_alt');
+  vos.sprite.setScale(1.8);
+  await s.cut([
+    { who: 'Examiner Vos', text: 'The password was "pencil" after all. I have never been so insulted.', focus: vos },
+    { who: 'Celeste', text: 'It is all gold up here. Mother would LOVE it. Mother is under oath.', focus: cel },
+    { who: 'Brax Tolle', text: 'I am billing this by the hour.', focus: brax },
+    { who: 'Jin', text: '(The admin server. Angels with clipboards. Let us close a ticket.)', focus: me(s) },
+  ]);
+  s.objective('The Final Patch: moderators, cherubs and daeva guards');
+  await Promise.all([s.stream('moderator', s.n(9), 0.6), s.stream('cherub', s.n(26), 2.2)]);
+  await s.cleared();
+  s.say('Celeste', 'Big golden ones! I will hold the snacks!', 3.5);
+  await s.beat(3);
+  await Promise.all([s.stream('daeva', s.n(6), 0.5), s.stream('cherub', s.n(18), 2)]);
+  await s.cleared();
+  await s.beat();
+
+  await s.chapter('Part 2', 'The Firewall');
+  const oph = s.spawn('ophan', 2050, 750);
+  oph.invulnerable = true;
+  await s.cut([
+    { who: 'Ophan, the Firewall', text: 'ACCESS DENIED. ACCESS DENIED. ACCESS-- why are you still walking?', focus: oph },
+    { who: 'Jin', text: '(Penetration ignores armour. Apparently it also ignores firewalls.)', focus: me(s) },
+  ]);
+  oph.invulnerable = false;
+  s.objective('Ophan, the Firewall (it summons cherubs)');
+  s.bossBar(oph);
+  await s.until(() => !oph.alive);
+  for (const e of [...s.enemies]) if (e.alive && e.kind === 'cherub') s.killEnemy(e, false);
+  await s.cleared();
+  await s.beat();
+
+  await s.chapter('Finale', 'The Administrator');
+  const adm = s.spawn('admin', 2150, 750);
+  adm.invulnerable = true;
+  await s.cut([
+    { who: 'The Administrator', text: 'User Jin Rowe. Your build is unbalanced. Your kill count is unbalanced. Your JOKES are unbalanced.', focus: adm },
+    { who: 'Jin', text: 'You gave me the cheat.', focus: me(s) },
+    { who: 'The Administrator', text: 'That was an intern. PATCH 1.0.3: REMOVE PLAYER.', focus: adm },
+  ]);
+  adm.invulnerable = false;
+  s.objective('The Administrator\nPatch phases at 66% and 33%: clear the moderators and guards to break the seal');
+  s.bossBar(adm);
+  await sealPhases(s, adm, [
+    { at: 0.66, line: 'PATCH 1.0.3a! Moderators, moderate him!', adds: () => ring(s, 'moderator', 6) },
+    { at: 0.33, line: 'PATCH 1.0.3b! Daevas, roll him back!', adds: () => ring(s, 'daeva', 3, 9 * M) },
+  ]);
+  await s.until(() => !adm.alive);
+  await s.cleared();
+  if (!run.flags.diedB3 && !run.flags.charmB3) award('wontFix');
+  await s.beat(1.5);
+  await s.cut([
+    { who: 'The Administrator', text: '...Ticket closed. Resolution: won\'t fix.', focus: me(s) },
+    { who: 'Jin', text: '(Working as intended.)' },
+  ]);
+  s.removeNpc(cel); s.removeNpc(brax); s.removeNpc(vos);
+  await s.wait(1);
+}
+
 // ---------------------------------------------------------------- Hunting Grounds (farming)
 
 const HUNT_LINES = [
@@ -728,4 +917,4 @@ export async function huntScript(s: ActScene): Promise<void> {
   await s.until(() => !run.pendingWheel.length && !s.scene.isActive('Wheel'));
 }
 
-export const ACT_SCRIPTS: Record<number, (s: ActScene) => Promise<void>> = { 1: act1, 2: act2, 3: act3, 4: act4, 5: act5, 6: act6, 7: act7, 8: act8, 9: act9 };
+export const ACT_SCRIPTS: Record<number, (s: ActScene) => Promise<void>> = { 1: act1, 2: act2, 3: act3, 4: act4, 5: act5, 6: act6, 7: act7, 8: act8, 9: act9, 10: act10, 11: act11, 12: act12 };
