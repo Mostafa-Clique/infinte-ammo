@@ -75,20 +75,35 @@ const STEPS: Step[] = [
   { kind: 'act', act: 9 },
   { kind: 'story', set: 'armory', pages: () => S.BOOK2_ENDING },
   { kind: 'end' },
+  // Book Three (NEW 2026-12-08), offered on the End screen after Book Two. Appended, so saves keep their steps.
+  { kind: 'shop' },
+  { kind: 'story', set: 'rift', pages: () => S.BOOK3_INTRO },
+  { kind: 'act', act: 10 },
+  { kind: 'story', set: 'rift', pages: () => S.ACT10_OUTRO },
+  { kind: 'shop' },
+  { kind: 'story', set: 'debug', pages: () => S.ACT11_INTRO },
+  { kind: 'act', act: 11 },
+  { kind: 'story', set: 'debug', pages: () => S.ACT11_OUTRO },
+  { kind: 'shop' },
+  { kind: 'act', act: 12 },
+  { kind: 'story', set: 'heaven', pages: () => S.BOOK3_ENDING },
+  { kind: 'end' },
 ];
 
 let index = -1;
+
+const book = (act: number) => (act >= 10 ? 'Book Three, ' : act >= 7 ? 'Book Two, ' : '');
 
 /** What the save slot calls a step, e.g. "Act 2: Mutant Spider Nest". */
 function stepLabel(i: number): string {
   const st = STEPS[i];
   if (!st) return '';
-  if (st.kind === 'act') return st.act === 6 ? 'Bonus: the S-rank Exam' : `${st.act >= 7 ? 'Book Two, ' : ''}Act ${st.act}: ${ARENAS[st.act].name}`;
+  if (st.kind === 'act') return st.act === 6 ? 'Bonus: the S-rank Exam' : `${book(st.act)}Act ${st.act}: ${ARENAS[st.act].name}`;
   if (st.kind === 'shop') return `Awakened Mall, after Act ${run.act}`;
   if (st.kind === 'end') return 'Run complete';
   const nextAct = STEPS.slice(i).find((x) => x.kind === 'act') as { act: number } | undefined;
   if (!nextAct) return 'The ending';
-  return nextAct.act === 6 ? 'Bonus: the S-rank Exam (story)' : `${nextAct.act >= 7 ? 'Book Two, ' : ''}Act ${nextAct.act} (story)`;
+  return nextAct.act === 6 ? 'Bonus: the S-rank Exam (story)' : `${book(nextAct.act)}Act ${nextAct.act} (story)`;
 }
 
 export const flow = {

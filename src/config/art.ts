@@ -45,6 +45,21 @@ export const ENEMY_ART: Record<EnemyKind, { frame: string; scale: number }> = {
   armoryGolem: { frame: 'chars/armoryGolem', scale: 1.8 },
   titan: { frame: 'chars/titan', scale: 3.2 },
   malvane: { frame: 'chars/malvane', scale: 1.6 },
+  riftImp: { frame: 'chars/riftImp', scale: 1.1 },
+  hellwing: { frame: 'chars/hellwing', scale: 1.5 },
+  riftFiend: { frame: 'chars/riftFiend', scale: 1.4 },
+  riftHerald: { frame: 'chars/riftHerald', scale: 1.8 },
+  riftTyrant: { frame: 'chars/riftTyrant', scale: 3 },
+  glitch: { frame: 'chars/glitch', scale: 1.25 },
+  bug: { frame: 'chars/bug', scale: 1 },
+  lagSpike: { frame: 'chars/lagSpike', scale: 1.4 },
+  qaTester: { frame: 'chars/qaTester', scale: 1.8 },
+  patchDaemon: { frame: 'chars/patchDaemon', scale: 2.8 },
+  moderator: { frame: 'chars/moderator', scale: 1.3 },
+  cherub: { frame: 'chars/cherub', scale: 1.1 },
+  daeva: { frame: 'chars/daeva', scale: 1.6 },
+  ophan: { frame: 'chars/ophan', scale: 2.8 },
+  admin: { frame: 'chars/admin', scale: 2 },
 };
 
 export const HERO_FRAME = 'chars/hero';
@@ -93,6 +108,13 @@ export const PORTRAIT: Record<string, string> = {
   'Tolle Mercenary': 'chars/merc',
   'Association Enforcer': 'chars/enforcer',
   'Celeste (radio)': 'chars/elite',
+  'The Rift Herald': 'chars/riftHerald',
+  'The Rift Tyrant': 'chars/riftTyrant',
+  'QA Tester #4': 'chars/qaTester',
+  'The Patch Daemon': 'chars/patchDaemon',
+  'Ophan, the Firewall': 'chars/ophan',
+  'The Administrator': 'chars/admin',
+  'Examiner Vos (radio)': 'chars/guardian_alt',
 };
 
 export interface ArenaArt {
@@ -112,6 +134,9 @@ export const ARENA_ART: Record<number, ArenaArt> = {
   7: { floors: ['tiles/ruins_floor0', 'tiles/ruins_floor1', 'tiles/ruins_floor2', 'tiles/ruins_floor3'], walls: ['tiles/ruins_wall0', 'tiles/ruins_wall1', 'tiles/ruins_wall2', 'tiles/ruins_wall3'], props: ['tiles/ruins_column', 'tiles/ruins_cat', 'tiles/ruins_tomb'], propCount: 22 },
   8: { floors: ['tiles/vault_floor0', 'tiles/vault_floor1', 'tiles/vault_floor2', 'tiles/vault_floor3'], walls: ['tiles/vault_wall0', 'tiles/vault_wall1', 'tiles/vault_wall2', 'tiles/vault_wall3'], props: ['tiles/vault_angel', 'tiles/vault_crystal'], propCount: 16 },
   9: { floors: ['tiles/armory_floor0', 'tiles/armory_floor1', 'tiles/armory_floor2', 'tiles/armory_floor3'], walls: ['tiles/armory_wall0', 'tiles/armory_wall1', 'tiles/armory_wall2', 'tiles/armory_wall3'], props: ['tiles/armory_statue', 'tiles/armory_archer'], propCount: 14 },
+  10: { floors: ['tiles/rift_floor0', 'tiles/rift_floor1', 'tiles/rift_floor2', 'tiles/rift_floor3'], walls: ['tiles/rift_wall0', 'tiles/rift_wall1', 'tiles/rift_wall2', 'tiles/rift_wall3'], props: ['tiles/rift_idol', 'fx/blood_red0'], propCount: 16 },
+  11: { floors: ['tiles/debug_floor0', 'tiles/debug_floor1', 'tiles/debug_floor2', 'tiles/debug_floor3'], walls: ['tiles/debug_wall0', 'tiles/debug_wall1', 'tiles/debug_wall2', 'tiles/debug_wall3'], props: ['tiles/debug_glitch'], propCount: 20 },
+  12: { floors: ['tiles/heaven_floor0', 'tiles/heaven_floor1', 'tiles/heaven_floor2', 'tiles/heaven_floor3'], walls: ['tiles/heaven_wall0', 'tiles/heaven_wall1', 'tiles/heaven_wall2', 'tiles/heaven_wall3'], props: ['tiles/heaven_hero'], propCount: 10 },
   5: { floors: ['tiles/temple_floor0', 'tiles/temple_floor1', 'tiles/temple_floor2', 'tiles/temple_floor3'], walls: ['tiles/temple_wall0', 'tiles/temple_wall1', 'tiles/temple_wall2', 'tiles/temple_wall3'], props: ['tiles/temple_sigil', 'tiles/temple_pillar_broken', 'tiles/temple_statue_sword', 'tiles/temple_obelisk'], propCount: 18 },
 };
 
@@ -127,4 +152,9 @@ export const PROJECTILE_ART: Partial<Record<EnemyKind, string>> = {
   echo: 'fx/pellet',
   enforcer: 'fx/pellet',
   malvane: 'fx/magic_dart1',
+  riftFiend: 'fx/poison_shot',
+  riftHerald: 'fx/magic_dart0',
+  lagSpike: 'fx/magic_dart0',
+  moderator: 'fx/magic_dart1',
+  admin: 'fx/magic_dart1',
 };

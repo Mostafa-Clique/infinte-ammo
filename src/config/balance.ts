@@ -95,6 +95,11 @@ export const SHOP_ITEMS: GearDef[] = [
   { id: 'scope', name: 'Spirit Scope', desc: '+25% range, every gun', price: 1200000, icon: 'icons/slings', minAct: 5, stats: { range: 0.25 } },
   { id: 'exo', name: 'Exo Frame', desc: '+300 max HP', price: 2000000, icon: 'icons/dodging', minAct: 6, stats: { maxHp: 300 } },
   { id: 'chamber', name: 'Overclock Chamber', desc: '+25% damage, every gun', price: 3000000, icon: 'icons/fighting', minAct: 6, stats: { damage: 0.25 } },
+  // NEW 2026-12-08 (Book Three stock).
+  { id: 'riftLens', name: 'Rift Lens', desc: '+30% range, every gun', price: 6000000, icon: 'icons/necromancy', minAct: 9, stats: { range: 0.3 } },
+  { id: 'patchVest', name: 'Patch Vest', desc: '+600 max HP', price: 8000000, icon: 'icons/unarmed_combat', minAct: 9, stats: { maxHp: 600 } },
+  { id: 'hotfix', name: 'Hotfix Rounds', desc: '+30% damage, every gun', price: 12000000, icon: 'icons/throwing', minAct: 10, stats: { damage: 0.3 } },
+  { id: 'wings', name: 'Admin Wings', desc: '+12% speed and +400 max HP', price: 16000000, icon: 'icons/stabbing', minAct: 11, stats: { speed: 0.12, maxHp: 400 } },
   { id: 'wraps', name: 'Sandstrider Wraps', desc: '+10% speed and +200 max HP', price: 4000000, icon: 'icons/translocations', minAct: 7, stats: { speed: 0.1, maxHp: 200 } },
 ];
 
@@ -117,6 +122,9 @@ export const HUNT_MOBS: Record<number, { base: EnemyKind[]; elite: EnemyKind[] }
   6: { base: ['elite', 'elite', 'bodyguard'], elite: ['crow'] },
   7: { base: ['mummy', 'mummy', 'mummyPriest'], elite: ['tombGuardian'] },
   8: { base: ['crystalGuardian', 'phantom', 'hollowArmour'], elite: ['crystalGuardian'] },
+  9: { base: ['enforcer', 'drone', 'drone'], elite: ['armoryGolem'] },
+  10: { base: ['riftImp', 'riftImp', 'riftFiend'], elite: ['hellwing'] },
+  11: { base: ['glitch', 'bug', 'lagSpike'], elite: ['glitch'] },
 };
 
 /** Grinding allowance and the power curve. CHANGED 2026-12-07 (Mostafa): the Hunting Grounds after Act N
@@ -124,9 +132,9 @@ export const HUNT_MOBS: Record<number, { base: EnemyKind[]; elite: EnemyKind[] }
  *  storyKills = rough kills inside each act without farming (from the play-test logs) for the model. */
 export const GRIND = {
   wavesPerAct: 3,
-  storyKills: { 1: 60, 2: 100, 3: 25, 4: 220, 5: 50, 6: 45, 7: 170, 8: 150, 9: 160 } as Record<number, number>,
+  storyKills: { 1: 60, 2: 100, 3: 25, 4: 220, 5: 50, 6: 45, 7: 170, 8: 150, 9: 160, 10: 170, 11: 170, 12: 170 } as Record<number, number>,
   /** Acts followed by the Awakened Mall (and so by a Hunting Grounds trip). */
-  shopAfter: [1, 2, 3, 5, 6, 7, 8],
+  shopAfter: [1, 2, 3, 5, 6, 7, 8, 9, 10, 11],
   /** Book Two enemies are written at 1x; these acts scale them to the expected player. */
   scaledFrom: 7,
   /** Enemy counts are written for this act; later acts get sqrt(power growth) more. */
@@ -167,7 +175,11 @@ export type EnemyKind =
   // Book Two (NEW 2026-12-07). Stats are at 1x: Book Two acts multiply them by the power curve.
   | 'mummy' | 'mummyPriest' | 'tombGuardian' | 'merc' | 'braxMech' | 'pharaoh'
   | 'crystalGuardian' | 'phantom' | 'hollowArmour' | 'echo'
-  | 'enforcer' | 'drone' | 'armoryGolem' | 'titan' | 'malvane';
+  | 'enforcer' | 'drone' | 'armoryGolem' | 'titan' | 'malvane'
+  // Book Three (NEW 2026-12-08), also at 1x.
+  | 'riftImp' | 'hellwing' | 'riftFiend' | 'riftHerald' | 'riftTyrant'
+  | 'glitch' | 'bug' | 'lagSpike' | 'qaTester' | 'patchDaemon'
+  | 'moderator' | 'cherub' | 'daeva' | 'ophan' | 'admin';
 
 export type Behaviour = 'chase' | 'ranged' | 'charger' | 'stealth' | 'summoner' | 'static' | 'hopper' | 'coward';
 
@@ -237,6 +249,22 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
   armoryGolem:     { name: 'Armory Golem', hp: 2600, speed: 1.8 * M, damage: 12, radius: 18, xp: 8, credits: 30000, level: 78, color: 0x707080, behaviour: 'chase', armour: 60 },
   titan:           { name: 'The Armory Titan', hp: 25000, noVital: true, speed: 2.0 * M, damage: 18, radius: 40, xp: 0, credits: 0, level: 85, color: 0x505060, behaviour: 'charger', boss: true, armour: 80 },
   malvane:         { name: 'Director Malvane', hp: 35000, noVital: true, speed: 2.6 * M, damage: 12, radius: 16, xp: 0, credits: 0, level: 90, color: 0xd0d0f0, behaviour: 'ranged', boss: true, fireRate: 1.8, projSpeed: 420, projRadius: 12, slows: true },
+  // Book Three, at 1x (same scaling as Book Two).
+  riftImp:         { name: 'Rift Imp', hp: 380, speed: 3.4 * M, damage: 4, radius: 11, xp: 2, credits: 20000, level: 90, color: 0xe04040, behaviour: 'chase' },
+  hellwing:        { name: 'Hellwing', hp: 900, speed: 3.2 * M, damage: 7, radius: 14, xp: 4, credits: 40000, level: 92, color: 0x904040, behaviour: 'charger' },
+  riftFiend:       { name: 'Brimstone Fiend', hp: 700, speed: 1.8 * M, damage: 4, radius: 13, xp: 3, credits: 30000, level: 92, color: 0xff8040, behaviour: 'ranged', fireRate: 0.7, projSpeed: 320, projRadius: 10 },
+  riftHerald:      { name: 'The Rift Herald', hp: 18000, noVital: true, speed: 2.6 * M, damage: 4, radius: 16, xp: 0, credits: 0, level: 95, color: 0xff6060, behaviour: 'ranged', boss: true, fireRate: 1.1, projSpeed: 360, projRadius: 12 },
+  riftTyrant:      { name: 'The Rift Tyrant', hp: 26000, noVital: true, speed: 2.0 * M, damage: 9, radius: 34, xp: 0, credits: 0, level: 99, color: 0xa02020, behaviour: 'summoner', boss: true, armour: 40, summons: 'riftImp', summonCount: 4 },
+  glitch:          { name: 'Glitch', hp: 450, speed: 2.8 * M, damage: 5, radius: 12, xp: 2, credits: 22000, level: 95, color: 0x60ff60, behaviour: 'chase' },
+  bug:             { name: 'Bug (literal)', hp: 260, speed: 4.4 * M, damage: 3, radius: 10, xp: 1, credits: 12000, level: 95, color: 0xffe060, behaviour: 'chase' },
+  lagSpike:        { name: 'Lag Spike', hp: 800, speed: 1.4 * M, damage: 3, radius: 13, xp: 4, credits: 36000, level: 96, color: 0xc060ff, behaviour: 'ranged', fireRate: 0.6, projSpeed: 260, projRadius: 12, slows: true },
+  qaTester:        { name: 'QA Tester #4', hp: 20000, noVital: true, speed: 2.2 * M, damage: 6, radius: 15, xp: 0, credits: 0, level: 98, color: 0x8080ff, behaviour: 'summoner', boss: true, summons: 'bug', summonCount: 4 },
+  patchDaemon:     { name: 'The Patch Daemon', hp: 28000, noVital: true, speed: 2.4 * M, damage: 9, radius: 30, xp: 0, credits: 0, level: 105, color: 0xff40ff, behaviour: 'charger', boss: true, armour: 60 },
+  moderator:       { name: 'Seraph Moderator', hp: 900, speed: 2.2 * M, damage: 4, radius: 13, xp: 4, credits: 45000, level: 110, color: 0xffffe0, behaviour: 'ranged', fireRate: 0.8, projSpeed: 380, projRadius: 8 },
+  cherub:          { name: 'Cherub', hp: 320, speed: 4.2 * M, damage: 4, radius: 10, xp: 2, credits: 18000, level: 108, color: 0xffd0d0, behaviour: 'chase' },
+  daeva:           { name: 'Daeva Guard', hp: 2400, speed: 2.0 * M, damage: 10, radius: 16, xp: 8, credits: 80000, level: 112, color: 0xffe080, behaviour: 'chase', armour: 80 },
+  ophan:           { name: 'Ophan, the Firewall', hp: 22000, noVital: true, speed: 1.6 * M, damage: 7, radius: 30, xp: 0, credits: 0, level: 115, color: 0xfff0a0, behaviour: 'summoner', boss: true, armour: 50, summons: 'cherub', summonCount: 4 },
+  admin:           { name: 'The Administrator', hp: 34000, noVital: true, speed: 2.8 * M, damage: 10, radius: 18, xp: 0, credits: 0, level: 120, color: 0xffffff, behaviour: 'ranged', boss: true, fireRate: 1.4, projSpeed: 380, projRadius: 12, slows: true },
   uncle:           { name: 'Uncle Harlow', hp: 999999, speed: 2.0 * M, damage: 0, radius: 16, xp: 0, credits: 0, level: 40, color: 0x2a6a9a, behaviour: 'coward' },
 };
 

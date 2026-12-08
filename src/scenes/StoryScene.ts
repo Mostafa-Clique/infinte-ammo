@@ -8,7 +8,7 @@ import { ATLAS, PORTRAIT } from '../config/art';
 
 const COLORS: Record<string, string> = {
   Jin: '#f0c040', SYSTEM: '#40e0ff', 'Uncle Harlow': '#6aa0e0', Celeste: '#c0e8ff', 'Aunt Vera': '#a0a0e0',
-  'Grave Warden': '#c060ff', Monument: '#e0d8b0', 'Director Malvane': '#d0d0f0', 'Pharaoh Ankhet': '#e0c060', 'Brax Tolle': '#e09060',
+  'Grave Warden': '#c060ff', Monument: '#e0d8b0', 'Director Malvane': '#d0d0f0', 'The Administrator': '#fffff0', 'Pharaoh Ankhet': '#e0c060', 'Brax Tolle': '#e09060',
 };
 
 interface SetArt { floor: string[]; wall: string[]; props: string[]; shade: number }
@@ -21,6 +21,9 @@ const SETS: Record<string, SetArt> = {
   ruins: { floor: ['tiles/ruins_floor0', 'tiles/ruins_floor1', 'tiles/ruins_floor2'], wall: ['tiles/ruins_wall0', 'tiles/ruins_wall1'], props: ['tiles/ruins_column', 'tiles/ruins_cat', 'tiles/ruins_tomb'], shade: 0x18120a },
   vault: { floor: ['tiles/vault_floor0', 'tiles/vault_floor1', 'tiles/vault_floor2'], wall: ['tiles/vault_wall0', 'tiles/vault_wall1'], props: ['tiles/vault_angel', 'tiles/vault_crystal'], shade: 0x0a1418 },
   armory: { floor: ['tiles/armory_floor0', 'tiles/armory_floor1', 'tiles/armory_floor2'], wall: ['tiles/armory_wall0', 'tiles/armory_wall1'], props: ['tiles/armory_statue', 'tiles/armory_archer'], shade: 0x12121a },
+  rift: { floor: ['tiles/rift_floor0', 'tiles/rift_floor1', 'tiles/rift_floor2'], wall: ['tiles/rift_wall0', 'tiles/rift_wall1'], props: ['tiles/rift_idol'], shade: 0x1a0808 },
+  debug: { floor: ['tiles/debug_floor0', 'tiles/debug_floor1', 'tiles/debug_floor2'], wall: ['tiles/debug_wall0', 'tiles/debug_wall1'], props: ['tiles/debug_glitch'], shade: 0x081008 },
+  heaven: { floor: ['tiles/heaven_floor0', 'tiles/heaven_floor1', 'tiles/heaven_floor2'], wall: ['tiles/heaven_wall0', 'tiles/heaven_wall1'], props: ['tiles/heaven_hero'], shade: 0x1a1608 },
   hall: { floor: ['tiles/factory_floor_mesh0', 'tiles/factory_floor_mesh1'], wall: ['tiles/factory_wall0', 'tiles/temple_wall0'], props: ['tiles/temple_sigil', 'tiles/temple_obelisk'], shade: 0x10121a },
 };
 const STAGE_H = 420;   // the illustrated area above the dialogue box

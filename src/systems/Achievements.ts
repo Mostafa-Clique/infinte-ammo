@@ -17,6 +17,10 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'echoClean', name: 'Mirror, Unbroken', desc: 'Beat the Echo of Jin without losing HP.', hard: true },
   { id: 'overtime', name: 'Overtime', desc: 'Clear every wave of a Hunting Grounds trip (3 x act waves).' },
   { id: 'bookTwo', name: 'S-rank, in Pen', desc: 'Finish Book Two without dying or using a Revive Charm.', hard: true },
+  // Book Three (NEW 2026-12-08).
+  { id: 'riftClean', name: 'Sky Mender', desc: 'Beat the Rift Tyrant without losing HP.', hard: true },
+  { id: 'bugReport', name: 'Bug Report', desc: 'Beat QA Tester #4 in under 60 s.' },
+  { id: 'wontFix', name: 'Won\'t Fix', desc: 'Finish Book Three without dying or using a Revive Charm.', hard: true },
   { id: 'sExamClean', name: 'Paperwork Problem', desc: 'Beat the Examiner without the Revive Charm and with under 600 kills in the run.', hard: true },
 ];
 

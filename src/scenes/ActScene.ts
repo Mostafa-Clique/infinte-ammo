@@ -1115,7 +1115,8 @@ export class ActScene extends Phaser.Scene {
   private die(): void {
     if (run.gear.use('charm')) {
       run.flags.usedCharm = true;
-      if (this.act >= 7 && !this.hunt) run.flags.charmB2 = true;
+      if (this.act >= 7 && this.act < 10 && !this.hunt) run.flags.charmB2 = true;
+      if (this.act >= 10 && !this.hunt) run.flags.charmB3 = true;
       run.hp = run.maxHp;
       this.invuln = 2.5;
       this.cameras.main.flash(500, 255, 120, 120);
@@ -1136,11 +1137,13 @@ export class ActScene extends Phaser.Scene {
     text(this, W / 2, H / 2 - 30, 'YOU DIED', 64, '#ff4040', { fontStyle: 'bold' }).setOrigin(0.5).setScrollFactor(0).setDepth(21);
     text(this, W / 2, H / 2 + 40, '(F-rank, officially.) Restarting the act...', 22, '#cccccc').setOrigin(0.5).setScrollFactor(0).setDepth(21);
     this.time.delayedCall(2200, () => {
-      const charmB2 = !!run.flags.charmB2;
+      const charmB2 = !!run.flags.charmB2; const charmB3 = !!run.flags.charmB3;
       run.restoreCheckpoint();
       run.flags.died = true;
-      if (this.act >= 7) run.flags.diedB2 = true;
+      if (this.act >= 7 && this.act < 10) run.flags.diedB2 = true;
+      if (this.act >= 10) run.flags.diedB3 = true;
       if (charmB2) run.flags.charmB2 = true;
+      if (charmB3) run.flags.charmB3 = true;
       run.checkpoint();
       flow.save(); // so quitting and resuming keeps the death on record
       this.scene.restart({ act: this.act });
