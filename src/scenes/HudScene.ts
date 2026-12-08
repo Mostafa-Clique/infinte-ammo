@@ -41,6 +41,8 @@ export class HudScene extends Phaser.Scene {
   private skull!: Phaser.GameObjects.Image;
 
   create(): void {
+    // The scene is rebuilt every act: drop references to the last act's (destroyed) objects.
+    this.slotGuns = []; this.slotNums = []; this.pads = []; this.btnImgs = []; this.captions = [];
     this.g = this.add.graphics();
     const tStroke = { stroke: '#000000', strokeThickness: 4 };
     this.add.image(38, 38, ATLAS, 'icons/status_heart').setScale(1.1);

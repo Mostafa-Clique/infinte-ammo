@@ -8,7 +8,10 @@ import { ARENAS } from '../config/arenas';
 import { SaveSlot, type SaveData } from '../systems/SaveGame';
 
 type RunJSON = ReturnType<typeof run.toJSON>;
-const slot = new SaveSlot<RunJSON>(typeof window === 'undefined' ? null : browserStore());
+/** First step of the bonus chapter in save version 1; version 2 put the mall and its page in front of it. */
+const V1_BONUS = 24;
+const slot = new SaveSlot<RunJSON>(typeof window === 'undefined' ? null : browserStore(), 'infinite-ammo.save',
+  (step, v) => (v === 1 ? (step >= V1_BONUS ? step + 2 : step) : null));
 
 type Step =
   | { kind: 'story'; set: string; pages: () => S.StoryPage[] }
@@ -52,10 +55,25 @@ const STEPS: Step[] = [
   },
   { kind: 'story', set: 'temple', pages: () => S.ENDING },
   { kind: 'end' },
-  // Bonus chapter, offered on the End screen.
+  // Bonus chapter, offered on the End screen. The mall after Act 5 first (NEW 2026-12-07: grinding after every act).
+  { kind: 'story', set: 'hall', pages: () => S.BOOK2_MALL },
+  { kind: 'shop' },
   { kind: 'story', set: 'hall', pages: () => S.SEXAM_INTRO },
   { kind: 'act', act: 6 },
   { kind: 'story', set: 'hall', pages: () => S.SEXAM_OUTRO },
+  { kind: 'end' },
+  // Book Two (NEW 2026-12-07), offered on the End screen after the exam. Appended, so saves keep their steps.
+  { kind: 'shop' },
+  { kind: 'story', set: 'ruins', pages: () => S.BOOK2_INTRO },
+  { kind: 'act', act: 7 },
+  { kind: 'story', set: 'ruins', pages: () => S.ACT7_OUTRO },
+  { kind: 'shop' },
+  { kind: 'story', set: 'vault', pages: () => S.ACT8_INTRO },
+  { kind: 'act', act: 8 },
+  { kind: 'story', set: 'vault', pages: () => S.ACT8_OUTRO },
+  { kind: 'shop' },
+  { kind: 'act', act: 9 },
+  { kind: 'story', set: 'armory', pages: () => S.BOOK2_ENDING },
   { kind: 'end' },
 ];
 
@@ -65,12 +83,12 @@ let index = -1;
 function stepLabel(i: number): string {
   const st = STEPS[i];
   if (!st) return '';
-  if (st.kind === 'act') return st.act === 6 ? 'Bonus: the S-rank Exam' : `Act ${st.act}: ${ARENAS[st.act].name}`;
+  if (st.kind === 'act') return st.act === 6 ? 'Bonus: the S-rank Exam' : `${st.act >= 7 ? 'Book Two, ' : ''}Act ${st.act}: ${ARENAS[st.act].name}`;
   if (st.kind === 'shop') return `Awakened Mall, after Act ${run.act}`;
   if (st.kind === 'end') return 'Run complete';
   const nextAct = STEPS.slice(i).find((x) => x.kind === 'act') as { act: number } | undefined;
   if (!nextAct) return 'The ending';
-  return nextAct.act === 6 ? 'Bonus: the S-rank Exam (story)' : `Act ${nextAct.act} (story)`;
+  return nextAct.act === 6 ? 'Bonus: the S-rank Exam (story)' : `${nextAct.act >= 7 ? 'Book Two, ' : ''}Act ${nextAct.act} (story)`;
 }
 
 export const flow = {

@@ -5,8 +5,8 @@ import { achievements } from '../core/achieve';
 import { ACHIEVEMENTS } from '../systems/Achievements';
 import { button, panel, text, W } from './ui';
 
-/** Flow index of the first End screen; the bonus chapter follows it. */
-const FIRST_END = flow.steps.findIndex((st) => st.kind === 'end');
+/** Flow indexes of the End screens: the story, the bonus exam, Book Two. */
+const ENDS = flow.steps.map((st, i) => (st.kind === 'end' ? i : -1)).filter((i) => i >= 0);
 
 export class EndScene extends Phaser.Scene {
   constructor() { super('End'); }
@@ -15,8 +15,9 @@ export class EndScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(0x0d0d14);
     const s = run.score;
     const p = run.passives;
-    const bonusDone = flow.index > FIRST_END;
-    text(this, W / 2, 56, bonusDone ? 'S-RANK (IN PENCIL)' : 'RUN COMPLETE', 46, '#f0c040', { fontStyle: 'bold' }).setOrigin(0.5);
+    const stage = Math.max(0, ENDS.indexOf(flow.index));
+    const title = ['RUN COMPLETE', 'S-RANK (IN PENCIL)', 'S-RANK (IN PEN)'][stage] ?? 'RUN COMPLETE';
+    text(this, W / 2, 56, title, 46, '#f0c040', { fontStyle: 'bold' }).setOrigin(0.5);
     const lines = [
       `Score ${s.points.toLocaleString()}    Kills ${s.kills}    Bosses ${s.bosses}    Steals ${s.steals}`,
       `Damage +${Math.round((p.damageMult() - 1) * 100)}%    Range +${Math.round((p.rangeMult() - 1) * 100)}%    Barrier peak ${run.barrier.peak}    Max HP ${run.maxHp}`,
@@ -28,17 +29,19 @@ export class EndScene extends Phaser.Scene {
     const g = this.add.graphics();
     panel(g, 90, 214, W - 180, 330, 0.8);
     text(this, 110, 226, `ACHIEVEMENTS  ${achievements.count()} / ${ACHIEVEMENTS.length}   (hard way: ${achievements.count(true)} / ${ACHIEVEMENTS.filter((a) => a.hard).length})`, 17, '#f0c040', { fontStyle: 'bold' });
+    const colW = (W - 220) / 3;
     ACHIEVEMENTS.forEach((a, i) => {
-      const col = i % 2; const row = Math.floor(i / 2);
-      const x = 110 + col * 540; const y = 262 + row * 46;
+      const col = i % 3; const row = Math.floor(i / 3);
+      const x = 110 + col * colW; const y = 258 + row * 56;
       const got = achievements.has(a.id);
       g.fillStyle(got ? 0xf0c040 : 0x2a2a34, 1).fillCircle(x + 8, y + 12, 7);
       text(this, x + 24, y, `${a.name}${a.hard ? '  [HARD]' : ''}`, 15, got ? '#ffffff' : '#7a7a86', { fontStyle: 'bold' });
-      text(this, x + 24, y + 19, a.desc, 12, got ? '#c8c8c8' : '#5a5a66');
+      text(this, x + 24, y + 19, a.desc, 12, got ? '#c8c8c8' : '#5a5a66', { wordWrap: { width: colW - 34 } });
     });
 
-    if (!bonusDone) {
-      button(this, W / 2 - 200, 610, 'Bonus chapter: the S-rank Exam (hard)', () => flow.next(this), 440);
+    const more = ['Bonus chapter: the S-rank Exam (hard)', 'Book Two: the Ruins Map (Acts 7 to 9)'][stage];
+    if (more) {
+      button(this, W / 2 - 200, 610, more, () => flow.next(this), 440);
       button(this, W / 2 + 260, 610, 'Play again', () => flow.start(this), 240);
     } else button(this, W / 2, 610, 'Play again', () => flow.start(this), 300);
   }

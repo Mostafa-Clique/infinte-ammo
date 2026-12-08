@@ -2,7 +2,7 @@
 import Phaser from 'phaser';
 import { ARENAS, type Arena, type Rect } from '../config/arenas';
 import { BEAT_PAUSE,
-  BOSS, CAMERA_ZOOM, ENEMIES, M, PASSIVE_NUM, PLAYER, POISON, SLOW, STEALTH, STORM, TOUCH, WEAPONS,
+  BOSS, CAMERA_ZOOM, ENEMIES, GRIND, M, PASSIVE_NUM, PLAYER, POISON, SLOW, STEALTH, STORM, TOUCH, WEAPONS,
   type EnemyKind, type WeaponId,
 } from '../config/balance';
 import { bus } from '../core/events';
@@ -16,6 +16,7 @@ import { Cooldown } from '../systems/Cooldown';
 import { FlowField } from '../systems/FlowField';
 import { Heat } from '../systems/Heat';
 import { PASSIVES } from '../systems/Passives';
+import { actScale, scaledCount, type ActScale } from '../systems/PowerCurve';
 import { ACT_SCRIPTS, PASSIVE_LINES, huntScript } from './acts';
 import { ARENA_ART, ATLAS, ENEMY_ART, GUN_ART, HERO_FRAME, HERO_SCALE, PROJECTILE_ART } from '../config/art';
 import type { HudScene } from './HudScene';
@@ -78,6 +79,8 @@ export class ActScene extends Phaser.Scene {
   cine = false;
   /** Hunting Grounds trip (farming), not a story act. */
   hunt = false;
+  /** Book Two power curve for this act (1x before Act 7). */
+  level: ActScale = { hp: 1, damage: 1, density: 1, layers: 1 };
   huntKills = 0;
   huntCredits = 0;
   /** HP lost this act (for no-damage achievements). */
@@ -91,6 +94,7 @@ export class ActScene extends Phaser.Scene {
     this.hunt = !!data.hunt;
     this.huntKills = 0; this.huntCredits = 0; this.hpLost = 0;
     this.arena = ARENAS[this.act];
+    this.level = actScale(this.act);
     this.t = 0;
     this.enemies = []; this.bullets = []; this.shots = []; this.npcs = []; this.barrels = []; this.particles = []; this.nums = [];
     this.checks = []; this.decals = []; this.dead = false; this.finished = false; this.storm = false; this.forcedWeapon = null;
@@ -155,7 +159,7 @@ export class ActScene extends Phaser.Scene {
     });
     // Script
     const script = this.hunt ? huntScript : ACT_SCRIPTS[this.act];
-    script(this).then(() => this.complete()).catch((e) => { if (e !== 'cancel') console.error(e); });
+    script(this).then(() => (this.hunt ? this.leaveHunt() : this.complete())).catch((e) => { if (e !== 'cancel') console.error(e); });
   }
 
   /** Paint floor, sludge, walls and props once into a canvas texture (one draw call, works in every renderer). */
@@ -275,9 +279,11 @@ export class ActScene extends Phaser.Scene {
     const def = ENEMIES[kind];
     const art = ENEMY_ART[kind];
     const img = this.add.image(sx, sy, ATLAS, art.frame).setScale(art.scale).setOrigin(0.5, 0.6).setDepth(2);
-    const e = new Enemy(kind, sx, sy, img, hpScale);
+    const e = new Enemy(kind, sx, sy, img, hpScale * this.level.hp);
+    e.dmgScale = this.level.damage;
     e.shadow = this.add.image(sx, sy, 'shadow').setScale(art.scale * 0.5).setDepth(1.6);
     if (kind === 'clone') img.setAlpha(0.6);
+    if (kind === 'echo') img.setAlpha(0.75);
     if (def.boss || ['twin', 'crow', 'bodyguard', 'uncle', 'elite'].includes(kind)) {
       e.label = text(this, sx, sy - art.scale * 20 - 10, def.name, 14, def.boss ? '#ff9090' : '#dddddd', { stroke: '#000', strokeThickness: 3 }).setOrigin(0.5).setDepth(6);
     }
@@ -290,6 +296,9 @@ export class ActScene extends Phaser.Scene {
     this.enemies.push(e);
     return e;
   }
+
+  /** An enemy count scaled by this act's density. */
+  n(count: number): number { return scaledCount(count, this.level); }
 
   /** Spawn `count` enemies over time; resolves when all have spawned. */
   async stream(kind: EnemyKind, count: number, perSec: number, at?: () => [number, number]): Promise<void> {
@@ -622,7 +631,7 @@ export class ActScene extends Phaser.Scene {
     const ps = run.passives;
     const r = resolveHit({
       base, armour: e.def.armour ?? 0, penetration: ps.has('penetration'), gaze: ps.has('gaze') && !melee,
-      hitsSoFar: e.hits, boss: !!e.def.boss, vital, maxHp: e.maxHp, hp: e.hp,
+      hitsSoFar: e.hits, boss: !!e.def.boss, vital, maxHp: e.maxHp, hp: e.hp, gazePct: this.level.gazePct,
     });
     e.hits += 1;
     e.hp -= r.damage;
@@ -747,11 +756,12 @@ export class ActScene extends Phaser.Scene {
         case 'summoner':
           vx = wx * sp; vy = wy * sp;
           e.summonT -= dt;
-          if (e.summonT <= 0) {
+          if (e.summonT <= 0 && (!def.summons || e.summoned < GRIND.summonMax)) {
             e.summonT = BOSS.summonEvery;
-            for (let i = 0; i < BOSS.summonCount; i++) {
+            for (let i = 0; i < (def.summonCount ?? BOSS.summonCount); i++) {
+              e.summoned += 1;
               const a = Math.random() * Math.PI * 2;
-              this.spawn('spiderling', e.x + Math.cos(a) * 70, e.y + Math.sin(a) * 70);
+              this.spawn(def.summons ?? 'spiderling', e.x + Math.cos(a) * 70, e.y + Math.sin(a) * 70);
             }
           }
           if (e.cd <= 0 && dist < 16 * M) { e.cd = 1.4; this.enemyShoot(e, nx, ny, 3); }
@@ -825,7 +835,7 @@ export class ActScene extends Phaser.Scene {
       }
       // Contact damage
       if (def.damage > 0 && !e.invulnerable && dist < e.radius + PLAYER.radius + 4 && this.invuln <= 0) {
-        this.hurtPlayer(def.damage, e);
+        this.hurtPlayer(def.damage * e.dmgScale, e);
       }
       // Mastery melee is handled in updateMelee.
       this.placeSprite(e, vx, dt);
@@ -891,7 +901,7 @@ export class ActScene extends Phaser.Scene {
       const pf = PROJECTILE_ART[e.kind];
       const sprite = pf ? this.add.image(e.x, e.y, ATLAS, pf).setScale(Math.max(1, r / 8)).setRotation(a).setDepth(3) : this.add.image(e.x, e.y, tex(this, 'circle', color)).setScale(r / 32).setDepth(3);
       const sp = def.projSpeed ?? 300;
-      this.shots.push({ x: e.x, y: e.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r, dmg: def.damage, slows: !!def.slows, sprite, life: 4 });
+      this.shots.push({ x: e.x, y: e.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r, dmg: def.damage * e.dmgScale, slows: !!def.slows, sprite, life: 4 });
     }
   }
 
@@ -912,7 +922,7 @@ export class ActScene extends Phaser.Scene {
 
   hurtPlayer(amount: number, src: Enemy | null): boolean {
     if (this.invuln > 0) return true;
-    const blocked = run.hurt(amount);
+    const blocked = run.hurt(amount, this.level.layers);
     this.invuln = blocked ? 0.15 : PLAYER.hitInvuln;
     if (blocked) {
       this.puff(this.px, this.py, 0x40e0ff, 6);
@@ -1105,6 +1115,7 @@ export class ActScene extends Phaser.Scene {
   private die(): void {
     if (run.gear.use('charm')) {
       run.flags.usedCharm = true;
+      if (this.act >= 7 && !this.hunt) run.flags.charmB2 = true;
       run.hp = run.maxHp;
       this.invuln = 2.5;
       this.cameras.main.flash(500, 255, 120, 120);
@@ -1125,8 +1136,13 @@ export class ActScene extends Phaser.Scene {
     text(this, W / 2, H / 2 - 30, 'YOU DIED', 64, '#ff4040', { fontStyle: 'bold' }).setOrigin(0.5).setScrollFactor(0).setDepth(21);
     text(this, W / 2, H / 2 + 40, '(F-rank, officially.) Restarting the act...', 22, '#cccccc').setOrigin(0.5).setScrollFactor(0).setDepth(21);
     this.time.delayedCall(2200, () => {
+      const charmB2 = !!run.flags.charmB2;
       run.restoreCheckpoint();
       run.flags.died = true;
+      if (this.act >= 7) run.flags.diedB2 = true;
+      if (charmB2) run.flags.charmB2 = true;
+      run.checkpoint();
+      flow.save(); // so quitting and resuming keeps the death on record
       this.scene.restart({ act: this.act });
     });
   }

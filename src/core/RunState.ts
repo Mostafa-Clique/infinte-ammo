@@ -81,8 +81,8 @@ export class RunState {
   }
 
   /** Damage the player; the barrier blocks first. Returns true if the hit was blocked. */
-  hurt(amount: number): boolean {
-    if (this.passives.has('barrier') && this.barrier.absorb()) {
+  hurt(amount: number, layerCost = 1): boolean {
+    if (this.passives.has('barrier') && this.barrier.absorb(layerCost)) {
       this.events.emit('barrierChanged', { layers: this.barrier.layers });
       this.events.emit('playerDamaged', { amount: 0, blocked: true, hp: this.hp, maxHp: this.maxHp });
       return true;

@@ -55,19 +55,31 @@ describe('Association Limiter', () => {
   });
 });
 
-import { SaveSlot } from '../src/systems/SaveGame';
+import { SaveSlot, SAVE_VERSION } from '../src/systems/SaveGame';
 describe('SaveSlot', () => {
   it('round-trips, rejects junk and clears', () => {
     const mem = new Map<string, string>();
     const slot = new SaveSlot<{ hp: number }>({ get: (k) => mem.get(k) ?? null, set: (k, v) => { mem.set(k, v); } });
     expect(slot.read()).toBeNull();
     expect(slot.write(9, 'Act 2', { hp: 50 }, 123)).toBe(true);
-    expect(slot.read()).toEqual({ v: 1, step: 9, label: 'Act 2', savedAt: 123, run: { hp: 50 } });
+    expect(slot.read()).toEqual({ v: SAVE_VERSION, step: 9, label: 'Act 2', savedAt: 123, run: { hp: 50 } });
     mem.set('infinite-ammo.save', '{bad json');
     expect(slot.read()).toBeNull();
     slot.write(3, 'Act 1', { hp: 1 });
     slot.clear();
     expect(slot.read()).toBeNull();
+  });
+  it('migrates older saves, drops what it cannot', () => {
+    const mem = new Map<string, string>();
+    const store = { get: (k: string) => mem.get(k) ?? null, set: (k: string, v: string) => { mem.set(k, v); } };
+    const slot = new SaveSlot<{ hp: number }>(store, 'k', (step, v) => (v === 1 ? (step >= 24 ? step + 2 : step) : null));
+    mem.set('k', JSON.stringify({ v: 1, step: 25, label: 'Bonus', savedAt: 1, run: { hp: 1 } }));
+    expect(slot.read()?.step).toBe(27);
+    mem.set('k', JSON.stringify({ v: 1, step: 9, label: 'Act 2', savedAt: 1, run: { hp: 1 } }));
+    expect(slot.read()?.step).toBe(9);
+    mem.set('k', JSON.stringify({ v: SAVE_VERSION + 1, step: 9, label: 'x', savedAt: 1, run: { hp: 1 } }));
+    expect(slot.read()).toBeNull();
+    expect(new SaveSlot(store, 'k').read()).toBeNull();
   });
   it('works without storage', () => {
     const slot = new SaveSlot(null);
