@@ -30,7 +30,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NoToneMapping;
 renderer.xr.enabled = true;
 renderer.xr.setReferenceSpaceType('local-floor');
-renderer.xr.setFoveation(1);
+renderer.xr.setFoveation(0.5);
 document.getElementById('stage')!.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
@@ -57,8 +57,8 @@ camera.add(veil);
 let veilTarget = 1;
 // Hit feedback: a ring at the edge of view; the centre stays clear.
 const edgeMat = new THREE.MeshBasicMaterial({ color: 0xc01010, transparent: true, opacity: 0, depthTest: false, depthWrite: false, fog: false });
-const edge = new THREE.Mesh(new THREE.RingGeometry(0.1, 0.4, 32), edgeMat);
-edge.position.z = -0.2; edge.renderOrder = 998; edge.visible = false;
+const edge = new THREE.Mesh(new THREE.RingGeometry(1.1, 4, 32), edgeMat);
+edge.position.z = -2; edge.renderOrder = 998; edge.visible = false;
 camera.add(edge);
 let flash = 0;
 function edgeFlash(color: number, secs: number): void { edgeMat.color.setHex(color); flash = secs; }
@@ -181,7 +181,9 @@ const hint = () => (renderer.xr.isPresenting ? 'trigger to continue  ▶' : 'cli
  * Put the UI group in front of the player: along the bearing to `toward` when given (the speaker),
  * below eye level and tilted up so faces stay visible. A negative drop raises it (choices).
  */
+let lastPlace: [number, THREE.Vector3 | undefined, number] = [VR.panelDistance, undefined, VR.panelDrop];
 function placeUI(dist = VR.panelDistance, toward?: THREE.Vector3, drop = VR.panelDrop): void {
+  lastPlace = [dist, toward, drop];
   camera.getWorldPosition(_head);
   camera.getWorldDirection(_dir); _dir.y = 0;
   if (_dir.lengthSq() < 1e-4) _dir.set(0, 0, -1);
@@ -298,6 +300,8 @@ function drawWheel(): void {
 let set: SetInfo | null = null;
 let stationIndex = 0;
 let seated = false;
+/** A 'local' (eye-level) reference space has no floor: lift the world by eye height. */
+let floorLift = 0;
 const found = new Set<string>();
 
 function loadSet(id: string): void {
@@ -320,10 +324,15 @@ function moveTo(i: number): void {
   if (!set) return;
   stationIndex = Math.min(i, set.stations.length - 1);
   const s = set.stations[stationIndex];
-  rig.rotation.set(0, 0, 0);
-  rig.position.set(s.x, seated && renderer.xr.isPresenting ? VR.seatedLift : 0, s.z);
-  // In a headset, put the head (not the play-space origin) on the station.
-  if (renderer.xr.isPresenting) { rig.position.x -= camera.position.x; rig.position.z -= camera.position.z; } else { yaw = 0; pitch = 0; }
+  if (renderer.xr.isPresenting) {
+    // In a headset, keep the player's snap-turn yaw and put the head (not the play-space origin) on the station.
+    _v.copy(camera.position).setY(0).applyAxisAngle(_UP, rig.rotation.y);
+    rig.position.set(s.x - _v.x, floorLift + (seated ? VR.seatedLift : 0), s.z - _v.z);
+  } else {
+    rig.rotation.set(0, 0, 0);
+    rig.position.set(s.x, 0, s.z);
+    yaw = 0; pitch = 0;
+  }
   for (const f of set.followers) f.position.copy(s).add(f.userData.offset as THREE.Vector3);
   for (const fig of Object.values(set.actors)) if (fig.children.length) fig.lookAt(s.x, 0, s.z);
   // Detail lights far from the player grow so they can be spotted.
@@ -367,7 +376,7 @@ function hidePanels(): void {
 let speaking: THREE.Object3D | null = null;
 /** Where the speaker stands, if they are in the scene (or about to be). */
 function speakerAt(who: string): THREE.Object3D | null {
-  if (!set) return null;
+  if (!set || who.includes('(radio)')) return null;
   return set.actors[who] ?? set.actors[who.split(' (')[0]] ?? standIns.get(who) ?? null;
 }
 
@@ -395,10 +404,11 @@ function stageStandIn(who: string): void {
   const fight = director.upcoming(12).find((b) => b.t === 'fight' && b.foes.some((f) => f.kind === kind && f.at)) as Extract<Beat, { t: 'fight' }> | undefined;
   if (!fight) return;
   const group = new THREE.Group();
+  camera.getWorldPosition(_head);
   for (const sp of fight.foes.filter((f) => f.kind === kind && f.at)) {
     const g = foeMesh(kind, VR_FOES[kind as keyof typeof VR_FOES].scale);
-    g.position.set(rig.position.x + sp.at![0], 0, rig.position.z + sp.at![1]);
-    g.lookAt(rig.position.x, 0, rig.position.z);
+    g.position.set(_head.x + sp.at![0], 0, _head.z + sp.at![1]);
+    g.lookAt(_head.x, 0, _head.z);
     group.add(g);
   }
   scene.add(group);
@@ -577,7 +587,9 @@ function startWheel(result: string): void {
 }
 
 // ---------------------------------------------------------------- fights
-interface FoeView { foe: Foe; g: THREE.Group; bar?: THREE.Group; dying: number; phase: number }
+interface FoeView { foe: Foe; g: THREE.Group; bar?: THREE.Group; dying: number; phase: number; top: number }
+/** Body height at scale 1, for boss bars. */
+const FOE_TOP: Record<string, number> = { general: 1.0, queen: 1.3, goblinCommander: 1.4, guardian: 1.9 };
 let enc: Encounter | null = null;
 const views = new Map<number, FoeView>();
 let trial: { count: number; time: number; left: number } | null = null;
@@ -588,8 +600,11 @@ function encounterTuning(extra: Partial<typeof VR> | typeof VR.trialSpawn = {}) 
   return { ...VR, spawnArc: set?.arc ?? VR.spawnArc, ...extra };
 }
 
+/** Foe kinds that were already standing there as a talking stand-in: they appear full size. */
+let staged = new Set<string>();
 function startFight(foes: Extract<Beat, { t: 'fight' }>['foes'], text: string): void {
   clearFight();
+  staged = new Set([...standIns.keys()].map((w) => FOE_SPEAKERS[w]));
   clearStandIns();
   enc = new Encounter(foes, VR_FOES, encounterTuning());
   fightEnding = false;
@@ -612,7 +627,8 @@ function startTrial(count: number, time: number): void {
 }
 
 function placeObjective(): void {
-  objective.mesh.position.set(rig.position.x, 2.7, rig.position.z - 5);
+  const st = set?.stations[stationIndex] ?? rig.position;
+  objective.mesh.position.set(st.x, 2.7, st.z - 5);
   objective.mesh.rotation.set(0, 0, 0);
 }
 
@@ -646,9 +662,10 @@ function addFoeView(f: Foe): void {
   if (f.vital) g.add(vitalSticker(f.kind));
   g.position.set(f.x, 0, f.z);
   g.userData.foeId = f.id;
-  g.scale.multiplyScalar(0.01);
+  if (!staged.has(f.kind)) g.scale.multiplyScalar(0.01);
+  g.lookAt(rig.position.x, 0, rig.position.z);
   scene.add(g);
-  const v: FoeView = { foe: f, g, dying: 0, phase: Math.random() * 6 };
+  const v: FoeView = { foe: f, g, dying: 0, phase: Math.random() * 6, top: FOE_TOP[f.kind] ?? 2.0 };
   if (f.boss) { v.bar = hpBar(); scene.add(v.bar); }
   views.set(f.id, v);
 }
@@ -671,7 +688,8 @@ function finishFight(): void {
 
 function updateFight(dt: number): void {
   if (!enc || !set || fightEnding) return;
-  const t = enc.update(dt, rig.position.x + camera.position.x, rig.position.z + camera.position.z, 0, -1);
+  camera.getWorldPosition(_head);
+  const t = enc.update(dt, _head.x, _head.z, 0, -1);
   for (const f of t.spawned) addFoeView(f);
   if (t.struck.length) { edgeFlash(0xc01010, VR.hitFlash); sound.struck(); pulseAll(1, 120); }
   for (const f of t.vanished) { const v = views.get(f.id); if (v) v.dying = 0.001; }
@@ -723,7 +741,7 @@ function updateFoeViews(dt: number): void {
       if (vital) vital.scale.setScalar(1 + Math.max(0, Math.sin(v.phase * 1.5)) * 0.5);
     }
     if (v.bar) {
-      v.bar.position.set(g.position.x, 2.2 * foe.scale + 0.3, g.position.z);
+      v.bar.position.set(g.position.x, v.top * foe.scale + 0.4, g.position.z);
       v.bar.lookAt(_head);
       const fill = v.bar.children[1];
       fill.scale.x = Math.max(0.001, foe.hp / foe.maxHp);
@@ -1069,6 +1087,12 @@ renderer.setAnimationLoop(() => {
 });
 const gunsForFlash = [screenGun, ...hands.map((h) => h.gun)];
 
+/** Re-place the open panel (after entering or leaving VR). */
+function replaceUI(): void {
+  if (panel.mesh.visible || wheel.mesh.visible) placeUI(...lastPlace);
+  if (objective.mesh.visible) placeObjective();
+}
+
 // ---------------------------------------------------------------- title, VR entry, leaving VR
 const title = document.getElementById('title')!;
 const chapterList = document.getElementById('chapters')!;
@@ -1125,19 +1149,21 @@ async function enterVR(): Promise<void> {
   let session: XRSession | null = null;
   try {
     session = await xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking'] });
-    try {
-      renderer.xr.setReferenceSpaceType('local-floor');
-      await renderer.xr.setSession(session);
-    } catch {
-      // No floor tracking: use an eye-level space and lift the floor like seated mode.
-      renderer.xr.setReferenceSpaceType('local');
-      await renderer.xr.setSession(session);
-      seated = true;
-    }
+    // No floor tracking: use an eye-level space and lift the world by eye height.
+    let space: XRReferenceSpaceType = 'local-floor';
+    try { await session.requestReferenceSpace('local-floor'); } catch { space = 'local'; }
+    renderer.xr.setReferenceSpaceType(space);
+    floorLift = space === 'local' ? VR.eyeHeight : 0;
+    await renderer.xr.setSession(session);
     title.style.display = 'none';
     reenter.style.display = 'none';
     if (mode === 'title') begin(chosenChapter);
-    else moveTo(stationIndex);
+    else {
+      // Wait for the first head pose, then stand on the station and bring the panel back in view.
+      await wait(0.15);
+      moveTo(stationIndex);
+      replaceUI();
+    }
   } catch (err) {
     void session?.end().catch(() => {});
     vrNote.textContent = `Could not start VR: ${(err as Error).message}`;
@@ -1173,9 +1199,13 @@ renderer.xr.addEventListener('sessionend', () => {
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
   hands.forEach((h) => { h.ctl.visible = false; h.source = null; h.firing = false; h.dot.visible = false; });
-  rig.position.y = 0;
+  moveTo(stationIndex);
+  replaceUI();
   if (mode !== 'title' && xrOk) reenter.style.display = 'block';
 });
+
+// Offline play once visited (the worker lives at the site root, next to the action game's).
+if ('serviceWorker' in navigator && location.protocol === 'https:') void navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {});
 
 // Start: the mansion behind the title, right away (no waiting on fonts or XR checks).
 renderChapterList();

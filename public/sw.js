@@ -1,7 +1,7 @@
 // Offline cache for the installed app. Bump VERSION on every release so phones pick up the new build.
 const VERSION = 'infinite-ammo-__BUILD__';
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(['./', './index.html', './vr/', './manifest.webmanifest'])).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(['./', './index.html', './manifest.webmanifest']).then(() => c.add('./vr/').catch(() => {}))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));

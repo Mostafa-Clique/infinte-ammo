@@ -57,6 +57,7 @@ function note(s: SetInfo, obj: THREE.Object3D, title: string, text: string): voi
 
 function actor(s: SetInfo, name: string, fig: THREE.Object3D, x: number, z: number, faceTo = new THREE.Vector3(0, 0, 0)): void {
   fig.position.set(x, 0, z);
+  fig.rotation.order = 'YXZ';
   fig.lookAt(faceTo.x, 0, faceTo.z);
   fig.name = name;
   s.group.add(fig);
