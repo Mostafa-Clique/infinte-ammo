@@ -53,6 +53,7 @@ export class StoryScene extends Phaser.Scene {
   create(): void {
     this.cameras.main.setBackgroundColor(this.pages[0]?.bg ?? 0x101018);
     bus.emit('mood', { mood: 'story' });
+    bus.emit('upcoming', this.pages.map((p) => ({ who: p.who, text: p.voice ?? p.text })));
     this.paintSet();
     this.input.keyboard?.on('keydown-E', () => this.advance());
     this.input.keyboard?.on('keydown-SPACE', () => this.advance());
@@ -112,7 +113,7 @@ export class StoryScene extends Phaser.Scene {
       return;
     }
     const who = p.who ?? '';
-    bus.emit('line', { who: p.who, text: p.text });
+    bus.emit('line', { who: p.who, text: p.voice ?? p.text });
     // Spotlight the speaker.
     for (const [name, img] of this.cast) {
       this.tweens.killTweensOf(img);

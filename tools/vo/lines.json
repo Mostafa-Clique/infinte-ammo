@@ -1,0 +1,3427 @@
+[
+ {
+  "key": "6926006c",
+  "src": "SYSTEM|DING! Patch 1.0.1 failed to apply. Retrying in a test environment.",
+  "who": "SYSTEM",
+  "base": "SYSTEM",
+  "text": "DING! Patch 1.0.1 failed to apply. Retrying in a test environment.",
+  "spoken": "DING! Patch 1.0.1 failed to apply. Retrying in a test environment.",
+  "thought": false,
+  "from": [
+   "script.ACT10_OUTRO"
+  ]
+ },
+ {
+  "key": "1c1c7476",
+  "src": "Jin|(t) They are moving me to the test server. I have never been so flattered.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(They are moving me to the test server. I have never been so flattered.)",
+  "spoken": "They are moving me to the test server. I have never been so flattered.",
+  "thought": true,
+  "from": [
+   "script.ACT10_OUTRO"
+  ]
+ },
+ {
+  "key": "b8f96898",
+  "src": "Brax Tolle|Dad says the hole in the sky is a tax write-off now. He is VERY happy with you.",
+  "who": "Brax Tolle",
+  "base": "Brax Tolle",
+  "text": "Dad says the hole in the sky is a tax write-off now. He is VERY happy with you.",
+  "spoken": "Dad says the hole in the sky is a tax write-off now. He is VERY happy with you.",
+  "thought": false,
+  "from": [
+   "script.ACT10_OUTRO"
+  ]
+ },
+ {
+  "key": "874d350b",
+  "src": "Jin|(t) Green walls. Floating numbers. Something called \"QA Tester 4\" is staring at me with a clipboard.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Green walls. Floating numbers. Something called \"QA Tester #4\" is staring at me with a clipboard.)",
+  "spoken": "Green walls. Floating numbers. Something called \"QA Tester 4\" is staring at me with a clipboard.",
+  "thought": true,
+  "from": [
+   "script.ACT11_INTRO"
+  ]
+ },
+ {
+  "key": "a844f427",
+  "src": "QA Tester #4|Reproducing the bug. Step one: shoot him. Step two: see if he dies. Step three: lunch.",
+  "who": "QA Tester #4",
+  "base": "QA Tester #4",
+  "text": "Reproducing the bug. Step one: shoot him. Step two: see if he dies. Step three: lunch.",
+  "spoken": "Reproducing the bug. Step one: shoot him. Step two: see if he dies. Step three: lunch.",
+  "thought": false,
+  "from": [
+   "script.ACT11_INTRO"
+  ]
+ },
+ {
+  "key": "e2662a42",
+  "src": "Jin|(t) Step two is where everyone gets stuck.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Step two is where everyone gets stuck.)",
+  "spoken": "Step two is where everyone gets stuck.",
+  "thought": true,
+  "from": [
+   "script.ACT11_INTRO"
+  ]
+ },
+ {
+  "key": "faaf0a82",
+  "src": "SYSTEM|DING! Patch 1.0.2 failed. Ticket escalated to: THE ADMINISTRATOR.",
+  "who": "SYSTEM",
+  "base": "SYSTEM",
+  "text": "DING! Patch 1.0.2 failed. Ticket escalated to: THE ADMINISTRATOR.",
+  "spoken": "DING! Patch 1.0.2 failed. Ticket escalated to: THE ADMINISTRATOR.",
+  "thought": false,
+  "from": [
+   "script.ACT11_OUTRO"
+  ]
+ },
+ {
+  "key": "63f3d2ae",
+  "src": "Examiner Vos|(r) Rowe, the moon just asked me for a password. I said \"pencil\". It did not work.",
+  "who": "Examiner Vos (radio)",
+  "base": "Examiner Vos",
+  "text": "Rowe, the moon just asked me for a password. I said \"pencil\". It did not work.",
+  "spoken": "Rowe, the moon just asked me for a password. I said \"pencil\". It did not work.",
+  "thought": false,
+  "from": [
+   "script.ACT11_OUTRO"
+  ]
+ },
+ {
+  "key": "9f69c7da",
+  "src": "Jin|(t) One level up from the test server: the place with the password. Let us go and guess it.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(One level up from the test server: the place with the password. Let us go and guess it.)",
+  "spoken": "One level up from the test server: the place with the password. Let us go and guess it.",
+  "thought": true,
+  "from": [
+   "script.ACT11_OUTRO"
+  ]
+ },
+ {
+  "key": "1f871cbc",
+  "src": "Jin|(t) Bank balance: 325 credits. Ad: \"Goblin Sewer Cleaners. 5,000 guaranteed.\" Guaranteed is doing a lot of work.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Bank balance: 325 credits. Ad: \"Goblin Sewer Cleaners. 5,000 guaranteed.\" Guaranteed is doing a lot of work.)",
+  "spoken": "Bank balance: 325 credits. Ad: \"Goblin Sewer Cleaners. 5,000 guaranteed.\" Guaranteed is doing a lot of work.",
+  "thought": true,
+  "from": [
+   "script.ACT1_INTRO",
+   "vr.act1"
+  ]
+ },
+ {
+  "key": "e0024c1f",
+  "src": "Foreman Skeeve|Another rookie? Here. A shotgun. Five shells. Don't waste them, they cost more than you.",
+  "who": "Foreman Skeeve",
+  "base": "Foreman Skeeve",
+  "text": "Another rookie? Here. A shotgun. Five shells. Don't waste them, they cost more than you.",
+  "spoken": "Another rookie? Here. A shotgun. Five shells. Don't waste them, they cost more than you.",
+  "thought": false,
+  "from": [
+   "script.ACT1_INTRO",
+   "vr.act1"
+  ]
+ },
+ {
+  "key": "9e58df9f",
+  "src": "Jin|(t) Five shells. Infinite Magazine. I think the maths just changed.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Five shells. Infinite Magazine. I think the maths just changed.)",
+  "spoken": "Five shells. Infinite Magazine. I think the maths just changed.",
+  "thought": true,
+  "from": [
+   "script.ACT1_INTRO",
+   "vr.act1"
+  ]
+ },
+ {
+  "key": "65b0874b",
+  "src": "Announcer|Welcome to the Newcomer Exam! Today's dungeon: the Mutant Spider Nest. Survive. Score. Impress the universities!",
+  "who": "Announcer",
+  "base": "Announcer",
+  "text": "Welcome to the Newcomer Exam! Today's dungeon: the Mutant Spider Nest. Survive. Score. Impress the universities!",
+  "spoken": "Welcome to the Newcomer Exam! Today's dungeon: the Mutant Spider Nest. Survive. Score. Impress the universities!",
+  "thought": false,
+  "from": [
+   "script.ACT2_INTRO",
+   "vr.act2"
+  ]
+ },
+ {
+  "key": "68f33445",
+  "src": "Celeste|Jin, I saved you a pity spot on my team... you can carry our bags!",
+  "who": "Celeste",
+  "base": "Celeste",
+  "text": "*tears up for the cameras* Jin, I saved you a pity spot on my team... you can carry our bags!",
+  "spoken": "Jin, I saved you a pity spot on my team... you can carry our bags!",
+  "thought": false,
+  "from": [
+   "script.ACT2_INTRO",
+   "vr.act2"
+  ]
+ },
+ {
+  "key": "12975e6d",
+  "src": "Jin|You told your mum to throw me out with 2,000 credits. The whole arena can hear me, by the way.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "You told your mum to throw me out with 2,000 credits. The whole arena can hear me, by the way.",
+  "spoken": "You told your mum to throw me out with 2,000 credits. The whole arena can hear me, by the way.",
+  "thought": false,
+  "from": [
+   "script.ACT2_INTRO",
+   "vr.act2"
+  ]
+ },
+ {
+  "key": "452f0e67",
+  "src": "Crowd|the Harlows did WHAT?",
+  "who": "Crowd",
+  "base": "Crowd",
+  "text": "...the Harlows did WHAT?",
+  "spoken": "the Harlows did WHAT?",
+  "thought": false,
+  "from": [
+   "script.ACT2_INTRO",
+   "vr.act2"
+  ]
+ },
+ {
+  "key": "9fbf505a",
+  "src": "Brax Tolle|Heh. Ten credits says the F-rank lasts five minutes.",
+  "who": "Brax Tolle",
+  "base": "Brax Tolle",
+  "text": "Heh. Ten credits says the F-rank lasts five minutes.",
+  "spoken": "Heh. Ten credits says the F-rank lasts five minutes.",
+  "thought": false,
+  "from": [
+   "script.ACT2_INTRO",
+   "vr.act2"
+  ]
+ },
+ {
+  "key": "53ff4f3e",
+  "src": "Jin|(t) I raise one finger. Not the index one. Wait and see.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(I raise one finger. Not the index one. Wait and see.)",
+  "spoken": "I raise one finger. Not the index one. Wait and see.",
+  "thought": true,
+  "from": [
+   "script.ACT2_INTRO",
+   "vr.act2"
+  ]
+ },
+ {
+  "key": "86268c38",
+  "src": "Announcer|FINAL LEADERBOARD! 1st: Jin Rowe (individual). 2nd: Tolle family squad, 35,600. 3rd: Jiao family squad, 32,400. Celeste Harlow: not in the top 10.",
+  "who": "Announcer",
+  "base": "Announcer",
+  "text": "FINAL LEADERBOARD! 1st: Jin Rowe (individual). 2nd: Tolle family squad, 35,600. 3rd: Jiao family squad, 32,400. Celeste Harlow: not in the top 10.",
+  "spoken": "FINAL LEADERBOARD! 1st: Jin Rowe (individual). 2nd: Tolle family squad, 35,600. 3rd: Jiao family squad, 32,400. Celeste Harlow: not in the top 10.",
+  "thought": false,
+  "from": [
+   "script.ACT2_OUTRO",
+   "vr.act2"
+  ]
+ },
+ {
+  "key": "5db9bb21",
+  "src": "Longdu Recruiter|Super S-tier resources! Personal tutoring from our principal!",
+  "who": "Longdu Recruiter",
+  "base": "Longdu Recruiter",
+  "text": "Super S-tier resources! Personal tutoring from our principal!",
+  "spoken": "Super S-tier resources! Personal tutoring from our principal!",
+  "thought": false,
+  "from": [
+   "script.ACT2_OUTRO",
+   "vr.act2"
+  ]
+ },
+ {
+  "key": "c96b0f05",
+  "src": "War God Recruiter|One million credits, custom armour and a mansion downtown!",
+  "who": "War God Recruiter",
+  "base": "War God Recruiter",
+  "text": "One million credits, custom armour and a mansion downtown!",
+  "spoken": "One million credits, custom armour and a mansion downtown!",
+  "thought": false,
+  "from": [
+   "script.ACT2_OUTRO",
+   "vr.act2"
+  ]
+ },
+ {
+  "key": "15cfce7d",
+  "src": "Military Recruiter|The rank of Colonel on graduation!",
+  "who": "Military Recruiter",
+  "base": "Military Recruiter",
+  "text": "The rank of Colonel on graduation!",
+  "spoken": "The rank of Colonel on graduation!",
+  "thought": false,
+  "from": [
+   "script.ACT2_OUTRO",
+   "vr.act2"
+  ]
+ },
+ {
+  "key": "1ec26be3",
+  "src": "Jin|No thanks. I'm going solo into the Wilderness.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "No thanks. I'm going solo into the Wilderness.",
+  "spoken": "No thanks. I'm going solo into the Wilderness.",
+  "thought": false,
+  "from": [
+   "script.ACT2_OUTRO",
+   "vr.act2"
+  ]
+ },
+ {
+  "key": "2d243c4f",
+  "src": "All recruiters|he's insane. Next!",
+  "who": "All recruiters",
+  "base": "All recruiters",
+  "text": "...he's insane. Next!",
+  "spoken": "he's insane. Next!",
+  "thought": false,
+  "from": [
+   "script.ACT2_OUTRO",
+   "vr.act2"
+  ]
+ },
+ {
+  "key": "0264897c",
+  "src": "Jin|(t) Exam prize: 100,000 credits. Shopping time.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Exam prize: 100,000 credits. Shopping time.)",
+  "spoken": "Exam prize: 100,000 credits. Shopping time.",
+  "thought": true,
+  "from": [
+   "script.ACT2_OUTRO",
+   "vr.act2"
+  ]
+ },
+ {
+  "key": "79c63813",
+  "src": "Uncle Harlow|He has a treasure. I know it. Hire the Night Crows. Alive. Make him talk.",
+  "who": "Uncle Harlow",
+  "base": "Uncle Harlow",
+  "text": "He has a treasure. I know it. Hire the Night Crows. Alive. Make him talk.",
+  "spoken": "He has a treasure. I know it. Hire the Night Crows. Alive. Make him talk.",
+  "thought": false,
+  "from": [
+   "script.ACT3_INTRO",
+   "vr.act3"
+  ]
+ },
+ {
+  "key": "256d1a44",
+  "src": "Iron Tiger|That brat shot off Skeeve's hand. Fifteen boys. Bring bats. And guns. Mostly guns.",
+  "who": "Iron Tiger",
+  "base": "Iron Tiger",
+  "text": "That brat shot off Skeeve's hand. Fifteen boys. Bring bats. And guns. Mostly guns.",
+  "spoken": "That brat shot off Skeeve's hand. Fifteen boys. Bring bats. And guns. Mostly guns.",
+  "thought": false,
+  "from": [
+   "script.ACT3_INTRO",
+   "vr.act3"
+  ]
+ },
+ {
+  "key": "73239340",
+  "src": "Jin|(t) Two ambushes, one factory. Efficient. I respect a scheduling win.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Two ambushes, one factory. Efficient. I respect a scheduling win.)",
+  "spoken": "Two ambushes, one factory. Efficient. I respect a scheduling win.",
+  "thought": true,
+  "from": [
+   "script.ACT3_INTRO",
+   "vr.act3"
+  ]
+ },
+ {
+  "key": "913a947f",
+  "src": "Grave Warden|Blood Raven failed. Post a Blood Kill Order. Twenty million. Say he carries an ancient treasure.",
+  "who": "Grave Warden",
+  "base": "Grave Warden",
+  "text": "Blood Raven failed. *crushes the little bird* Post a Blood Kill Order. Twenty million. Say he carries an ancient treasure.",
+  "spoken": "Blood Raven failed. Post a Blood Kill Order. Twenty million. Say he carries an ancient treasure.",
+  "thought": false,
+  "from": [
+   "script.ACT3_OUTRO",
+   "vr.act3"
+  ]
+ },
+ {
+  "key": "3c5086d2",
+  "src": "Jin|(t) Ghost Hand left me a card with 5 million on it. I'd send a thank-you note, but.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Ghost Hand left me a card with 5 million on it. I'd send a thank-you note, but.)",
+  "spoken": "Ghost Hand left me a card with 5 million on it. I'd send a thank-you note, but.",
+  "thought": true,
+  "from": [
+   "script.ACT3_OUTRO",
+   "vr.act3"
+  ]
+ },
+ {
+  "key": "6e3ad71f",
+  "src": "Jin|(t) Next stop: the Bone Storm. Survival rate: zero. Nowhere to go but up.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Next stop: the Bone Storm. Survival rate: zero. Nowhere to go but up.)",
+  "spoken": "Next stop: the Bone Storm. Survival rate: zero. Nowhere to go but up.",
+  "thought": true,
+  "from": [
+   "script.ACT3_OUTRO",
+   "vr.act3"
+  ]
+ },
+ {
+  "key": "10bc762c",
+  "src": "Night Crow Spy|Boss... he walked into the storm. Nobody comes out. Reporting him dead.",
+  "who": "Night Crow Spy",
+  "base": "Night Crow Spy",
+  "text": "Boss... he walked into the storm. Nobody comes out. Reporting him dead.",
+  "spoken": "Boss... he walked into the storm. Nobody comes out. Reporting him dead.",
+  "thought": false,
+  "from": [
+   "script.ACT4_OUTRO",
+   "vr.act4"
+  ]
+ },
+ {
+  "key": "d7807c18",
+  "src": "Jin|(t) The eye of the storm is quiet. There's a 15-metre temple here. Of course there is.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(The eye of the storm is quiet. There's a 15-metre temple here. Of course there is.)",
+  "spoken": "The eye of the storm is quiet. There's a 15-metre temple here. Of course there is.",
+  "thought": true,
+  "from": [
+   "script.ACT4_OUTRO",
+   "vr.act4"
+  ]
+ },
+ {
+  "key": "073d496b",
+  "src": "Monument|SEEKER. THREE TRIALS FOR THE INHERITANCE OF THE ANCIENT SPIRIT GUNNER. FAIL, AND DIE.",
+  "who": "Monument",
+  "base": "Monument",
+  "text": "SEEKER. THREE TRIALS FOR THE INHERITANCE OF THE ANCIENT SPIRIT GUNNER. FAIL, AND DIE.",
+  "spoken": "SEEKER. THREE TRIALS FOR THE INHERITANCE OF THE ANCIENT SPIRIT GUNNER. FAIL, AND DIE.",
+  "thought": false,
+  "from": [
+   "script.ACT4_OUTRO",
+   "vr.act4"
+  ]
+ },
+ {
+  "key": "58b2188c",
+  "src": "Jin|(t) Standard terms and conditions.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Standard terms and conditions.)",
+  "spoken": "Standard terms and conditions.",
+  "thought": true,
+  "from": [
+   "script.ACT4_OUTRO",
+   "vr.act4"
+  ]
+ },
+ {
+  "key": "08ff822c",
+  "src": "Pharaoh Ankhet|The Vault below... copies whoever enters. Even you, permitless one.",
+  "who": "Pharaoh Ankhet",
+  "base": "Pharaoh Ankhet",
+  "text": "*crumbling* The Vault below... copies whoever enters. Even you, permitless one.",
+  "spoken": "The Vault below... copies whoever enters. Even you, permitless one.",
+  "thought": false,
+  "from": [
+   "script.ACT7_OUTRO"
+  ]
+ },
+ {
+  "key": "89c75b32",
+  "src": "Brax Tolle|Dad cut my allowance. Because of YOU. I am... I am going to stand over here and sulk.",
+  "who": "Brax Tolle",
+  "base": "Brax Tolle",
+  "text": "*on the radio* Dad cut my allowance. Because of YOU. I am... I am going to stand over here and sulk.",
+  "spoken": "Dad cut my allowance. Because of YOU. I am... I am going to stand over here and sulk.",
+  "thought": false,
+  "from": [
+   "script.ACT7_OUTRO"
+  ]
+ },
+ {
+  "key": "3ada5b1b",
+  "src": "Jin|(t) A vault that copies me. Finally, someone who will understand my jokes.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(A vault that copies me. Finally, someone who will understand my jokes.)",
+  "spoken": "A vault that copies me. Finally, someone who will understand my jokes.",
+  "thought": true,
+  "from": [
+   "script.ACT7_OUTRO"
+  ]
+ },
+ {
+  "key": "a2d375a9",
+  "src": "Director Malvane|(r) Excellent work, Mr. Rowe. Do keep going. We will be right behind you. Respectfully.",
+  "who": "Director Malvane (radio)",
+  "base": "Director Malvane",
+  "text": "Excellent work, Mr. Rowe. Do keep going. We will be right behind you. Respectfully.",
+  "spoken": "Excellent work, Mr. Rowe. Do keep going. We will be right behind you. Respectfully.",
+  "thought": false,
+  "from": [
+   "script.ACT7_OUTRO"
+  ]
+ },
+ {
+  "key": "091f0bfc",
+  "src": "Jin|(t) The Pharaoh's key fits a door under the ruins. The door is made of mirrors. I look great. Suspiciously great.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(The Pharaoh's key fits a door under the ruins. The door is made of mirrors. I look great. Suspiciously great.)",
+  "spoken": "The Pharaoh's key fits a door under the ruins. The door is made of mirrors. I look great. Suspiciously great.",
+  "thought": true,
+  "from": [
+   "script.ACT8_INTRO"
+  ]
+ },
+ {
+  "key": "21fd08cc",
+  "src": "Director Malvane|(r) The Vault of Echoes. Mind the reflections, Mr. Rowe. They hold grudges.",
+  "who": "Director Malvane (radio)",
+  "base": "Director Malvane",
+  "text": "The Vault of Echoes. Mind the reflections, Mr. Rowe. They hold grudges.",
+  "spoken": "The Vault of Echoes. Mind the reflections, Mr. Rowe. They hold grudges.",
+  "thought": false,
+  "from": [
+   "script.ACT8_INTRO"
+  ]
+ },
+ {
+  "key": "afe9bed0",
+  "src": "Jin|(t) He keeps calling. He never says why. Classic villain phone etiquette.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(He keeps calling. He never says why. Classic villain phone etiquette.)",
+  "spoken": "He keeps calling. He never says why. Classic villain phone etiquette.",
+  "thought": true,
+  "from": [
+   "script.ACT8_INTRO"
+  ]
+ },
+ {
+  "key": "f63d3c5f",
+  "src": "Celeste|Jin! Director Malvane froze Mother's accounts! ...Fine. I will help. ONCE. Do not make it weird.",
+  "who": "Celeste",
+  "base": "Celeste",
+  "text": "Jin! Director Malvane froze Mother's accounts! ...Fine. I will help. ONCE. Do not make it weird.",
+  "spoken": "Jin! Director Malvane froze Mother's accounts! ...Fine. I will help. ONCE. Do not make it weird.",
+  "thought": false,
+  "from": [
+   "script.ACT8_OUTRO"
+  ]
+ },
+ {
+  "key": "b3187607",
+  "src": "Celeste|He took the relic to the First Armory, under Association HQ. Mother says it has a vending machine. I want a snack.",
+  "who": "Celeste",
+  "base": "Celeste",
+  "text": "He took the relic to the First Armory, under Association HQ. Mother says it has a vending machine. I want a snack.",
+  "spoken": "He took the relic to the First Armory, under Association HQ. Mother says it has a vending machine. I want a snack.",
+  "thought": false,
+  "from": [
+   "script.ACT8_OUTRO"
+  ]
+ },
+ {
+  "key": "e91b8ace",
+  "src": "Brax Tolle|Dad says if I help, he restores my allowance. So. I am helping. For money. Like a professional.",
+  "who": "Brax Tolle",
+  "base": "Brax Tolle",
+  "text": "Dad says if I help, he restores my allowance. So. I am helping. For money. Like a professional.",
+  "spoken": "Dad says if I help, he restores my allowance. So. I am helping. For money. Like a professional.",
+  "thought": false,
+  "from": [
+   "script.ACT8_OUTRO"
+  ]
+ },
+ {
+  "key": "0cc5c5bb",
+  "src": "Jin|(t) An S-rank in pencil, a sulking B-rank and a girl who wants snacks. The best team I have ever had.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(An S-rank in pencil, a sulking B-rank and a girl who wants snacks. The best team I have ever had.)",
+  "spoken": "An S-rank in pencil, a sulking B-rank and a girl who wants snacks. The best team I have ever had.",
+  "thought": true,
+  "from": [
+   "script.ACT8_OUTRO"
+  ]
+ },
+ {
+  "key": "ccded962",
+  "src": "Director Malvane|You cannot arrest the Director of the Association! I wrote the rules!",
+  "who": "Director Malvane",
+  "base": "Director Malvane",
+  "text": "You cannot arrest the Director of the Association! I wrote the rules!",
+  "spoken": "You cannot arrest the Director of the Association! I wrote the rules!",
+  "thought": false,
+  "from": [
+   "script.BOOK2_ENDING"
+  ]
+ },
+ {
+  "key": "553198f1",
+  "src": "Examiner Vos|We can. I have the form. This time... in pen.",
+  "who": "Examiner Vos",
+  "base": "Examiner Vos",
+  "text": "We can. I have the form. This time... in pen.",
+  "spoken": "We can. I have the form. This time... in pen.",
+  "thought": false,
+  "from": [
+   "script.BOOK2_ENDING"
+  ]
+ },
+ {
+  "key": "5a5a3444",
+  "src": "Jin|(t) The First Gun was a plain pistol. Taped to the grip, a sticker: \"INFINITE AMMO\". The original cheat.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(The First Gun was a plain pistol. Taped to the grip, a sticker: \"INFINITE AMMO\". The original cheat.)",
+  "spoken": "The First Gun was a plain pistol. Taped to the grip, a sticker: \"INFINITE AMMO\". The original cheat.",
+  "thought": true,
+  "from": [
+   "script.BOOK2_ENDING"
+  ]
+ },
+ {
+  "key": "de352d5f",
+  "src": "Celeste|So... the vending machine. Does it take credits? I have NONE. Mother is under oath.",
+  "who": "Celeste",
+  "base": "Celeste",
+  "text": "So... the vending machine. Does it take credits? I have NONE. Mother is under oath.",
+  "spoken": "So... the vending machine. Does it take credits? I have NONE. Mother is under oath.",
+  "thought": false,
+  "from": [
+   "script.BOOK2_ENDING"
+  ]
+ },
+ {
+  "key": "92e1e97d",
+  "src": "Brax Tolle|Allowance restored! ...Rowe. You were okay today. Do not tell anyone I said that.",
+  "who": "Brax Tolle",
+  "base": "Brax Tolle",
+  "text": "Allowance restored! ...Rowe. You were okay today. Do not tell anyone I said that.",
+  "spoken": "Allowance restored! ...Rowe. You were okay today. Do not tell anyone I said that.",
+  "thought": false,
+  "from": [
+   "script.BOOK2_ENDING"
+  ]
+ },
+ {
+  "key": "09ec091f",
+  "src": "Association|Jin Rowe. Rank on file: S. In pen. Please stop bringing us directors.",
+  "who": "Association",
+  "base": "Association",
+  "text": "Jin Rowe. Rank on file: S. In pen. Please stop bringing us directors.",
+  "spoken": "Jin Rowe. Rank on file: S. In pen. Please stop bringing us directors.",
+  "thought": false,
+  "from": [
+   "script.BOOK2_ENDING"
+  ]
+ },
+ {
+  "key": "c46b1a72",
+  "src": "Jin|(t) Officially S-rank. I will miss being underestimated. Mostly I will miss the discount.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Officially S-rank. I will miss being underestimated. Mostly I will miss the discount.)",
+  "spoken": "Officially S-rank. I will miss being underestimated. Mostly I will miss the discount.",
+  "thought": true,
+  "from": [
+   "script.BOOK2_ENDING"
+  ]
+ },
+ {
+  "key": "416ba9ad",
+  "src": "Jin|(t) The S-rank form says \"pencil\". The ruins map in my pocket says \"X\". I trust the map more.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(The S-rank form says \"pencil\". The ruins map in my pocket says \"X\". I trust the map more.)",
+  "spoken": "The S-rank form says \"pencil\". The ruins map in my pocket says \"X\". I trust the map more.",
+  "thought": true,
+  "from": [
+   "script.BOOK2_INTRO"
+  ]
+ },
+ {
+  "key": "01c0e679",
+  "src": "Association|Mr. Rowe. Director Malvane requests the map \"for safekeeping\". The Association keeps things very safe. Forever.",
+  "who": "Association",
+  "base": "Association",
+  "text": "Mr. Rowe. Director Malvane requests the map \"for safekeeping\". The Association keeps things very safe. Forever.",
+  "spoken": "Mr. Rowe. Director Malvane requests the map \"for safekeeping\". The Association keeps things very safe. Forever.",
+  "thought": false,
+  "from": [
+   "script.BOOK2_INTRO"
+  ]
+ },
+ {
+  "key": "19bde17e",
+  "src": "Jin|(t) He asked nicely. That is how I know it is a trap.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(He asked nicely. That is how I know it is a trap.)",
+  "spoken": "He asked nicely. That is how I know it is a trap.",
+  "thought": true,
+  "from": [
+   "script.BOOK2_INTRO"
+  ]
+ },
+ {
+  "key": "1d4a4258",
+  "src": "Brax Tolle|ROWE! My father's guild, Tolle Expedition Co., has a permit for those ruins. And a mech. A BIG mech.",
+  "who": "Brax Tolle",
+  "base": "Brax Tolle",
+  "text": "ROWE! My father's guild, Tolle Expedition Co., has a permit for those ruins. And a mech. A BIG mech.",
+  "spoken": "ROWE! My father's guild, Tolle Expedition Co., has a permit for those ruins. And a mech. A BIG mech.",
+  "thought": false,
+  "from": [
+   "script.BOOK2_INTRO"
+  ]
+ },
+ {
+  "key": "e082f5e0",
+  "src": "Jin|(t) He brought his dad's credit card to a gunfight. Again. The ruins it is.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(He brought his dad's credit card to a gunfight. Again. The ruins it is.)",
+  "spoken": "He brought his dad's credit card to a gunfight. Again. The ruins it is.",
+  "thought": true,
+  "from": [
+   "script.BOOK2_INTRO"
+  ]
+ },
+ {
+  "key": "56bbb01d",
+  "src": "Jin|(t) Before the exam: the mall. The Hunting Grounds now come with a wave limit. Even grinding has paperwork.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Before the exam: the mall. The Hunting Grounds now come with a wave limit. Even grinding has paperwork.)",
+  "spoken": "Before the exam: the mall. The Hunting Grounds now come with a wave limit. Even grinding has paperwork.",
+  "thought": true,
+  "from": [
+   "script.BOOK2_MALL"
+  ]
+ },
+ {
+  "key": "92ec1a39",
+  "src": "The Administrator|Closing ticket number one: \"INFINITE AMMO\". Resolution: WON'T FIX.",
+  "who": "The Administrator",
+  "base": "The Administrator",
+  "text": "...Closing ticket number one: \"INFINITE AMMO\". Resolution: WON'T FIX.",
+  "spoken": "Closing ticket number one: \"INFINITE AMMO\". Resolution: WON'T FIX.",
+  "thought": false,
+  "from": [
+   "script.BOOK3_ENDING"
+  ]
+ },
+ {
+  "key": "56294177",
+  "src": "SYSTEM|DING! Infinite Magazine: working as intended. Thank you for your patience.",
+  "who": "SYSTEM",
+  "base": "SYSTEM",
+  "text": "DING! Infinite Magazine: working as intended. Thank you for your patience.",
+  "spoken": "DING! Infinite Magazine: working as intended. Thank you for your patience.",
+  "thought": false,
+  "from": [
+   "script.BOOK3_ENDING"
+  ]
+ },
+ {
+  "key": "409eaae6",
+  "src": "Jin|(t) Working as intended. The best review I have ever had.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Working as intended. The best review I have ever had.)",
+  "spoken": "Working as intended. The best review I have ever had.",
+  "thought": true,
+  "from": [
+   "script.BOOK3_ENDING"
+  ]
+ },
+ {
+  "key": "27ebf258",
+  "src": "Celeste|Does this mean the sky gives the house back? No? ...I am keeping the hotel slippers.",
+  "who": "Celeste",
+  "base": "Celeste",
+  "text": "Does this mean the sky gives the house back? No? ...I am keeping the hotel slippers.",
+  "spoken": "Does this mean the sky gives the house back? No? ...I am keeping the hotel slippers.",
+  "thought": false,
+  "from": [
+   "script.BOOK3_ENDING"
+  ]
+ },
+ {
+  "key": "7140b9c9",
+  "src": "Examiner Vos|Rank: S. In pen. I have also stapled it. Twice.",
+  "who": "Examiner Vos",
+  "base": "Examiner Vos",
+  "text": "Rank: S. In pen. I have also stapled it. Twice.",
+  "spoken": "Rank: S. In pen. I have also stapled it. Twice.",
+  "thought": false,
+  "from": [
+   "script.BOOK3_ENDING"
+  ]
+ },
+ {
+  "key": "cec53b45",
+  "src": "Brax Tolle|Dad says I can be your sidekick. Paid. By the hour. Starting yesterday.",
+  "who": "Brax Tolle",
+  "base": "Brax Tolle",
+  "text": "Dad says I can be your sidekick. Paid. By the hour. Starting yesterday.",
+  "spoken": "Dad says I can be your sidekick. Paid. By the hour. Starting yesterday.",
+  "thought": false,
+  "from": [
+   "script.BOOK3_ENDING"
+  ]
+ },
+ {
+  "key": "1e8a66f0",
+  "src": "Jin|(t) Officially: S-rank, unpatched, infinite. Unofficially: still the F-rank who carried the bags. I kept one. For loot.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Officially: S-rank, unpatched, infinite. Unofficially: still the F-rank who carried the bags. I kept one. For loot.)",
+  "spoken": "Officially: S-rank, unpatched, infinite. Unofficially: still the F-rank who carried the bags. I kept one. For loot.",
+  "thought": true,
+  "from": [
+   "script.BOOK3_ENDING"
+  ]
+ },
+ {
+  "key": "6efaf4b8",
+  "src": "SYSTEM|DING! Notice: unauthorised modification \"INFINITE AMMO\" detected on user Jin Rowe. A patch has been scheduled.",
+  "who": "SYSTEM",
+  "base": "SYSTEM",
+  "text": "DING! Notice: unauthorised modification \"INFINITE AMMO\" detected on user Jin Rowe. A patch has been scheduled.",
+  "spoken": "DING! Notice: unauthorised modification \"INFINITE AMMO\" detected on user Jin Rowe. A patch has been scheduled.",
+  "thought": false,
+  "from": [
+   "script.BOOK3_INTRO"
+  ]
+ },
+ {
+  "key": "2d544de8",
+  "src": "Jin|(t) The System that gave me my cheat wants it back. Customer service has a sense of humour.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(The System that gave me my cheat wants it back. Customer service has a sense of humour.)",
+  "spoken": "The System that gave me my cheat wants it back. Customer service has a sense of humour.",
+  "thought": true,
+  "from": [
+   "script.BOOK3_INTRO"
+  ]
+ },
+ {
+  "key": "afd37d82",
+  "src": "Examiner Vos|(r) Rowe. The sky over West City has a crack in it. The crack is... loading.",
+  "who": "Examiner Vos (radio)",
+  "base": "Examiner Vos",
+  "text": "Rowe. The sky over West City has a crack in it. The crack is... loading.",
+  "spoken": "Rowe. The sky over West City has a crack in it. The crack is... loading.",
+  "thought": false,
+  "from": [
+   "script.BOOK3_INTRO"
+  ]
+ },
+ {
+  "key": "e388c8f3",
+  "src": "Celeste|Mother says the sky is evidence now too. Everything is evidence. I live in a hotel.",
+  "who": "Celeste",
+  "base": "Celeste",
+  "text": "Mother says the sky is evidence now too. Everything is evidence. I live in a hotel.",
+  "spoken": "Mother says the sky is evidence now too. Everything is evidence. I live in a hotel.",
+  "thought": false,
+  "from": [
+   "script.BOOK3_INTRO"
+  ]
+ },
+ {
+  "key": "7fe26a36",
+  "src": "Jin|(t) Patch 1.0.1 is coming. I would like to file a bug report. With bullets.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Patch 1.0.1 is coming. I would like to file a bug report. With bullets.)",
+  "spoken": "Patch 1.0.1 is coming. I would like to file a bug report. With bullets.",
+  "thought": true,
+  "from": [
+   "script.BOOK3_INTRO"
+  ]
+ },
+ {
+  "key": "d330e210",
+  "src": "Uncle Harlow|W-wait, Jin! Family! We are family!",
+  "who": "Uncle Harlow",
+  "base": "Uncle Harlow",
+  "text": "*hiding behind nobody* W-wait, Jin! Family! We are family!",
+  "spoken": "W-wait, Jin! Family! We are family!",
+  "thought": false,
+  "from": [
+   "script.ENDING",
+   "vr.finale"
+  ]
+ },
+ {
+  "key": "b3741023",
+  "src": "Jin|(t) He hid behind people ten years ago, too. Now he is out of people.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(He hid behind people ten years ago, too. Now he is out of people.)",
+  "spoken": "He hid behind people ten years ago, too. Now he is out of people.",
+  "thought": true,
+  "from": [
+   "script.ENDING",
+   "vr.finale"
+  ]
+ },
+ {
+  "key": "5eb3ee22",
+  "src": "Association|Mr. Harlow. The Association would like a word. Several, actually. Under oath.",
+  "who": "Association",
+  "base": "Association",
+  "text": "Mr. Harlow. The Association would like a word. Several, actually. Under oath.",
+  "spoken": "Mr. Harlow. The Association would like a word. Several, actually. Under oath.",
+  "thought": false,
+  "from": [
+   "script.ENDING",
+   "vr.finale"
+  ]
+ },
+ {
+  "key": "fde6157f",
+  "src": "Jin|(t) Inheritance: claimed. Night Crows: under new management. Ruins map: still in my pocket.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Inheritance: claimed. Night Crows: under new management. Ruins map: still in my pocket.)",
+  "spoken": "Inheritance: claimed. Night Crows: under new management. Ruins map: still in my pocket.",
+  "thought": true,
+  "from": [
+   "script.ENDING",
+   "vr.finale"
+  ]
+ },
+ {
+  "key": "55456ed1",
+  "src": "Jin|(t) Officially, I'm still F-rank. I'll let them keep the paperwork.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Officially, I'm still F-rank. I'll let them keep the paperwork.)",
+  "spoken": "Officially, I'm still F-rank. I'll let them keep the paperwork.",
+  "thought": true,
+  "from": [
+   "script.ENDING",
+   "vr.finale"
+  ]
+ },
+ {
+  "key": "48780132",
+  "src": "Uncle Harlow|There he is! Elites, KILL HIM and take the treasure!",
+  "who": "Uncle Harlow",
+  "base": "Uncle Harlow",
+  "text": "There he is! Elites, KILL HIM and take the treasure!",
+  "spoken": "There he is! Elites, KILL HIM and take the treasure!",
+  "thought": false,
+  "from": [
+   "script.FINALE_INTRO",
+   "vr.finale",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "e7759c81",
+  "src": "Grave Warden|Hold. Jin Rowe. Join the Night Crows. You will be my vice leader.",
+  "who": "Grave Warden",
+  "base": "Grave Warden",
+  "text": "Hold. Jin Rowe. Join the Night Crows. You will be my vice leader.",
+  "spoken": "Hold. Jin Rowe. Join the Night Crows. You will be my vice leader.",
+  "thought": false,
+  "from": [
+   "script.FINALE_INTRO",
+   "vr.finale",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "1a8aac86",
+  "src": "Jin|If you can beat me, I'll consider joining. Not as vice leader. As the leader.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "If you can beat me, I'll consider joining. Not as vice leader. As the leader.",
+  "spoken": "If you can beat me, I'll consider joining. Not as vice leader. As the leader.",
+  "thought": false,
+  "from": [
+   "script.FINALE_INTRO",
+   "vr.finale",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "ca1a3423",
+  "src": "Uncle Harlow|An F-rank Gunslinger. Ten years we fed you, Jin. This family is not a charity.",
+  "who": "Uncle Harlow",
+  "base": "Uncle Harlow",
+  "text": "*puffs cigar* An F-rank Gunslinger. Ten years we fed you, Jin. This family is not a charity.",
+  "spoken": "An F-rank Gunslinger. Ten years we fed you, Jin. This family is not a charity.",
+  "thought": false,
+  "from": [
+   "script.INTRO",
+   "vr.prologue"
+  ]
+ },
+ {
+  "key": "22a5dbab",
+  "src": "Aunt Vera|Our Celeste awakened S-rank. You awakened... trash. Here is 2,000. Be gone before sunrise.",
+  "who": "Aunt Vera",
+  "base": "Aunt Vera",
+  "text": "Our Celeste awakened S-rank. You awakened... trash. Here is 2,000. Be gone before sunrise.",
+  "spoken": "Our Celeste awakened S-rank. You awakened... trash. Here is 2,000. Be gone before sunrise.",
+  "thought": false,
+  "from": [
+   "script.INTRO",
+   "vr.prologue"
+  ]
+ },
+ {
+  "key": "7baeb137",
+  "src": "Celeste|Don't be sad, Jin. Someone has to clean the sewers!",
+  "who": "Celeste",
+  "base": "Celeste",
+  "text": "*sweetly* Don't be sad, Jin. Someone has to clean the sewers!",
+  "spoken": "Don't be sad, Jin. Someone has to clean the sewers!",
+  "thought": false,
+  "from": [
+   "script.INTRO",
+   "vr.prologue"
+  ]
+ },
+ {
+  "key": "91f25baa",
+  "src": "Jin|(t) My parents died saving his life. I get a coupon for the door. Fair trade.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(My parents died saving his life. I get a coupon for the door. Fair trade.)",
+  "spoken": "My parents died saving his life. I get a coupon for the door. Fair trade.",
+  "thought": true,
+  "from": [
+   "script.INTRO",
+   "vr.prologue"
+  ]
+ },
+ {
+  "key": "7992a1f4",
+  "src": "Jin|(t) I leave the money on the floor. Pride is the only thing I own that isn't on sale.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(I leave the money on the floor. Pride is the only thing I own that isn't on sale.)",
+  "spoken": "I leave the money on the floor. Pride is the only thing I own that isn't on sale.",
+  "thought": true,
+  "from": [
+   "script.INTRO",
+   "vr.prologue"
+  ]
+ },
+ {
+  "key": "43a95c00",
+  "src": "SYSTEM|DING! Emotional rock bottom detected. Cheat System online. Say \"draw\" to spin the wheel.",
+  "who": "SYSTEM",
+  "base": "SYSTEM",
+  "text": "DING! Emotional rock bottom detected. Cheat System online. Say \"draw\" to spin the wheel.",
+  "spoken": "DING! Emotional rock bottom detected. Cheat System online. Say \"draw\" to spin the wheel.",
+  "thought": false,
+  "from": [
+   "script.INTRO",
+   "vr.prologue"
+  ]
+ },
+ {
+  "key": "42c8afb5",
+  "src": "Jin|Draw?",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "...Draw?",
+  "spoken": "Draw?",
+  "thought": false,
+  "from": [
+   "script.INTRO"
+  ]
+ },
+ {
+  "key": "aac85652",
+  "src": "Foreman Skeeve|That many corpses? Heh. Company rate is... 3,000 credits. Take it or leave it, trash.",
+  "who": "Foreman Skeeve",
+  "base": "Foreman Skeeve",
+  "text": "That many corpses? Heh. Company rate is... 3,000 credits. Take it or leave it, trash.",
+  "spoken": "That many corpses? Heh. Company rate is... 3,000 credits. Take it or leave it, trash.",
+  "thought": false,
+  "from": [
+   "script.PAYDAY"
+  ]
+ },
+ {
+  "key": "f964937a",
+  "src": "Jin|(t) The haul is worth 50,000. He is very confident for a man with two hands.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(The haul is worth 50,000. He is very confident for a man with two hands.)",
+  "spoken": "The haul is worth 50,000. He is very confident for a man with two hands.",
+  "thought": true,
+  "from": [
+   "script.PAYDAY",
+   "vr.act1"
+  ]
+ },
+ {
+  "key": "ee07597b",
+  "src": "Jin|(t) Options.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Options.)",
+  "spoken": "Options.",
+  "thought": true,
+  "from": [
+   "script.PAYDAY"
+  ]
+ },
+ {
+  "key": "7fa0f5eb",
+  "src": "Foreman Skeeve|Smart boy. Now scram.",
+  "who": "Foreman Skeeve",
+  "base": "Foreman Skeeve",
+  "text": "Smart boy. Now scram.",
+  "spoken": "Smart boy. Now scram.",
+  "thought": false,
+  "from": [
+   "script.PAYDAY_LOWBALL",
+   "vr.act1"
+  ]
+ },
+ {
+  "key": "ba8de3a4",
+  "src": "Jin|(t) Somewhere, a sad trombone plays. I file it under \"later\".",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Somewhere, a sad trombone plays. I file it under \"later\".)",
+  "spoken": "Somewhere, a sad trombone plays. I file it under \"later\".",
+  "thought": true,
+  "from": [
+   "script.PAYDAY_LOWBALL",
+   "vr.act1"
+  ]
+ },
+ {
+  "key": "3ab4ffa7",
+  "src": "Foreman Skeeve|AAAGH! MY HAND! You can't just--",
+  "who": "Foreman Skeeve",
+  "base": "Foreman Skeeve",
+  "text": "AAAGH! MY HAND! You can't just--",
+  "spoken": "AAAGH! MY HAND! You can't just--",
+  "thought": false,
+  "from": [
+   "script.PAYDAY_SHOT",
+   "vr.act1"
+  ]
+ },
+ {
+  "key": "ebfd592a",
+  "src": "Jin|Awakened. Accidental discharge. Ask the police. (40,000 in the wallet. Plus the haul. Thanks.)",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "Awakened. Accidental discharge. Ask the police. (40,000 in the wallet. Plus the haul. Thanks.)",
+  "spoken": "Awakened. Accidental discharge. Ask the police. (40,000 in the wallet. Plus the haul. Thanks.)",
+  "thought": false,
+  "from": [
+   "script.PAYDAY_SHOT",
+   "vr.act1"
+  ]
+ },
+ {
+  "key": "28c7f795",
+  "src": "Association|Mr. Rowe. After the Harlow hearing, the Association would like to... re-evaluate your rank.",
+  "who": "Association",
+  "base": "Association",
+  "text": "Mr. Rowe. After the Harlow hearing, the Association would like to... re-evaluate your rank.",
+  "spoken": "Mr. Rowe. After the Harlow hearing, the Association would like to... re-evaluate your rank.",
+  "thought": false,
+  "from": [
+   "script.SEXAM_INTRO"
+  ]
+ },
+ {
+  "key": "625b3b63",
+  "src": "Jin|(t) They want to know why an F-rank ended a family, a gang and the Night Crows in one week. Fair question.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(They want to know why an F-rank ended a family, a gang and the Night Crows in one week. Fair question.)",
+  "spoken": "They want to know why an F-rank ended a family, a gang and the Night Crows in one week. Fair question.",
+  "thought": true,
+  "from": [
+   "script.SEXAM_INTRO"
+  ]
+ },
+ {
+  "key": "a62f55d4",
+  "src": "Celeste|I am entering the exam too. If I beat him, the house is ours again!",
+  "who": "Celeste",
+  "base": "Celeste",
+  "text": "*arrives with a lawyer* I am entering the exam too. If I beat him, the house is ours again!",
+  "spoken": "I am entering the exam too. If I beat him, the house is ours again!",
+  "thought": false,
+  "from": [
+   "script.SEXAM_INTRO"
+  ]
+ },
+ {
+  "key": "e28da6c7",
+  "src": "Jin|(t) The house is evidence. Nobody has told her. I am not going to be the one.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(The house is evidence. Nobody has told her. I am not going to be the one.)",
+  "spoken": "The house is evidence. Nobody has told her. I am not going to be the one.",
+  "thought": true,
+  "from": [
+   "script.SEXAM_INTRO"
+  ]
+ },
+ {
+  "key": "cd6673bf",
+  "src": "Association|Result: PASS. Rank on file: F. Rank in pencil: S. Please do not ask us to explain.",
+  "who": "Association",
+  "base": "Association",
+  "text": "Result: PASS. Rank on file: F. Rank in pencil: S. Please do not ask us to explain.",
+  "spoken": "Result: PASS. Rank on file: F. Rank in pencil: S. Please do not ask us to explain.",
+  "thought": false,
+  "from": [
+   "script.SEXAM_OUTRO"
+  ]
+ },
+ {
+  "key": "672a010a",
+  "src": "Celeste|Can I at least have my room back?",
+  "who": "Celeste",
+  "base": "Celeste",
+  "text": "...Can I at least have my room back?",
+  "spoken": "Can I at least have my room back?",
+  "thought": false,
+  "from": [
+   "script.SEXAM_OUTRO"
+  ]
+ },
+ {
+  "key": "edc96fe8",
+  "src": "Jin|(t) It is a nice room. It has a door. I will think about it. Kidding. It is evidence.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(It is a nice room. It has a door. I will think about it. Kidding. It is evidence.)",
+  "spoken": "It is a nice room. It has a door. I will think about it. Kidding. It is evidence.",
+  "thought": true,
+  "from": [
+   "script.SEXAM_OUTRO"
+  ]
+ },
+ {
+  "key": "37c06526",
+  "src": "Jin|(t) Officially, I am still F-rank. The paperwork and I have reached an understanding.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Officially, I am still F-rank. The paperwork and I have reached an understanding.)",
+  "spoken": "Officially, I am still F-rank. The paperwork and I have reached an understanding.",
+  "thought": true,
+  "from": [
+   "script.SEXAM_OUTRO"
+  ]
+ },
+ {
+  "key": "49a234d3",
+  "src": "Jin|Five shells. Now infinite. The maths just changed.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "Five shells. Now infinite. The maths just changed.",
+  "spoken": "Five shells. Now infinite. The maths just changed.",
+  "thought": false,
+  "from": [
+   "script.PASSIVE_LINES"
+  ]
+ },
+ {
+  "key": "d76780fc",
+  "src": "Jin|Every kill, a little more range. Eventually, everything is in range.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "Every kill, a little more range. Eventually, everything is in range.",
+  "spoken": "Every kill, a little more range. Eventually, everything is in range.",
+  "thought": false,
+  "from": [
+   "script.PASSIVE_LINES"
+  ]
+ },
+ {
+  "key": "d1977d10",
+  "src": "Jin|+1% damage per kill. Compound interest, but violent.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "+1% damage per kill. Compound interest, but violent.",
+  "spoken": "+1% damage per kill. Compound interest, but violent.",
+  "thought": false,
+  "from": [
+   "script.PASSIVE_LINES"
+  ]
+ },
+ {
+  "key": "f81bb12f",
+  "src": "Jin|Armour is now a suggestion. Also, bullets go through people. Lines are efficient.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "Armour is now a suggestion. Also, bullets go through people. Lines are efficient.",
+  "spoken": "Armour is now a suggestion. Also, bullets go through people. Lines are efficient.",
+  "thought": false,
+  "from": [
+   "script.PASSIVE_LINES"
+  ]
+ },
+ {
+  "key": "faf44c6b",
+  "src": "Jin|Kills heal me. So the cure for danger is more danger.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "Kills heal me. So the cure for danger is more danger.",
+  "spoken": "Kills heal me. So the cure for danger is more danger.",
+  "thought": false,
+  "from": [
+   "script.PASSIVE_LINES"
+  ]
+ },
+ {
+  "key": "56783ae7",
+  "src": "Jin|Every third hit kills. Bosses get a glowing \"shoot here\" sticker.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "Every third hit kills. Bosses get a glowing \"shoot here\" sticker.",
+  "spoken": "Every third hit kills. Bosses get a glowing \"shoot here\" sticker.",
+  "thought": false,
+  "from": [
+   "script.PASSIVE_LINES"
+  ]
+ },
+ {
+  "key": "77604122",
+  "src": "Jin|I can hear heartbeats. Hiding is now a social construct.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "I can hear heartbeats. Hiding is now a social construct.",
+  "spoken": "I can hear heartbeats. Hiding is now a social construct.",
+  "thought": false,
+  "from": [
+   "script.PASSIVE_LINES"
+  ]
+ },
+ {
+  "key": "337a4095",
+  "src": "Jin|Every kill stores a shield layer. I am going to need a bigger counter.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "Every kill stores a shield layer. I am going to need a bigger counter.",
+  "spoken": "Every kill stores a shield layer. I am going to need a bigger counter.",
+  "thought": false,
+  "from": [
+   "script.PASSIVE_LINES"
+  ]
+ },
+ {
+  "key": "b6e71a8a",
+  "src": "Jin|Bullets that go around corners. Physics has left the chat.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "Bullets that go around corners. Physics has left the chat.",
+  "spoken": "Bullets that go around corners. Physics has left the chat.",
+  "thought": false,
+  "from": [
+   "script.PASSIVE_LINES"
+  ]
+ },
+ {
+  "key": "dc8b403a",
+  "src": "Jin|I know kung fu. And knife fu. Dash through things to cut them.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "I know kung fu. And knife fu. Dash through things to cut them.",
+  "spoken": "I know kung fu. And knife fu. Dash through things to cut them.",
+  "thought": false,
+  "from": [
+   "script.PASSIVE_LINES"
+  ]
+ },
+ {
+  "key": "91b862d9",
+  "src": "Jin|Stronger every kill. My knife now has opinions.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "Stronger every kill. My knife now has opinions.",
+  "spoken": "Stronger every kill. My knife now has opinions.",
+  "thought": false,
+  "from": [
+   "script.PASSIVE_LINES"
+  ]
+ },
+ {
+  "key": "6f86a322",
+  "src": "Jin|Faster every kill. Soon I will arrive before I leave.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "Faster every kill. Soon I will arrive before I leave.",
+  "spoken": "Faster every kill. Soon I will arrive before I leave.",
+  "thought": false,
+  "from": [
+   "script.PASSIVE_LINES"
+  ]
+ },
+ {
+  "key": "ff781318",
+  "src": "Jin|(t) Grinding. The oldest cheat in the book, and it is in every book.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Grinding. The oldest cheat in the book, and it is in every book.)",
+  "spoken": "Grinding. The oldest cheat in the book, and it is in every book.",
+  "thought": true,
+  "from": [
+   "script.HUNT_LINES"
+  ]
+ },
+ {
+  "key": "6f77eafd",
+  "src": "Jin|(t) Another wave. My trigger finger is filing for overtime.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Another wave. My trigger finger is filing for overtime.)",
+  "spoken": "Another wave. My trigger finger is filing for overtime.",
+  "thought": true,
+  "from": [
+   "script.HUNT_LINES"
+  ]
+ },
+ {
+  "key": "f16f3594",
+  "src": "Jin|(t) Every kill makes the next act easier. Every kill also makes me smell worse.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Every kill makes the next act easier. Every kill also makes me smell worse.)",
+  "spoken": "Every kill makes the next act easier. Every kill also makes me smell worse.",
+  "thought": true,
+  "from": [
+   "script.HUNT_LINES"
+  ]
+ },
+ {
+  "key": "0e4f8109",
+  "src": "Jin|It's not bravery. It's maths.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "It's not bravery. It's maths.",
+  "spoken": "It's not bravery. It's maths.",
+  "thought": false,
+  "from": [
+   "script.KILL_LINES"
+  ]
+ },
+ {
+  "key": "a8f070e6",
+  "src": "Jin|Like mowing a lawn. Except the grass screams and has teeth.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "Like mowing a lawn. Except the grass screams and has teeth.",
+  "spoken": "Like mowing a lawn. Except the grass screams and has teeth.",
+  "thought": false,
+  "from": [
+   "script.KILL_LINES"
+  ]
+ },
+ {
+  "key": "d9d161a8",
+  "src": "Jin|I've stopped counting. The system hasn't.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "I've stopped counting. The system hasn't.",
+  "spoken": "I've stopped counting. The system hasn't.",
+  "thought": false,
+  "from": [
+   "script.KILL_LINES"
+  ]
+ },
+ {
+  "key": "40f673f7",
+  "src": "Jin|Five hundred. My trigger finger has its own level now.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "Five hundred. My trigger finger has its own level now.",
+  "spoken": "Five hundred. My trigger finger has its own level now.",
+  "thought": false,
+  "from": [
+   "script.KILL_LINES"
+  ]
+ },
+ {
+  "key": "034fe02c",
+  "src": "Jin|Somewhere, an accountant is crying over my ammo bill. It's zero.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "Somewhere, an accountant is crying over my ammo bill. It's zero.",
+  "spoken": "Somewhere, an accountant is crying over my ammo bill. It's zero.",
+  "thought": false,
+  "from": [
+   "script.KILL_LINES"
+  ]
+ },
+ {
+  "key": "7490bf88",
+  "src": "SYSTEM|DING! INFINITE MAGAZINE. No ammo. No reload. Ever.",
+  "who": "SYSTEM",
+  "base": "SYSTEM",
+  "text": "DING! INFINITE MAGAZINE. No ammo. No reload. Ever.",
+  "spoken": "DING! INFINITE MAGAZINE. No ammo. No reload. Ever.",
+  "thought": false,
+  "from": [
+   "vr.prologue"
+  ]
+ },
+ {
+  "key": "a4a0205f",
+  "src": "Foreman Skeeve|Tunnel three, rookies. Shout if you see anything green.",
+  "who": "Foreman Skeeve",
+  "base": "Foreman Skeeve",
+  "text": "Tunnel three, rookies. Shout if you see anything green.",
+  "spoken": "Tunnel three, rookies. Shout if you see anything green.",
+  "thought": false,
+  "from": [
+   "vr.act1",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "bc3e1f5e",
+  "src": "Jin|(t) Everything down here is green. Including the water.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Everything down here is green. Including the water.)",
+  "spoken": "Everything down here is green. Including the water.",
+  "thought": true,
+  "from": [
+   "vr.act1",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "ca62eae3",
+  "src": "Foreman Skeeve|Three goblins! RUN!",
+  "who": "Foreman Skeeve",
+  "base": "Foreman Skeeve",
+  "text": "Three goblins! RUN!",
+  "spoken": "Three goblins! RUN!",
+  "thought": false,
+  "from": [
+   "vr.act1",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "9e893032",
+  "src": "Old Wang|M-my legs won't move...",
+  "who": "Old Wang",
+  "base": "Old Wang",
+  "text": "M-my legs won't move...",
+  "spoken": "M-my legs won't move...",
+  "thought": false,
+  "from": [
+   "vr.act1",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "499a3f70",
+  "src": "Jin|(t) Five shells. Let's find out what \"infinite\" means.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Five shells. Let's find out what \"infinite\" means.)",
+  "spoken": "Five shells. Let's find out what \"infinite\" means.",
+  "thought": true,
+  "from": [
+   "vr.act1",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "cbf753b2",
+  "src": "Old Wang|Y-you killed them? With five shells?",
+  "who": "Old Wang",
+  "base": "Old Wang",
+  "text": "Y-you killed them? With five shells?",
+  "spoken": "Y-you killed them? With five shells?",
+  "thought": false,
+  "from": [
+   "vr.act1",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "233f9cd9",
+  "src": "Jin|(t) Seven shots fired. The counter still says five. I should not be this calm about that.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Seven shots fired. The counter still says five. I should not be this calm about that.)",
+  "spoken": "Seven shots fired. The counter still says five. I should not be this calm about that.",
+  "thought": true,
+  "from": [
+   "vr.act1",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "3d1b680f",
+  "src": "Old Wang|I'm going home. I'm getting a desk job. Good luck, kid.",
+  "who": "Old Wang",
+  "base": "Old Wang",
+  "text": "I'm going home. I'm getting a desk job. Good luck, kid.",
+  "spoken": "I'm going home. I'm getting a desk job. Good luck, kid.",
+  "thought": false,
+  "from": [
+   "vr.act1",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "351c71c1",
+  "src": "Goblin Commander|PUNY HUMAN! I am COMMANDER GRUKK of the West Sewer! Bow, and I shall eat you QUICKLY!",
+  "who": "Goblin Commander",
+  "base": "Goblin Commander",
+  "text": "PUNY HUMAN! I am COMMANDER GRUKK of the West Sewer! Bow, and I shall eat you QUICKLY!",
+  "spoken": "PUNY HUMAN! I am COMMANDER GRUKK of the West Sewer! Bow, and I shall eat you QUICKLY!",
+  "thought": false,
+  "from": [
+   "vr.act1",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "3fe250e6",
+  "src": "Jin|That was the intro speech? Okay.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "...That was the intro speech? Okay.",
+  "spoken": "That was the intro speech? Okay.",
+  "thought": false,
+  "from": [
+   "vr.act1",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "1713c76a",
+  "src": "Foreman Skeeve|13 corpses? Heh. Company rate is... 3,000 credits. Take it or leave it, trash.",
+  "who": "Foreman Skeeve",
+  "base": "Foreman Skeeve",
+  "text": "13 corpses? Heh. Company rate is... 3,000 credits. Take it or leave it, trash.",
+  "spoken": "13 corpses? Heh. Company rate is... 3,000 credits. Take it or leave it, trash.",
+  "thought": false,
+  "from": [
+   "vr.act1"
+  ]
+ },
+ {
+  "key": "56a4be9e",
+  "src": "Announcer|The gates are OPEN! Four hours, one nest, every camera in the city watching!",
+  "who": "Announcer",
+  "base": "Announcer",
+  "text": "The gates are OPEN! Four hours, one nest, every camera in the city watching!",
+  "spoken": "The gates are OPEN! Four hours, one nest, every camera in the city watching!",
+  "thought": false,
+  "from": [
+   "vr.act2",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "df1ff2a1",
+  "src": "Jin|(t) Hundreds of spiders at the entrance. The density is rigged. Cute.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Hundreds of spiders at the entrance. The density is rigged. Cute.)",
+  "spoken": "Hundreds of spiders at the entrance. The density is rigged. Cute.",
+  "thought": true,
+  "from": [
+   "vr.act2",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "f00859d1",
+  "src": "Chen Hao|He... cleared the whole entrance alone?! We were about to die!",
+  "who": "Chen Hao",
+  "base": "Chen Hao",
+  "text": "He... cleared the whole entrance alone?! We were about to die!",
+  "spoken": "He... cleared the whole entrance alone?! We were about to die!",
+  "thought": false,
+  "from": [
+   "vr.act2",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "43b694f1",
+  "src": "Jin|(t) Deeper in, something big is screaming. And someone is shouting \"MINE\".",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Deeper in, something big is screaming. And someone is shouting \"MINE\".)",
+  "spoken": "Deeper in, something big is screaming. And someone is shouting \"MINE\".",
+  "thought": true,
+  "from": [
+   "vr.act2",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "e475c354",
+  "src": "Brax Tolle|Ten minutes on this thing. Stay back, F-rank. It's MINE.",
+  "who": "Brax Tolle",
+  "base": "Brax Tolle",
+  "text": "Ten minutes on this thing. Stay back, F-rank. It's MINE.",
+  "spoken": "Ten minutes on this thing. Stay back, F-rank. It's MINE.",
+  "thought": false,
+  "from": [
+   "vr.act2",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "ea4717ce",
+  "src": "Jin|(t) The 30% rule: whoever lands a single hit worth 30% of its health takes everything. My Gaze says \"shoot here\".",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(The 30% rule: whoever lands a single hit worth 30% of its health takes everything. My Gaze says \"shoot here\".)",
+  "spoken": "The 30% rule: whoever lands a single hit worth 30% of its health takes everything. My Gaze says \"shoot here\".",
+  "thought": true,
+  "from": [
+   "vr.act2",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "d13df932",
+  "src": "Jin|Participation trophy. You can keep the corpse.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "Participation trophy. You can keep the corpse.",
+  "spoken": "Participation trophy. You can keep the corpse.",
+  "thought": false,
+  "from": [
+   "vr.act2",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "85fa3ea1",
+  "src": "Brax Tolle|THAT WAS MY KILL! ...Twins. Deal with him. Quietly.",
+  "who": "Brax Tolle",
+  "base": "Brax Tolle",
+  "text": "THAT WAS MY KILL! ...Twins. Deal with him. Quietly.",
+  "spoken": "THAT WAS MY KILL! ...Twins. Deal with him. Quietly.",
+  "thought": false,
+  "from": [
+   "vr.act2",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "3884e364",
+  "src": "Jin|(t) Two heartbeats. Coming fast, and very proud of being quiet.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Two heartbeats. Coming fast, and very proud of being quiet.)",
+  "spoken": "Two heartbeats. Coming fast, and very proud of being quiet.",
+  "thought": true,
+  "from": [
+   "vr.act2",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "eb606daf",
+  "src": "Shadow Assassin|Brax Tolle sends his regards, F-rank.",
+  "who": "Shadow Assassin",
+  "base": "Shadow Assassin",
+  "text": "Brax Tolle sends his regards, F-rank.",
+  "spoken": "Brax Tolle sends his regards, F-rank.",
+  "thought": false,
+  "from": [
+   "vr.act2",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "d215cbc1",
+  "src": "Shadow Assassin|Quietly, he said. We are VERY quiet.",
+  "who": "Shadow Assassin",
+  "base": "Shadow Assassin",
+  "text": "Quietly, he said. We are VERY quiet.",
+  "spoken": "Quietly, he said. We are VERY quiet.",
+  "thought": false,
+  "from": [
+   "vr.act2",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "a6461571",
+  "src": "Brax Tolle|(r) Twins? Report. TWINS?",
+  "who": "Brax Tolle (radio)",
+  "base": "Brax Tolle",
+  "text": "Twins? Report. TWINS?",
+  "spoken": "Twins? Report. TWINS?",
+  "thought": false,
+  "from": [
+   "vr.act2",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "d1173c30",
+  "src": "Jin|(t) I let it ring.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(I let it ring.)",
+  "spoken": "I let it ring.",
+  "thought": true,
+  "from": [
+   "vr.act2",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "15d752c1",
+  "src": "Celeste|(r) Brax, darling, burn the potions! Get me the Queen first kill and I'll be your girlfriend!",
+  "who": "Celeste (radio)",
+  "base": "Celeste",
+  "text": "Brax, darling, burn the potions! Get me the Queen first kill and I'll be your girlfriend!",
+  "spoken": "Brax, darling, burn the potions! Get me the Queen first kill and I'll be your girlfriend!",
+  "thought": false,
+  "from": [
+   "vr.act2",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "52dd9006",
+  "src": "Jin|(t) I'm already here. A hundred metres is basically point-blank now.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(I'm already here. A hundred metres is basically point-blank now.)",
+  "spoken": "I'm already here. A hundred metres is basically point-blank now.",
+  "thought": true,
+  "from": [
+   "vr.act2",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "8b8209f3",
+  "src": "Jin|(t) Three scouts, far away. Range +lots. Fine.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Three scouts, far away. Range +lots. Fine.)",
+  "spoken": "Three scouts, far away. Range +lots. Fine.",
+  "thought": true,
+  "from": [
+   "vr.act3",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "5bf6804d",
+  "src": "Iron Tiger|That's the brat who took Skeeve's hand! Fifteen boys! GET HIM!",
+  "who": "Iron Tiger",
+  "base": "Iron Tiger",
+  "text": "That's the brat who took Skeeve's hand! Fifteen boys! GET HIM!",
+  "spoken": "That's the brat who took Skeeve's hand! Fifteen boys! GET HIM!",
+  "thought": false,
+  "from": [
+   "vr.act3",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "1784b683",
+  "src": "Jin|(t) Fifteen boys, one factory full of red barrels. They chose the venue.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Fifteen boys, one factory full of red barrels. They chose the venue.)",
+  "spoken": "Fifteen boys, one factory full of red barrels. They chose the venue.",
+  "thought": true,
+  "from": [
+   "vr.act3",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "92c4f9ae",
+  "src": "Jin|(t) Two A-ranks at fifty metres. They think they're hidden. They're breathing very loudly.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Two A-ranks at fifty metres. They think they're hidden. They're breathing very loudly.)",
+  "spoken": "Two A-ranks at fifty metres. They think they're hidden. They're breathing very loudly.",
+  "thought": true,
+  "from": [
+   "vr.act3",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "e60f85e2",
+  "src": "Ghost Hand|Shadow Clone. Which of us is real, little gunner?",
+  "who": "Ghost Hand",
+  "base": "Ghost Hand",
+  "text": "Shadow Clone. Which of us is real, little gunner?",
+  "spoken": "Shadow Clone. Which of us is real, little gunner?",
+  "thought": false,
+  "from": [
+   "vr.act3",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "2b7c4bf5",
+  "src": "Blood Raven|Harlow pays double if you scream.",
+  "who": "Blood Raven",
+  "base": "Blood Raven",
+  "text": "Harlow pays double if you scream.",
+  "spoken": "Harlow pays double if you scream.",
+  "thought": false,
+  "from": [
+   "vr.act3",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "c121627e",
+  "src": "Jin|(t) Fake clones have no heartbeat. Listen. Look for the one that glows.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Fake clones have no heartbeat. Listen. Look for the one that glows.)",
+  "spoken": "Fake clones have no heartbeat. Listen. Look for the one that glows.",
+  "thought": true,
+  "from": [
+   "vr.act3"
+  ]
+ },
+ {
+  "key": "6cb5258e",
+  "src": "Jin|(t) Two Night Crows down. Somewhere across town, my uncle just dropped his cigar.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Two Night Crows down. Somewhere across town, my uncle just dropped his cigar.)",
+  "spoken": "Two Night Crows down. Somewhere across town, my uncle just dropped his cigar.",
+  "thought": true,
+  "from": [
+   "vr.act3",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "a7b5172a",
+  "src": "Jin|(t) So: kill faster than the weather.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(So: kill faster than the weather.)",
+  "spoken": "So: kill faster than the weather.",
+  "thought": true,
+  "from": [
+   "vr.act4"
+  ]
+ },
+ {
+  "key": "35c30d66",
+  "src": "Jin|(t) Silence. The first person in a century to reach the eye. I should have brought snacks.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Silence. The first person in a century to reach the eye. I should have brought snacks.)",
+  "spoken": "Silence. The first person in a century to reach the eye. I should have brought snacks.",
+  "thought": true,
+  "from": [
+   "vr.act4",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "3f765ce4",
+  "src": "Monument|TRIAL ONE: HEART OF THE BULLET. YOUR PASSIVES ARE SEALED. THE STARTER PISTOL ONLY.",
+  "who": "Monument",
+  "base": "Monument",
+  "text": "TRIAL ONE: HEART OF THE BULLET. YOUR PASSIVES ARE SEALED. THE STARTER PISTOL ONLY.",
+  "spoken": "TRIAL ONE: HEART OF THE BULLET. YOUR PASSIVES ARE SEALED. THE STARTER PISTOL ONLY.",
+  "thought": false,
+  "from": [
+   "vr.act5",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "6ebc019d",
+  "src": "Jin|(t) 8 targets in 75 seconds. No cheats. Just me and a pistol. Rude.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(8 targets in 75 seconds. No cheats. Just me and a pistol. Rude.)",
+  "spoken": "8 targets in 75 seconds. No cheats. Just me and a pistol. Rude.",
+  "thought": true,
+  "from": [
+   "vr.act5"
+  ]
+ },
+ {
+  "key": "957c3d92",
+  "src": "Monument|INSUFFICIENT. AGAIN. (The monument is patient. It has had 3,000 years of practice.)",
+  "who": "Monument",
+  "base": "Monument",
+  "text": "INSUFFICIENT. AGAIN. (The monument is patient. It has had 3,000 years of practice.)",
+  "spoken": "INSUFFICIENT. AGAIN. (The monument is patient. It has had 3,000 years of practice.)",
+  "thought": false,
+  "from": [
+   "vr.act5",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "31c32fa4",
+  "src": "Monument|8 OF 8. GRANTED: INSTINCTIVE SHOT.",
+  "who": "Monument",
+  "base": "Monument",
+  "text": "8 OF 8. GRANTED: INSTINCTIVE SHOT.",
+  "spoken": "8 OF 8. GRANTED: INSTINCTIVE SHOT.",
+  "thought": false,
+  "from": [
+   "vr.act5"
+  ]
+ },
+ {
+  "key": "84a5fd58",
+  "src": "Monument|DEFEAT THE LORD ANCIENT BONE GUARDIAN. LEVEL FIFTY. GRANDMASTER TIER.",
+  "who": "Monument",
+  "base": "Monument",
+  "text": "DEFEAT THE LORD ANCIENT BONE GUARDIAN. LEVEL FIFTY. GRANDMASTER TIER.",
+  "spoken": "DEFEAT THE LORD ANCIENT BONE GUARDIAN. LEVEL FIFTY. GRANDMASTER TIER.",
+  "thought": false,
+  "from": [
+   "vr.act5",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "74aee1b7",
+  "src": "Jin|(t) It still has a \"shoot here\" sticker.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(It still has a \"shoot here\" sticker.)",
+  "spoken": "It still has a \"shoot here\" sticker.",
+  "thought": true,
+  "from": [
+   "vr.act5",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "4c8a9e38",
+  "src": "Monument|GRANTED: SOUL OF SLAUGHTER.",
+  "who": "Monument",
+  "base": "Monument",
+  "text": "GRANTED: SOUL OF SLAUGHTER.",
+  "spoken": "GRANTED: SOUL OF SLAUGHTER.",
+  "thought": false,
+  "from": [
+   "vr.act5"
+  ]
+ },
+ {
+  "key": "bfd5764f",
+  "src": "Jin|The will of the one who holds it. A gun that refuses to miss is just a promise with a trigger.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "The will of the one who holds it. A gun that refuses to miss is just a promise with a trigger.",
+  "spoken": "The will of the one who holds it. A gun that refuses to miss is just a promise with a trigger.",
+  "thought": false,
+  "from": [
+   "vr.act5",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "cc6a3e98",
+  "src": "SYSTEM|DING! Class evolved: Spirit Gunner (Unique Inheritance). Silver Soul acquired.",
+  "who": "SYSTEM",
+  "base": "SYSTEM",
+  "text": "DING! Class evolved: Spirit Gunner (Unique Inheritance). Silver Soul acquired.",
+  "spoken": "DING! Class evolved: Spirit Gunner (Unique Inheritance). Silver Soul acquired.",
+  "thought": false,
+  "from": [
+   "vr.act5",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "63c216e1",
+  "src": "Jin|(t) Twelve family elites. I used to carry their bags.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Twelve family elites. I used to carry their bags.)",
+  "spoken": "Twelve family elites. I used to carry their bags.",
+  "thought": true,
+  "from": [
+   "vr.finale",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "b2682bb4",
+  "src": "Jin|(t) Night Crows: under new management.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Night Crows: under new management.)",
+  "spoken": "Night Crows: under new management.",
+  "thought": true,
+  "from": [
+   "vr.finale",
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "ce554e21",
+  "src": "Jin|Magic core: 15,000 credits. Goblin dental plan: cancelled.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "Magic core: 15,000 credits. Goblin dental plan: cancelled.",
+  "spoken": "Magic core: 15,000 credits. Goblin dental plan: cancelled.",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "9df6f104",
+  "src": "Brax Tolle|Ha! Mine. Know your place, trash. ...Twins. Deal with him anyway.",
+  "who": "Brax Tolle",
+  "base": "Brax Tolle",
+  "text": "Ha! Mine. Know your place, trash. ...Twins. Deal with him anyway.",
+  "spoken": "Ha! Mine. Know your place, trash. ...Twins. Deal with him anyway.",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "0dd4e17b",
+  "src": "Jin|(t) Fine. He's sending assassins. I'll farm those.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Fine. He's sending assassins. I'll farm those.)",
+  "spoken": "Fine. He's sending assassins. I'll farm those.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "1ce1ccbf",
+  "src": "Jin|(t) Stealth Rush is loud if you can hear blood. Let them come into my ring.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Stealth Rush is loud if you can hear blood. Let them come into my ring.)",
+  "spoken": "Stealth Rush is loud if you can hear blood. Let them come into my ring.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "6845b163",
+  "src": "Jin|Spatial storage bracelet. A pocket dimension. For loot. Finally, a bag.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "Spatial storage bracelet. A pocket dimension. For loot. Finally, a bag.",
+  "spoken": "Spatial storage bracelet. A pocket dimension. For loot. Finally, a bag.",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "e7181aa4",
+  "src": "Jin|(t) Three scouts at the far wall. Longwind time. Scroll or press a number to switch.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Three scouts at the far wall. Longwind time. Scroll or press a number to switch.)",
+  "spoken": "Three scouts at the far wall. Longwind time. Scroll or press a number to switch.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "db8e3b25",
+  "src": "Jin|(t) Fake clones have no heartbeat. Perception ring says: that one.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Fake clones have no heartbeat. Perception ring says: that one.)",
+  "spoken": "Fake clones have no heartbeat. Perception ring says: that one.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "50a0e5e9",
+  "src": "Blood Raven|GHOST HAND! ...BLOODTHIRST FRENZY!",
+  "who": "Blood Raven",
+  "base": "Blood Raven",
+  "text": "GHOST HAND! ...BLOODTHIRST FRENZY!",
+  "spoken": "GHOST HAND! ...BLOODTHIRST FRENZY!",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "a27baffe",
+  "src": "Jin|(t) The storm eats 2 to 5 barrier layers a second. Each kill gives one back.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(The storm eats 2 to 5 barrier layers a second. Each kill gives one back.)",
+  "spoken": "The storm eats 2 to 5 barrier layers a second. Each kill gives one back.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "16c8286d",
+  "src": "Jin|(t) So: kill faster than the weather. Seventy-five seconds to the eye.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(So: kill faster than the weather. Seventy-five seconds to the eye.)",
+  "spoken": "So: kill faster than the weather. Seventy-five seconds to the eye.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "fd22998d",
+  "src": "Jin|(t) 40 targets in 60 seconds. No cheats. Just me and a pistol. Rude.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(40 targets in 60 seconds. No cheats. Just me and a pistol. Rude.)",
+  "spoken": "40 targets in 60 seconds. No cheats. Just me and a pistol. Rude.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "801a1bba",
+  "src": "Monument|40 OF 40. GRANTED: INSTINCTIVE SHOT.",
+  "who": "Monument",
+  "base": "Monument",
+  "text": "40 OF 40. GRANTED: INSTINCTIVE SHOT.",
+  "spoken": "40 OF 40. GRANTED: INSTINCTIVE SHOT.",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "a00b8364",
+  "src": "Monument|ACCEPTABLE. ...GRANTED: SOUL OF SLAUGHTER.",
+  "who": "Monument",
+  "base": "Monument",
+  "text": "ACCEPTABLE. ...GRANTED: SOUL OF SLAUGHTER.",
+  "spoken": "ACCEPTABLE. ...GRANTED: SOUL OF SLAUGHTER.",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "2bc245c9",
+  "src": "Examiner Vos|Jin Rowe. Officially F-rank. Unofficially, a problem. The Association tests its problems.",
+  "who": "Examiner Vos",
+  "base": "Examiner Vos",
+  "text": "Jin Rowe. Officially F-rank. Unofficially, a problem. The Association tests its problems.",
+  "spoken": "Jin Rowe. Officially F-rank. Unofficially, a problem. The Association tests its problems.",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "80f5330d",
+  "src": "Jin|(t) Paperwork with extra steps. Fine.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Paperwork with extra steps. Fine.)",
+  "spoken": "Paperwork with extra steps. Fine.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "4a9fbc20",
+  "src": "Examiner Vos|Exam rules. The Association Limiter caps your damage stacks at double. And my examiners have no weak spots to glow at.",
+  "who": "Examiner Vos",
+  "base": "Examiner Vos",
+  "text": "Exam rules. The Association Limiter caps your damage stacks at double. And my examiners have no weak spots to glow at.",
+  "spoken": "Exam rules. The Association Limiter caps your damage stacks at double. And my examiners have no weak spots to glow at.",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "642a5880",
+  "src": "Jin|(t) So: no cheat stickers, and the maths is capped. A fair fight. How rude.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(So: no cheat stickers, and the maths is capped. A fair fight. How rude.)",
+  "spoken": "So: no cheat stickers, and the maths is capped. A fair fight. How rude.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "464a8aa5",
+  "src": "Examiner Vos|Three rounds. No breaks. Begin.",
+  "who": "Examiner Vos",
+  "base": "Examiner Vos",
+  "text": "Three rounds. No breaks. Begin.",
+  "spoken": "Three rounds. No breaks. Begin.",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "f1bea5f9",
+  "src": "Celeste|Jin! Mother says if I beat you, the Association gives us the house back!",
+  "who": "Celeste",
+  "base": "Celeste",
+  "text": "Jin! Mother says if I beat you, the Association gives us the house back!",
+  "spoken": "Jin! Mother says if I beat you, the Association gives us the house back!",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "7aeba77a",
+  "src": "Jin|(t) Nobody told her the house is evidence now.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Nobody told her the house is evidence now.)",
+  "spoken": "Nobody told her the house is evidence now.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "0e0fe779",
+  "src": "Celeste|Frost Lance! I trained for MONTHS!",
+  "who": "Celeste",
+  "base": "Celeste",
+  "text": "Frost Lance! I trained for MONTHS!",
+  "spoken": "Frost Lance! I trained for MONTHS!",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "6c3c9018",
+  "src": "Celeste|This isn't over! I'm telling Mother!",
+  "who": "Celeste",
+  "base": "Celeste",
+  "text": "...This isn't over! I'm telling Mother!",
+  "spoken": "This isn't over! I'm telling Mother!",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "7103d68b",
+  "src": "Jin|(t) Your mother is under oath, Celeste. She is telling everyone everything.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Your mother is under oath, Celeste. She is telling everyone everything.)",
+  "spoken": "Your mother is under oath, Celeste. She is telling everyone everything.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "0e40a8f8",
+  "src": "Examiner Vos|I am the exam. Level seventy. Iron Saint. I have failed four hundred S-rank candidates.",
+  "who": "Examiner Vos",
+  "base": "Examiner Vos",
+  "text": "I am the exam. Level seventy. Iron Saint. I have failed four hundred S-rank candidates.",
+  "spoken": "I am the exam. Level seventy. Iron Saint. I have failed four hundred S-rank candidates.",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "e28f4505",
+  "src": "Jin|(t) Four hundred and one is a nice number. Shame about the one.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Four hundred and one is a nice number. Shame about the one.)",
+  "spoken": "Four hundred and one is a nice number. Shame about the one.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "793cba03",
+  "src": "Examiner Vos|PAPERWORK PHASE. Assistants: file him.",
+  "who": "Examiner Vos",
+  "base": "Examiner Vos",
+  "text": "PAPERWORK PHASE. Assistants: file him.",
+  "spoken": "PAPERWORK PHASE. Assistants: file him.",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "0e133700",
+  "src": "Examiner Vos|Passed. I will write \"S-rank\" on the form. In pencil.",
+  "who": "Examiner Vos",
+  "base": "Examiner Vos",
+  "text": "...Passed. I will write \"S-rank\" on the form. In pencil.",
+  "spoken": "Passed. I will write \"S-rank\" on the form. In pencil.",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "2cce4a69",
+  "src": "Jin|(t) Officially F-rank. Unofficially S-rank. In pencil. I can live with that.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Officially F-rank. Unofficially S-rank. In pencil. I can live with that.)",
+  "spoken": "Officially F-rank. Unofficially S-rank. In pencil. I can live with that.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "3402baaa",
+  "src": "Jin|(t) The map says \"X\". The sand says \"hhhhhh\". Sand should not breathe.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(The map says \"X\". The sand says \"hhhhhh\". Sand should not breathe.)",
+  "spoken": "The map says \"X\". The sand says \"hhhhhh\". Sand should not breathe.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "3ee2f2fa",
+  "src": "Jin|(t) Three thousand years of naps, and I am the alarm clock.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Three thousand years of naps, and I am the alarm clock.)",
+  "spoken": "Three thousand years of naps, and I am the alarm clock.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "3998a5c5",
+  "src": "Brax Tolle|Behold! \"Dad's Credit Card\", Mark TWO! Forty tonnes of financing!",
+  "who": "Brax Tolle",
+  "base": "Brax Tolle",
+  "text": "Behold! \"Dad's Credit Card\", Mark TWO! Forty tonnes of financing!",
+  "spoken": "Behold! \"Dad's Credit Card\", Mark TWO! Forty tonnes of financing!",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "4e598eef",
+  "src": "Jin|(t) He named the mech after the payment method. Respect.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(He named the mech after the payment method. Respect.)",
+  "spoken": "He named the mech after the payment method. Respect.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "c9db08ef",
+  "src": "Brax Tolle|Mercenaries! Twelve of you! Professionals! Do something professional!",
+  "who": "Brax Tolle",
+  "base": "Brax Tolle",
+  "text": "Mercenaries! Twelve of you! Professionals! Do something professional!",
+  "spoken": "Mercenaries! Twelve of you! Professionals! Do something professional!",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "02560692",
+  "src": "Brax Tolle|Fine! I will do it MYSELF! Engaging... um... the big red button!",
+  "who": "Brax Tolle",
+  "base": "Brax Tolle",
+  "text": "Fine! I will do it MYSELF! Engaging... um... the big red button!",
+  "spoken": "Fine! I will do it MYSELF! Engaging... um... the big red button!",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "0fdfc918",
+  "src": "Brax Tolle|This isn't over! I'm telling my DAD!",
+  "who": "Brax Tolle",
+  "base": "Brax Tolle",
+  "text": "*climbs out of the smoke* This isn't over! I'm telling my DAD!",
+  "spoken": "This isn't over! I'm telling my DAD!",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "2262ab6a",
+  "src": "Jin|(t) Celeste tells her mother. Brax tells his dad. I tell no one. I am an orphan with a gun.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Celeste tells her mother. Brax tells his dad. I tell no one. I am an orphan with a gun.)",
+  "spoken": "Celeste tells her mother. Brax tells his dad. I tell no one. I am an orphan with a gun.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "a6335f6c",
+  "src": "Pharaoh Ankhet|WHO DISTURBS THE SLEEP OF ANKHET? ...Wait. Do you have a permit?",
+  "who": "Pharaoh Ankhet",
+  "base": "Pharaoh Ankhet",
+  "text": "WHO DISTURBS THE SLEEP OF ANKHET? ...Wait. Do you have a permit?",
+  "spoken": "WHO DISTURBS THE SLEEP OF ANKHET? ...Wait. Do you have a permit?",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "bb90ce63",
+  "src": "Jin|I have infinite ammo.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "I have infinite ammo.",
+  "spoken": "I have infinite ammo.",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "71f8eb77",
+  "src": "Pharaoh Ankhet|That is not a permit. GUARDS! Tax him! Tax him to DEATH!",
+  "who": "Pharaoh Ankhet",
+  "base": "Pharaoh Ankhet",
+  "text": "That is not a permit. GUARDS! Tax him! Tax him to DEATH!",
+  "spoken": "That is not a permit. GUARDS! Tax him! Tax him to DEATH!",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "cce13afe",
+  "src": "Jin|(t) No glowing \"shoot here\" sticker. Ancient things learned to cover their weak spots.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(No glowing \"shoot here\" sticker. Ancient things learned to cover their weak spots.)",
+  "spoken": "No glowing \"shoot here\" sticker. Ancient things learned to cover their weak spots.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "b35c7df7",
+  "src": "Jin|(t) The Pharaoh's crown had a key in it. A vault key. Of course it did.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(The Pharaoh's crown had a key in it. A vault key. Of course it did.)",
+  "spoken": "The Pharaoh's crown had a key in it. A vault key. Of course it did.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "1eda41ba",
+  "src": "Jin|(t) Crystal walls. Every footstep comes back twice. One of them is not mine.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Crystal walls. Every footstep comes back twice. One of them is not mine.)",
+  "spoken": "Crystal walls. Every footstep comes back twice. One of them is not mine.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "a418c955",
+  "src": "Echo of Jin|(t) Every kill you ever made, I remember. Every joke too. Mostly the bad ones.",
+  "who": "Echo of Jin",
+  "base": "Echo of Jin",
+  "text": "(Every kill you ever made, I remember. Every joke too. Mostly the bad ones.)",
+  "spoken": "Every kill you ever made, I remember. Every joke too. Mostly the bad ones.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "f6969fc7",
+  "src": "Jin|You copied my kills? Then you copied my homework. Cheater.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "You copied my kills? Then you copied my homework. Cheater.",
+  "spoken": "You copied my kills? Then you copied my homework. Cheater.",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "6aa0b09e",
+  "src": "Echo of Jin|(t) Shoot first. Talk in brackets later.",
+  "who": "Echo of Jin",
+  "base": "Echo of Jin",
+  "text": "(Shoot first. Talk in brackets later.)",
+  "spoken": "Shoot first. Talk in brackets later.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "f40448f3",
+  "src": "Jin|(t) It vanished laughing at my joke. Good taste. Terrible ending.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(It vanished laughing at my joke. Good taste. Terrible ending.)",
+  "spoken": "It vanished laughing at my joke. Good taste. Terrible ending.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "0922e8c2",
+  "src": "Director Malvane|Bravo, Mr. Rowe. You opened the door. The Association will take it from here.",
+  "who": "Director Malvane",
+  "base": "Director Malvane",
+  "text": "Bravo, Mr. Rowe. You opened the door. The Association will take it from here.",
+  "spoken": "Bravo, Mr. Rowe. You opened the door. The Association will take it from here.",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "4f8075df",
+  "src": "Jin|(t) He said \"thank you\" without saying it. Nobody is polite before a heist.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(He said \"thank you\" without saying it. Nobody is polite before a heist.)",
+  "spoken": "He said \"thank you\" without saying it. Nobody is polite before a heist.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "cf854e2b",
+  "src": "Director Malvane|The First Gun belongs in the First Armory. Enforcers, please file Mr. Rowe under \"missing\".",
+  "who": "Director Malvane",
+  "base": "Director Malvane",
+  "text": "The First Gun belongs in the First Armory. Enforcers, please file Mr. Rowe under \"missing\".",
+  "spoken": "The First Gun belongs in the First Armory. Enforcers, please file Mr. Rowe under \"missing\".",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "35b514b5",
+  "src": "Jin|(t) He took the relic. He left the enforcers. He did not leave a tip.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(He took the relic. He left the enforcers. He did not leave a tip.)",
+  "spoken": "He took the relic. He left the enforcers. He did not leave a tip.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "fc9480d8",
+  "src": "Celeste|Frost Lance is on cooldown. Morally. I am here for the vending machine.",
+  "who": "Celeste",
+  "base": "Celeste",
+  "text": "Frost Lance is on cooldown. Morally. I am here for the vending machine.",
+  "spoken": "Frost Lance is on cooldown. Morally. I am here for the vending machine.",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "09df47ed",
+  "src": "Brax Tolle|I brought a sandwich. And moral support. Mostly the sandwich.",
+  "who": "Brax Tolle",
+  "base": "Brax Tolle",
+  "text": "I brought a sandwich. And moral support. Mostly the sandwich.",
+  "spoken": "I brought a sandwich. And moral support. Mostly the sandwich.",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "5314bf56",
+  "src": "Jin|(t) Stay behind me. Way behind me. Infinite-ammo behind me.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Stay behind me. Way behind me. Infinite-ammo behind me.)",
+  "spoken": "Stay behind me. Way behind me. Infinite-ammo behind me.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "65038632",
+  "src": "Director Malvane|(r) Meet the Armory Titan. Built to guard the First Gun. Also from Gun.",
+  "who": "Director Malvane (radio)",
+  "base": "Director Malvane",
+  "text": "Meet the Armory Titan. Built to guard the First Gun. Also from Gun.",
+  "spoken": "Meet the Armory Titan. Built to guard the First Gun. Also from Gun.",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "b05bc8b0",
+  "src": "Brax Tolle|It is bigger than my mech! That is not FAIR! Who is financing THAT?",
+  "who": "Brax Tolle",
+  "base": "Brax Tolle",
+  "text": "It is bigger than my mech! That is not FAIR! Who is financing THAT?",
+  "spoken": "It is bigger than my mech! That is not FAIR! Who is financing THAT?",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "930f1a92",
+  "src": "Jin|(t) Taxpayers, Brax. Taxpayers.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Taxpayers, Brax. Taxpayers.)",
+  "spoken": "Taxpayers, Brax. Taxpayers.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "fadfb171",
+  "src": "Director Malvane|Do you know why there are no S-ranks under thirty, Mr. Rowe? I audit them.",
+  "who": "Director Malvane",
+  "base": "Director Malvane",
+  "text": "Do you know why there are no S-ranks under thirty, Mr. Rowe? I audit them.",
+  "spoken": "Do you know why there are no S-ranks under thirty, Mr. Rowe? I audit them.",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "644e1cfc",
+  "src": "Jin|(t) He has the relic on his belt. A pistol with a sticker. I would know that sticker anywhere.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(He has the relic on his belt. A pistol with a sticker. I would know that sticker anywhere.)",
+  "spoken": "He has the relic on his belt. A pistol with a sticker. I would know that sticker anywhere.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "d406b32f",
+  "src": "Director Malvane|AUDIT PHASE. Enforcers, he is overdue.",
+  "who": "Director Malvane",
+  "base": "Director Malvane",
+  "text": "AUDIT PHASE. Enforcers, he is overdue.",
+  "spoken": "AUDIT PHASE. Enforcers, he is overdue.",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "5cfe4fcb",
+  "src": "Director Malvane|AUDIT! Enforcers: itemise him!",
+  "who": "Director Malvane",
+  "base": "Director Malvane",
+  "text": "AUDIT! Enforcers: itemise him!",
+  "spoken": "AUDIT! Enforcers: itemise him!",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "297ca437",
+  "src": "Director Malvane|FINAL AUDIT! Golems: depreciate him!",
+  "who": "Director Malvane",
+  "base": "Director Malvane",
+  "text": "FINAL AUDIT! Golems: depreciate him!",
+  "spoken": "FINAL AUDIT! Golems: depreciate him!",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "300ea84f",
+  "src": "Director Malvane|You shot the audit. Nobody shoots the audit.",
+  "who": "Director Malvane",
+  "base": "Director Malvane",
+  "text": "...You shot the audit. Nobody shoots the audit.",
+  "spoken": "You shot the audit. Nobody shoots the audit.",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "fcd4bccf",
+  "src": "Jin|(t) Somebody had to.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Somebody had to.)",
+  "spoken": "Somebody had to.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "117b4655",
+  "src": "Jin|(t) A crack in the sky, and it is raining imps. The forecast did not mention imps.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(A crack in the sky, and it is raining imps. The forecast did not mention imps.)",
+  "spoken": "A crack in the sky, and it is raining imps. The forecast did not mention imps.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "fbfb318b",
+  "src": "SYSTEM|DING! Patch 1.0.1 downloading... 3%... 3%... 3%...",
+  "who": "SYSTEM",
+  "base": "SYSTEM",
+  "text": "DING! Patch 1.0.1 downloading... 3%... 3%... 3%...",
+  "spoken": "DING! Patch 1.0.1 downloading... 3%... 3%... 3%...",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "45254266",
+  "src": "The Rift Herald|HEAR THE PATCH NOTES, VERSION 1.0.1! \"Infinite Ammo\" will now be called \"Some Ammo\".",
+  "who": "The Rift Herald",
+  "base": "The Rift Herald",
+  "text": "HEAR THE PATCH NOTES, VERSION 1.0.1! \"Infinite Ammo\" will now be called \"Some Ammo\".",
+  "spoken": "HEAR THE PATCH NOTES, VERSION 1.0.1! \"Infinite Ammo\" will now be called \"Some Ammo\".",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "df085d3d",
+  "src": "Jin|\"Some\" is not a number.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "\"Some\" is not a number.",
+  "spoken": "\"Some\" is not a number.",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "a73bf51e",
+  "src": "The Rift Herald|The developers are aware of the issue.",
+  "who": "The Rift Herald",
+  "base": "The Rift Herald",
+  "text": "...The developers are aware of the issue.",
+  "spoken": "The developers are aware of the issue.",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "a569c39c",
+  "src": "Jin|(t) Patch notes: shredded. Something much bigger is climbing out of the crack. It has a tax form.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Patch notes: shredded. Something much bigger is climbing out of the crack. It has a tax form.)",
+  "spoken": "Patch notes: shredded. Something much bigger is climbing out of the crack. It has a tax form.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "536e30d5",
+  "src": "The Rift Tyrant|I AM THE ROLLBACK. EVERY KILL YOU MADE... I WILL UNDO.",
+  "who": "The Rift Tyrant",
+  "base": "The Rift Tyrant",
+  "text": "I AM THE ROLLBACK. EVERY KILL YOU MADE... I WILL UNDO.",
+  "spoken": "I AM THE ROLLBACK. EVERY KILL YOU MADE... I WILL UNDO.",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "40191124",
+  "src": "Jin|(t) He wants my kill counter. He can have it when he pries it from my cold, infinite magazine.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(He wants my kill counter. He can have it when he pries it from my cold, infinite magazine.)",
+  "spoken": "He wants my kill counter. He can have it when he pries it from my cold, infinite magazine.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "6592bf80",
+  "src": "Jin|(t) The crack closes with a sound like a modem. Somewhere, a server sighs.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(The crack closes with a sound like a modem. Somewhere, a server sighs.)",
+  "spoken": "The crack closes with a sound like a modem. Somewhere, a server sighs.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "e745832a",
+  "src": "Jin|(t) The floor is a circuit board. The walls flicker. One goblin from Act 1 is T-posing in the corner.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(The floor is a circuit board. The walls flicker. One goblin from Act 1 is T-posing in the corner.)",
+  "spoken": "The floor is a circuit board. The walls flicker. One goblin from Act 1 is T-posing in the corner.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "34e374e6",
+  "src": "QA Tester #4|Bug reported. Bug reproduced. Bug... escalated. Releasing the bugs!",
+  "who": "QA Tester #4",
+  "base": "QA Tester #4",
+  "text": "Bug reported. Bug reproduced. Bug... escalated. Releasing the bugs!",
+  "spoken": "Bug reported. Bug reproduced. Bug... escalated. Releasing the bugs!",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "f658339b",
+  "src": "Jin|(t) He is releasing bugs on purpose. That is the opposite of his job.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(He is releasing bugs on purpose. That is the opposite of his job.)",
+  "spoken": "He is releasing bugs on purpose. That is the opposite of his job.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "8a0734c8",
+  "src": "QA Tester #4|Marking as \"cannot reproduce\". I am going to lunch.",
+  "who": "QA Tester #4",
+  "base": "QA Tester #4",
+  "text": "...Marking as \"cannot reproduce\". I am going to lunch.",
+  "spoken": "Marking as \"cannot reproduce\". I am going to lunch.",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "b4e1e026",
+  "src": "The Patch Daemon|I AM THE NERF. I HAVE FLATTENED A THOUSAND BUILDS. YOURS IS NEXT.",
+  "who": "The Patch Daemon",
+  "base": "The Patch Daemon",
+  "text": "I AM THE NERF. I HAVE FLATTENED A THOUSAND BUILDS. YOURS IS NEXT.",
+  "spoken": "I AM THE NERF. I HAVE FLATTENED A THOUSAND BUILDS. YOURS IS NEXT.",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "3d2da21c",
+  "src": "Jin|(t) You are the nerf. I am the buff. Only one of us has infinite ammo.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(You are the nerf. I am the buff. Only one of us has infinite ammo.)",
+  "spoken": "You are the nerf. I am the buff. Only one of us has infinite ammo.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "fac71d98",
+  "src": "Jin|(t) Nerf: deleted. The Debug Room goes quiet. The T-posing goblin waves goodbye.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Nerf: deleted. The Debug Room goes quiet. The T-posing goblin waves goodbye.)",
+  "spoken": "Nerf: deleted. The Debug Room goes quiet. The T-posing goblin waves goodbye.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "c3cedae8",
+  "src": "Examiner Vos|The password was \"pencil\" after all. I have never been so insulted.",
+  "who": "Examiner Vos",
+  "base": "Examiner Vos",
+  "text": "The password was \"pencil\" after all. I have never been so insulted.",
+  "spoken": "The password was \"pencil\" after all. I have never been so insulted.",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "91a34bdd",
+  "src": "Celeste|It is all gold up here. Mother would LOVE it. Mother is under oath.",
+  "who": "Celeste",
+  "base": "Celeste",
+  "text": "It is all gold up here. Mother would LOVE it. Mother is under oath.",
+  "spoken": "It is all gold up here. Mother would LOVE it. Mother is under oath.",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "7339b862",
+  "src": "Brax Tolle|I am billing this by the hour.",
+  "who": "Brax Tolle",
+  "base": "Brax Tolle",
+  "text": "I am billing this by the hour.",
+  "spoken": "I am billing this by the hour.",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "e0b4c0cb",
+  "src": "Jin|(t) The admin server. Angels with clipboards. Let us close a ticket.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(The admin server. Angels with clipboards. Let us close a ticket.)",
+  "spoken": "The admin server. Angels with clipboards. Let us close a ticket.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "e9531f31",
+  "src": "Ophan, the Firewall|ACCESS DENIED. ACCESS DENIED. ACCESS-- why are you still walking?",
+  "who": "Ophan, the Firewall",
+  "base": "Ophan, the Firewall",
+  "text": "ACCESS DENIED. ACCESS DENIED. ACCESS-- why are you still walking?",
+  "spoken": "ACCESS DENIED. ACCESS DENIED. ACCESS-- why are you still walking?",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "dde74707",
+  "src": "Jin|(t) Penetration ignores armour. Apparently it also ignores firewalls.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Penetration ignores armour. Apparently it also ignores firewalls.)",
+  "spoken": "Penetration ignores armour. Apparently it also ignores firewalls.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "169442c9",
+  "src": "The Administrator|User Jin Rowe. Your build is unbalanced. Your kill count is unbalanced. Your JOKES are unbalanced.",
+  "who": "The Administrator",
+  "base": "The Administrator",
+  "text": "User Jin Rowe. Your build is unbalanced. Your kill count is unbalanced. Your JOKES are unbalanced.",
+  "spoken": "User Jin Rowe. Your build is unbalanced. Your kill count is unbalanced. Your JOKES are unbalanced.",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "f0280646",
+  "src": "Jin|You gave me the cheat.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "You gave me the cheat.",
+  "spoken": "You gave me the cheat.",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "cce951f7",
+  "src": "The Administrator|That was an intern. PATCH 1.0.3: REMOVE PLAYER.",
+  "who": "The Administrator",
+  "base": "The Administrator",
+  "text": "That was an intern. PATCH 1.0.3: REMOVE PLAYER.",
+  "spoken": "That was an intern. PATCH 1.0.3: REMOVE PLAYER.",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "f5447411",
+  "src": "The Administrator|Ticket closed. Resolution: won't fix.",
+  "who": "The Administrator",
+  "base": "The Administrator",
+  "text": "...Ticket closed. Resolution: won't fix.",
+  "spoken": "Ticket closed. Resolution: won't fix.",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "f5918ee1",
+  "src": "Jin|(t) Working as intended.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Working as intended.)",
+  "spoken": "Working as intended.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "aa502840",
+  "src": "Jin|(t) That is every wave this place has. The grounds are empty. My trigger finger wants a holiday.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(That is every wave this place has. The grounds are empty. My trigger finger wants a holiday.)",
+  "spoken": "That is every wave this place has. The grounds are empty. My trigger finger wants a holiday.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "6da2f7ff",
+  "src": "Jin|(t) Quiet. Too quiet. Goblins are never quiet. They are regrouping.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Quiet. Too quiet. Goblins are never quiet. They are regrouping.)",
+  "spoken": "Quiet. Too quiet. Goblins are never quiet. They are regrouping.",
+  "thought": true,
+  "from": [
+   "acts.say"
+  ]
+ },
+ {
+  "key": "cdbe9a31",
+  "src": "Night Crow Spy|nobody survives that. Reporting him dead.",
+  "who": "Night Crow Spy",
+  "base": "Night Crow Spy",
+  "text": "(far away) ...nobody survives that. Reporting him dead.",
+  "spoken": "nobody survives that. Reporting him dead.",
+  "thought": false,
+  "from": [
+   "acts.say"
+  ]
+ },
+ {
+  "key": "b86681bc",
+  "src": "Celeste|Family elites! Protect your young miss!",
+  "who": "Celeste",
+  "base": "Celeste",
+  "text": "Family elites! Protect your young miss!",
+  "spoken": "Family elites! Protect your young miss!",
+  "thought": false,
+  "from": [
+   "acts.say"
+  ]
+ },
+ {
+  "key": "c2e6df9b",
+  "src": "Jin|(t) Seal broken. Back to the exam.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Seal broken. Back to the exam.)",
+  "spoken": "Seal broken. Back to the exam.",
+  "thought": true,
+  "from": [
+   "acts.say"
+  ]
+ },
+ {
+  "key": "da3e68b1",
+  "src": "Jin|(t) Tomb Guardians next. Heavy armour. Spirit penetration says hello.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Tomb Guardians next. Heavy armour. Spirit penetration says hello.)",
+  "spoken": "Tomb Guardians next. Heavy armour. Spirit penetration says hello.",
+  "thought": true,
+  "from": [
+   "acts.say"
+  ]
+ },
+ {
+  "key": "f63da8ab",
+  "src": "Jin|(t) Phantoms. My perception ring sees them. The ring is very smug about it.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Phantoms. My perception ring sees them. The ring is very smug about it.)",
+  "spoken": "Phantoms. My perception ring sees them. The ring is very smug about it.",
+  "thought": true,
+  "from": [
+   "acts.say"
+  ]
+ },
+ {
+  "key": "afb7758e",
+  "src": "Celeste|There! Golems! Big ones! I will... cheer. Very loudly.",
+  "who": "Celeste",
+  "base": "Celeste",
+  "text": "There! Golems! Big ones! I will... cheer. Very loudly.",
+  "spoken": "There! Golems! Big ones! I will... cheer. Very loudly.",
+  "thought": false,
+  "from": [
+   "acts.say"
+  ]
+ },
+ {
+  "key": "6ca0d8c5",
+  "src": "Jin|(t) Seal broken. Audit failed. Mine, not his.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Seal broken. Audit failed. Mine, not his.)",
+  "spoken": "Seal broken. Audit failed. Mine, not his.",
+  "thought": true,
+  "from": [
+   "acts.say"
+  ]
+ },
+ {
+  "key": "c4ba977a",
+  "src": "Jin|(t) Seal broken. Back to it.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Seal broken. Back to it.)",
+  "spoken": "Seal broken. Back to it.",
+  "thought": true,
+  "from": [
+   "acts.say"
+  ]
+ },
+ {
+  "key": "6dd3ae69",
+  "src": "Jin|(t) Hellwings next. They dive. I dash. We all have our hobbies.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Hellwings next. They dive. I dash. We all have our hobbies.)",
+  "spoken": "Hellwings next. They dive. I dash. We all have our hobbies.",
+  "thought": true,
+  "from": [
+   "acts.say"
+  ]
+ },
+ {
+  "key": "115eda5d",
+  "src": "Jin|(t) The bugs are literal. The lag is personal.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(The bugs are literal. The lag is personal.)",
+  "spoken": "The bugs are literal. The lag is personal.",
+  "thought": true,
+  "from": [
+   "acts.say"
+  ]
+ },
+ {
+  "key": "a58c5d44",
+  "src": "Celeste|Big golden ones! I will hold the snacks!",
+  "who": "Celeste",
+  "base": "Celeste",
+  "text": "Big golden ones! I will hold the snacks!",
+  "spoken": "Big golden ones! I will hold the snacks!",
+  "thought": false,
+  "from": [
+   "acts.say"
+  ]
+ },
+ {
+  "key": "5b058773",
+  "src": "Jin|Barrel too hot. Dunking it in the sewage. Hiss.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "Barrel too hot. Dunking it in the sewage. Hiss.",
+  "spoken": "Barrel too hot. Dunking it in the sewage. Hiss.",
+  "thought": false,
+  "from": [
+   "ActScene.say"
+  ]
+ },
+ {
+  "key": "67e27d28",
+  "src": "Jin|Barrel too hot. (Sewage cools it faster. Gross, but efficient.)",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "Barrel too hot. (Sewage cools it faster. Gross, but efficient.)",
+  "spoken": "Barrel too hot. (Sewage cools it faster. Gross, but efficient.)",
+  "thought": false,
+  "from": [
+   "ActScene.say"
+  ]
+ },
+ {
+  "key": "06869c59",
+  "src": "Blood Raven|BLOOD ESCAPE! (burns ten years of lifespan) You haven't seen the last of--",
+  "who": "Blood Raven",
+  "base": "Blood Raven",
+  "text": "BLOOD ESCAPE! (burns ten years of lifespan) You haven't seen the last of--",
+  "spoken": "BLOOD ESCAPE! (burns ten years of lifespan) You haven't seen the last of--",
+  "thought": false,
+  "from": [
+   "ActScene.say"
+  ]
+ },
+ {
+  "key": "63648de2",
+  "src": "Jin|(t) I let the little bird go. Someone has to deliver the bad news.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(I let the little bird go. Someone has to deliver the bad news.)",
+  "spoken": "I let the little bird go. Someone has to deliver the bad news.",
+  "thought": true,
+  "from": [
+   "ActScene.say"
+  ]
+ },
+ {
+  "key": "1d7b023f",
+  "src": "Blood Raven|My full-power strike... only RIPPLED it?!",
+  "who": "Blood Raven",
+  "base": "Blood Raven",
+  "text": "My full-power strike... only RIPPLED it?!",
+  "spoken": "My full-power strike... only RIPPLED it?!",
+  "thought": false,
+  "from": [
+   "ActScene.say"
+  ]
+ },
+ {
+  "key": "807bbb6b",
+  "src": "Jin|(t) The Revive Charm crumbles. Death: postponed. Receipt: kept.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(The Revive Charm crumbles. Death: postponed. Receipt: kept.)",
+  "spoken": "The Revive Charm crumbles. Death: postponed. Receipt: kept.",
+  "thought": true,
+  "from": [
+   "ActScene.say"
+  ]
+ }
+]

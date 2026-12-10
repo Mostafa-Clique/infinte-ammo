@@ -397,10 +397,14 @@ export const AUDIO = {
   tick: 0.025,             // ...and wakes this often
   shotGap: 0.05,           // at most one gunshot sound per this many seconds (shotguns fire 6 pellets in one shot)
   hitGap: 0.035,           // same for enemy-hit ticks
+  voiceBus: 0.95,          // recorded lines and blips (recordings are normalised to -17 LUFS)
   voiceRate: 1.02,         // base speech rate, multiplied by each speaker's own
   voiceVolume: 1,
   thoughtVolume: 0.75,     // Jin's thoughts, in (parentheses)
   lineHoldMax: 14,         // a spoken cutscene or caption line never holds the story longer than this
   lineHoldPad: 0.35,       // after speech ends, wait this long before auto-advancing
   captionQueueHold: 2,     // in-fight captions with more queued behind them hold at most this long past their time
+  clipWait: 1.5,           // a recorded line that has not loaded after this many seconds is spoken by the browser instead
+  clipCacheSeconds: 120,   // decoded recorded lines kept in memory (about 5.8 MB of audio at 48 kHz)
+  clipBytesMax: 40,        // downloaded but not yet played recordings kept
 };

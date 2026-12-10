@@ -2,6 +2,7 @@
 import { Synth } from '../audio/synth';
 import { BeatBox } from '../audio/beatbox';
 import { Voice } from '../audio/voice';
+import { ClipBank } from '../audio/clips';
 import { AudioPrefs } from '../systems/AudioPrefs';
 import { browserStore } from '../core/achieve';
 
@@ -18,6 +19,7 @@ export class Sound extends Synth {
 
   constructor() {
     super(vrPrefs);
+    if (typeof window !== 'undefined') { this.voices.bank = new ClipBank('../vo/'); void this.voices.bank.load(); }
     vrPrefs.onChange((s) => this.music.setEnabled(s.music));
     this.music.setEnabled(vrPrefs.get('music'));
   }

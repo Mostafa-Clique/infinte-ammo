@@ -8,6 +8,7 @@ import { AudioPrefs } from '../systems/AudioPrefs';
 import { BeatBox } from './beatbox';
 import { Synth } from './synth';
 import { Voice } from './voice';
+import { ClipBank } from './clips';
 
 export const audioPrefs = new AudioPrefs(typeof window === 'undefined' ? null : browserStore());
 
@@ -95,6 +96,8 @@ let wired = false;
 export function wireAudio(bus: EventBus<GameEvents>): void {
   if (wired || typeof window === 'undefined') return;
   wired = true;
+  audio.voice.bank = new ClipBank('vo/');
+  void audio.voice.bank.load();
   const unlock = () => { audio.unlock(); audio.voice.prime(); };
   for (const ev of ['pointerdown', 'keydown', 'touchend'] as const) window.addEventListener(ev, unlock, { capture: true });
   window.addEventListener('pagehide', () => audio.voice.stop()); // Chrome keeps speaking across navigation
@@ -127,5 +130,7 @@ export function wireAudio(bus: EventBus<GameEvents>): void {
   bus.on('barrierChanged', (b) => audio.barrier(b.layers));
   bus.on('weaponChanged', () => audio.weapon());
   bus.on('ui', (u) => audio.ui(u.kind));
+  bus.on('upcoming', (ls) => audio.voice.prefetch(ls));
+  bus.on('caption', (c) => audio.voice.prefetch([c]));
   bus.on('line', (l) => { if (l) audio.voice.say(l.who, l.text); else audio.voice.stop(); });
 }
