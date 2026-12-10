@@ -1,6 +1,7 @@
 import type Phaser from 'phaser';
 import { TOUCH } from '../config/balance';
 import { touch } from '../core/touch';
+import { bus } from '../core/events';
 
 export const W = 1280;
 export const H = 720;
@@ -21,7 +22,7 @@ export function button(scene: Phaser.Scene, x: number, y: number, label: string,
     bg.setInteractive({ useHandCursor: true });
     bg.on('pointerover', () => bg.setFillStyle(0x3a3a55));
     bg.on('pointerout', () => bg.setFillStyle(0x2a2a3a));
-    bg.on('pointerdown', onClick);
+    bg.on('pointerdown', () => { bus.emit('ui', { kind: 'click' }); onClick(); });
   }
   return { bg, t };
 }

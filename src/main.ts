@@ -16,11 +16,13 @@ import { flow } from './core/flow';
 import { installHeldKeys } from './core/heldKeys';
 import { installTouchDetect, touch } from './core/touch';
 import { installWatch } from './core/install';
+import { audio, audioPrefs, wireAudio } from './audio/game';
 
 installHeldKeys();
 installTouchDetect();
 installWatch();
 run.wire();
+wireAudio(bus);
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -30,11 +32,12 @@ const game = new Phaser.Game({
   backgroundColor: '#000000',
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   input: { activePointers: 4 },
+  audio: { noAudio: true }, // all sound is made in src/audio on its own context
   scene: [BootScene, TitleScene, StoryScene, ActScene, HudScene, WheelScene, ChoiceScene, CineScene, PauseScene, ShopScene, EndScene],
 });
 
 // Play-test handles.
-(window as unknown as Record<string, unknown>).gun = { game, run, bus, flow };
+(window as unknown as Record<string, unknown>).gun = { game, run, bus, flow, audio, audioPrefs };
 (window as unknown as Record<string, unknown>).gunTouch = touch;
 
 // Phones held in portrait: the page shows a "turn sideways" card and ActScene skips its updates.
@@ -47,6 +50,10 @@ if ('serviceWorker' in navigator && window.top === window && (location.protocol 
 }
 
 // F toggles fullscreen anywhere in the game (desktop). The page may refuse inside some viewers.
+// M switches the music on and off anywhere.
+window.addEventListener('keydown', (e) => {
+  if ((e.key === 'm' || e.key === 'M') && !e.repeat) audioPrefs.toggle('music');
+});
 window.addEventListener('keydown', (e) => {
   if (e.key !== 'f' && e.key !== 'F') return;
   try { game.scale.toggleFullscreen(); } catch { /* refused */ }

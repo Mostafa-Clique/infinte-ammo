@@ -26,6 +26,7 @@
       .how { font-size: 14px; color: #a8a090; line-height: 1.5; }
       a { color: #f0c040; }
       .opt { font-size: 15px; color: #d8d0c0; margin: 4px 0 10px; }
+      .opt.audio label { margin-left: 12px; white-space: nowrap; }
       #reenter-vr { display: none; position: fixed; right: 16px; bottom: 16px; z-index: 6; padding: 12px 18px; font: inherit; font-size: 18px; border-radius: 10px; border: 2px solid #f0c040; background: #f0c040; color: #14121e; cursor: pointer; }
       #reticle { display: none; position: fixed; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; border: 2px solid rgba(240,192,64,0.9); z-index: 4; pointer-events: none; }
     </style>
@@ -41,10 +42,15 @@
         <button id="enter-vr" class="big">Enter VR</button>
         <div id="vr-note"></div>
         <label class="opt"><input type="checkbox" id="seated" /> Playing seated (raises the floor in VR)</label>
+        <div class="opt audio">Sound:
+          <label><input type="checkbox" id="audio-music" checked /> Music</label>
+          <label><input type="checkbox" id="audio-voice" checked /> Voices</label>
+          <label><input type="checkbox" id="audio-sfx" checked /> Effects</label>
+        </div>
         <button id="play-screen" class="big">Play on this screen</button>
         <div id="chapters"></div>
         <p class="how">In VR: point and pull the trigger to continue, choose and shoot (hold to keep firing). Thumbstick to turn. Point at the small gold lights for story details.<br />
-        On a screen: drag to look, click or tap to act, Space to continue, arrow keys to turn. Hold the mouse to keep firing.<br />
+        On a screen: drag to look, click or tap to act, Space to continue, arrow keys to turn. Hold the mouse to keep firing. M: music on/off.<br />
         Chapters unlock as you reach them. <a href="../">Back to the action game</a></p>
       </div>
     </div>

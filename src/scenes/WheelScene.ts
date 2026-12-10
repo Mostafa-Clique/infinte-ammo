@@ -1,6 +1,7 @@
 // The rigged golden Cheat Wheel. Overlay: the caller pauses itself and passes onDone.
 // A doughnut wheel; each slice's label runs along the radius, from the hub out to the rim.
 import Phaser from 'phaser';
+import { bus } from '../core/events';
 import { WHEEL } from '../config/balance';
 import { PASSIVES } from '../systems/Passives';
 import { FONT, H, panel, text, W } from './ui';
@@ -114,14 +115,20 @@ export class WheelScene extends Phaser.Scene {
     // Land with segment idx under the pointer: rotation = -centre angle of idx.
     const centre = ((idx + 0.5) / n) * Math.PI * 2;
     const final = Math.PI * 2 * 4 - centre;
+    let seg = 0;
     this.tweens.add({
       targets: spinner, rotation: final + 0.25, duration: WHEEL.spinMs, ease: 'Cubic.easeOut',
+      onUpdate: () => {
+        const now = Math.floor(spinner.rotation / ((Math.PI * 2) / n));
+        if (now !== seg) { seg = now; bus.emit('ui', { kind: 'spin' }); }
+      },
       onComplete: () => {
         caption.setText(SPIN_LINES[1]);
         this.tweens.add({
           targets: spinner, rotation: final, duration: WHEEL.settleMs, ease: 'Sine.easeInOut',
           onComplete: () => {
             caption.setText(SPIN_LINES[2]);
+            bus.emit('ui', { kind: 'land' });
             const p = PASSIVES[idx];
             const win = this.add.graphics();
             win.lineStyle(5, 0x40e0ff, 1);

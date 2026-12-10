@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { LEVEL_CAP_F, LEVEL_CAP_SPIRIT, TOUCH, WEAPONS } from '../config/balance';
+import { AUDIO, LEVEL_CAP_F, LEVEL_CAP_SPIRIT, TOUCH, WEAPONS } from '../config/balance';
+import { audio } from '../audio/game';
 import { touch } from '../core/touch';
 import { bus } from '../core/events';
 import { run } from '../core/RunState';
@@ -28,6 +29,7 @@ export class HudScene extends Phaser.Scene {
   private boss: { name: string; hp: number; maxHp: number } | null = null;
   private captions: Caption[] = [];
   private capLeft = 0;
+  private capAge = 0;
   private flash = 0;
   heat = 0;
   private unsub: (() => void)[] = [];
@@ -237,8 +239,12 @@ export class HudScene extends Phaser.Scene {
     // Captions
     // Overlays (wheel, choice, cutscene) hold the caption queue so no line is lost behind them.
     const held = ['Wheel', 'Choice', 'Cine'].some((k) => this.scene.isActive(k));
-    if (this.capLeft > 0 && !held) this.capLeft -= dt;
-    if (this.capLeft <= 0 && !held) {
+    if (!held) { this.capLeft -= dt; this.capAge += dt; }
+    // A spoken caption stays up until the voice is done (capped).
+    // With more lines waiting, hold only a little past the caption's own time so barks stay near their moment.
+    const holdMax = this.captions.length ? this.capLeft + this.capAge + AUDIO.captionQueueHold : AUDIO.lineHoldMax;
+    const talking = !!this.capText.text && audio.voice.busy() && this.capAge < holdMax;
+    if (this.capLeft <= 0 && !held && !talking) {
       const c = this.captions.shift();
       if (c) {
         const pf = c.who ? PORTRAIT[c.who] : undefined;
@@ -248,6 +254,8 @@ export class HudScene extends Phaser.Scene {
         this.capWho.setColor(c.who === 'Jin' || !c.who ? '#f0c040' : '#ff9090');
         this.capText.setText(c.text);
         this.capLeft = c.time;
+        this.capAge = 0;
+        bus.emit('line', { who: c.who, text: c.text });
       } else { this.capWho.setText(''); this.capText.setText(''); this.portrait.setVisible(false); }
     }
     if (this.capText.text) {
