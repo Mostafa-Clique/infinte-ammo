@@ -1,21 +1,24 @@
 // Speaking voices for the cast. pitch and rate feed SpeechSynthesis (pitch 0-2, rate ~0.5-2).
+// Listed most-heard first: Jin keeps a voice to himself where the browser has two or more of his kind,
+// and the rest share the others in turn.
 // sex picks from the browser's female/male voices when it can tell them apart; 'any' takes whatever is left.
 // blip is the per-word blip pitch (Hz) used when the browser has no speech voices at all.
 
-export interface VoiceProfile { sex: 'm' | 'f' | 'any'; pitch: number; rate: number; blip: number }
+/** like: share another speaker's voice (pitch and rate still differ). */
+export interface VoiceProfile { sex: 'm' | 'f' | 'any'; pitch: number; rate: number; blip: number; like?: string }
 
 export const CAST_VOICES: Record<string, VoiceProfile> = {
   Jin: { sex: 'm', pitch: 1.0, rate: 1.0, blip: 220 },
-  'Echo of Jin': { sex: 'm', pitch: 0.8, rate: 0.9, blip: 200 },
-  'Uncle Harlow': { sex: 'm', pitch: 0.7, rate: 0.92, blip: 140 },
-  'Aunt Vera': { sex: 'f', pitch: 1.05, rate: 1.0, blip: 260 },
   Celeste: { sex: 'f', pitch: 1.3, rate: 1.08, blip: 330 },
+  'Uncle Harlow': { sex: 'm', pitch: 0.7, rate: 0.92, blip: 140 },
+  'Brax Tolle': { sex: 'm', pitch: 0.9, rate: 1.1, blip: 180 },
   SYSTEM: { sex: 'any', pitch: 1.5, rate: 1.1, blip: 880 },
+  'Aunt Vera': { sex: 'f', pitch: 1.05, rate: 1.0, blip: 260 },
+  'Echo of Jin': { sex: 'm', pitch: 0.8, rate: 0.9, blip: 200, like: 'Jin' },
   Monument: { sex: 'm', pitch: 0.4, rate: 0.8, blip: 90 },
   'Foreman Skeeve': { sex: 'm', pitch: 1.2, rate: 1.15, blip: 160 },
   'Goblin Commander': { sex: 'm', pitch: 0.5, rate: 0.9, blip: 110 },
   'Grave Warden': { sex: 'm', pitch: 0.35, rate: 0.82, blip: 100 },
-  'Brax Tolle': { sex: 'm', pitch: 0.9, rate: 1.1, blip: 180 },
   Announcer: { sex: 'any', pitch: 1.1, rate: 1.12, blip: 240 },
   'Examiner Vos': { sex: 'm', pitch: 0.75, rate: 0.95, blip: 150 },
   'Director Malvane': { sex: 'm', pitch: 0.85, rate: 0.95, blip: 150 },

@@ -47,11 +47,12 @@ export class BeatBox {
     this.seq.set(g, c.currentTime + 0.05);
   }
 
-  private tick(): void {
+  /** Book the next notes. Runs on a timer; the VR render loop calls it too (timers can lag in XR). */
+  tick(): void {
     const c = this.s.ctx;
     if (!c || c.state !== 'running') return;
     const now = c.currentTime;
-    const { hits, notes } = this.seq.advance(now, now + AUDIO.lookahead);
+    const { hits, notes } = this.seq.advance(now, now + AUDIO.lookahead, AUDIO.lateSkip);
     for (const h of hits) this.drum(h);
     for (const n of notes) this.note(n);
     this.stats.hits += hits.length; this.stats.notes += notes.length;

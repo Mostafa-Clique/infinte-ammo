@@ -32,7 +32,10 @@ export class Synth {
     const c = this.ctx;
     this.master = c.createGain();
     this.master.gain.value = AUDIO.master;
-    this.master.connect(c.destination);
+    // A limiter, so a boss explosion over a full beat does not clip.
+    const lim = c.createDynamicsCompressor();
+    lim.threshold.value = AUDIO.limitThreshold; lim.ratio.value = 12; lim.attack.value = 0.003; lim.release.value = 0.25; lim.knee.value = 6;
+    this.master.connect(lim).connect(c.destination);
     this.buses = { sfx: c.createGain(), music: c.createGain(), voice: c.createGain() };
     for (const b of Object.values(this.buses)) b.connect(this.master);
     this.applySwitches(this.prefs.all(), true);
@@ -47,6 +50,8 @@ export class Synth {
       wd[i] = r;
     }
     this.onReady();
+    // iOS, and Chrome after a non-activating key, create the context suspended.
+    if (c.state !== 'running') void c.resume().catch(() => {});
   }
 
   /** Subclasses start their loops here, once the context exists. */

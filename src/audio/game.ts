@@ -97,6 +97,7 @@ export function wireAudio(bus: EventBus<GameEvents>): void {
   wired = true;
   const unlock = () => { audio.unlock(); audio.voice.prime(); };
   for (const ev of ['pointerdown', 'keydown', 'touchend'] as const) window.addEventListener(ev, unlock, { capture: true });
+  window.addEventListener('pagehide', () => audio.voice.stop()); // Chrome keeps speaking across navigation
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { audio.voice.stop(); void audio.ctx?.suspend().catch(() => {}); } else audio.wake();
   });

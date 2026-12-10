@@ -1034,6 +1034,7 @@ const clock = new THREE.Clock();
 let paused = false;
 let timeScale = 1; // play-test hook only
 renderer.setAnimationLoop(() => {
+  sound.music.tick();
   const dt = Math.min(clock.getDelta(), 0.05) * timeScale;
   if (paused) { renderer.render(scene, camera); return; }
   clockT += dt;
@@ -1166,6 +1167,7 @@ for (const c of ['music', 'sfx', 'voice'] as AudioChannel[]) {
   vrPrefs.onChange((s) => { box.checked = s[c]; });
 }
 window.addEventListener('keydown', (e) => { if ((e.key === 'm' || e.key === 'M') && !e.repeat) vrPrefs.toggle('music'); });
+window.addEventListener('pagehide', () => sound.voices.stop()); // Chrome keeps speaking across navigation
 document.addEventListener('visibilitychange', () => {
   if (renderer.xr.isPresenting) return; // the XR session's own visibility event handles headsets
   if (document.hidden) { sound.voices.stop(); void sound.ctx?.suspend().catch(() => {}); } else sound.wake();
@@ -1222,6 +1224,7 @@ renderer.xr.addEventListener('sessionstart', () => {
 });
 renderer.xr.addEventListener('sessionend', () => {
   paused = false;
+  sound.unlock(); // the session may have ended while blurred, with sound suspended
   camera.position.set(0, VR.eyeHeight, 0);
   camera.fov = 70; camera.zoom = 1;
   camera.aspect = window.innerWidth / window.innerHeight;
@@ -1262,6 +1265,7 @@ void (async () => {
     standIns: [...standIns.keys()],
   }),
   begin,
+  sound,
   audio: () => ({ ctx: sound.ctx?.state ?? 'none', mood: sound.music.mood, playing: sound.music.playing, music: { ...sound.music.stats }, voice: { ...sound.voices.stats }, prefs: vrPrefs.all() }),
   speed: (k: number) => { timeScale = k; },
   select: () => select(rayFromScreen(0, 0), null),

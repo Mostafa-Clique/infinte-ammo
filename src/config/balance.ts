@@ -391,7 +391,9 @@ export const AUDIO = {
   sfx: 0.7,                // effects bus
   duck: 0.4,               // music drops to this fraction while someone speaks
   duckTime: 0.12,          // ramp time constant for ducking
-  lookahead: 0.12,         // the beat scheduler books notes this far ahead
+  limitThreshold: -10,     // dB, master limiter
+  lookahead: 0.2,          // the beat scheduler books notes this far ahead
+  lateSkip: 0.02,          // a step this late (main-thread hitch) is dropped, not crammed
   tick: 0.025,             // ...and wakes this often
   shotGap: 0.05,           // at most one gunshot sound per this many seconds (shotguns fire 6 pellets in one shot)
   hitGap: 0.035,           // same for enemy-hit ticks
@@ -399,5 +401,6 @@ export const AUDIO = {
   voiceVolume: 1,
   thoughtVolume: 0.75,     // Jin's thoughts, in (parentheses)
   lineHoldMax: 14,         // a spoken cutscene or caption line never holds the story longer than this
-  lineHoldPad: 0.35,       // after speech ends, wait this long before auto-advancing
+  lineHoldPad: 0.35,
+  captionQueueHold: 2,     // in-fight captions with more queued behind them hold at most this long past their time       // after speech ends, wait this long before auto-advancing
 };

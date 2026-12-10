@@ -12,6 +12,7 @@ export function spokenLine(raw: string): SpokenLine | null {
   const thought = /^\(.*\)$/s.test(s);
   if (thought) s = s.slice(1, -1);
   s = s.replace(/\*[^*]*\*/g, ' ').replace(/\[[^\]]*\]/g, ' ');
+  if (!thought) s = s.replace(/^\s*\([^)]*\)\s*/, ''); // "(far away) ...nobody survives": a stage direction
   s = s.replace(/[*_~`#>|]/g, ' ').replace(/\.{3,}/g, '...').replace(/\s+/g, ' ').trim();
   s = s.replace(/^[,.;:!?-]+\s*/, '');
   if (!/[\p{L}\p{N}]/u.test(s)) return null;
@@ -65,12 +66,19 @@ export function castVoices(voices: VoiceInfo[], speakers: [string, VoiceProfile]
     any: usable,
   };
   const turn = { m: 0, f: 0, any: 0 };
+  // The first speaker (the lead) keeps their voice: others skip it while their pool has another.
+  let lead = -1;
   for (const [who, p] of speakers) {
+    if (p.like) continue;
     let key: 'm' | 'f' | 'any' = p.sex;
     if (key !== 'any' && !pools[key].length) key = 'any';
     const pool = pools[key];
-    out.set(who, pool[turn[key] % pool.length].i);
+    const others = lead >= 0 && pool.length > 1 ? pool.filter((x) => x.i !== lead) : pool;
+    const pick = others[turn[key] % others.length].i;
+    out.set(who, pick);
+    if (lead < 0) lead = pick;
     turn[key] += 1;
   }
+  for (const [who, p] of speakers) if (p.like && out.has(p.like)) out.set(who, out.get(p.like)!);
   return out;
 }

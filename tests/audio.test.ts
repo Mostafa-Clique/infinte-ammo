@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { BeatSequencer, STEPS, stepLen, noteHz } from '../src/systems/BeatSequencer';
 import { spokenLine, baseSpeaker, castVoices, voiceSex, voiceScore } from '../src/systems/Speech';
 import { AudioPrefs } from '../src/systems/AudioPrefs';
+import { Voice } from '../src/audio/voice';
 import { GROOVES, type Groove } from '../src/config/music';
 import { CAST_VOICES } from '../src/config/voices';
 import * as S from '../src/config/script';
@@ -37,23 +38,20 @@ describe('BeatSequencer', () => {
     expect(n).toBe(Math.ceil(4.12 / (stepLen(100) * 2)));
   });
 
-  it('switches mood on the next bar line, and stops there for null', () => {
+  it('switches mood on the next beat from the top of the new loop, and stops there for null', () => {
     const s = new BeatSequencer();
     s.set(g(120), 0);
-    s.advance(0, 0.5); // 4 steps in
-    const b = g(120, '....x...........');
-    s.set(b, 0.5);
+    s.advance(0, 0.3); // steps 0-2 booked; the next beat is step 4 at 0.5 s
+    const b = g(120, 'x...x...........');
+    s.set(b, 0.3);
     expect(s.current).not.toBe(b);
-    const t = s.advance(0.5, 2.1);
+    const t = s.advance(0.3, 1.1);
     expect(s.current).toBe(b);
-    // Bar line at 2.0 s: the rest of the old bar had no hits, and the new groove's step-4 kick is at 2.5 s.
-    expect(t.hits.every((h) => h.time < 2)).toBe(true);
-    const u = s.advance(2.1, 2.6);
-    expect(u.hits.map((h) => h.time)).toEqual([2.5]);
-    s.set(null, 2.6);
-    s.advance(2.6, 4.1);
+    expect(t.hits.map((h) => h.time)).toEqual([0.5, 1.0]); // b's step 0 and step 4
+    s.set(null, 1.1);
+    s.advance(1.1, 1.6);
     expect(s.current).toBeNull();
-    expect(s.advance(4.1, 6).hits).toHaveLength(0);
+    expect(s.advance(1.6, 4).hits).toHaveLength(0);
   });
 
   it('rejoins the beat after the page slept instead of firing a backlog', () => {
@@ -191,5 +189,93 @@ describe('cast coverage', () => {
     expect(names.size).toBeGreaterThan(30);
     const missing = [...names].filter((n) => !CAST_VOICES[n] && !CAST_VOICES[baseSpeaker(n)]);
     expect(missing).toEqual([]);
+  });
+});
+
+describe('BeatSequencer edge cases', () => {
+  it('setting the current groove again cancels a pending switch', () => {
+    const s = new BeatSequencer();
+    const a = g(120); const b = g(120, '..x.............');
+    s.set(a, 0); s.advance(0, 0.3);
+    s.set(b, 0.3); s.set(a, 0.3);
+    s.advance(0.3, 2.5);
+    expect(s.current).toBe(a);
+  });
+  it('a stall still applies the pending groove on the next beat', () => {
+    const s = new BeatSequencer();
+    const a = g(120); const b = g(120, 'x.x.x.x.x.x.x.x.');
+    s.set(a, 0); s.advance(0, 0.1);
+    s.set(b, 0.1);
+    const t = s.advance(5.1, 5.3); // 5 s asleep: 2.5 bars
+    expect(t.hits.every((h) => h.time >= 5.1 - 0.02)).toBe(true);
+    s.advance(5.3, 5.9); // at least one beat later
+    expect(s.current).toBe(b);
+  });
+  it('drops a step that is already late instead of cramming it', () => {
+    const s = new BeatSequencer();
+    s.set(g(120, 'xxxxxxxxxxxxxxxx'), 0);
+    s.advance(0, 0.05); // books step 0
+    const t = s.advance(0.2, 0.3); // steps at 0.125 (late) and 0.25
+    expect(t.hits.map((h) => h.time)).toEqual([0.25]);
+  });
+});
+
+describe('Voice', () => {
+  const setup = (voices: { name: string; lang: string; localService?: boolean }[]) => {
+    const spoken: { text: string; onend?: () => void }[] = [];
+    let cancels = 0;
+    const engine = { speak: (u: { text: string }) => { spoken.push(u); }, cancel: () => { cancels++; }, getVoices: () => voices as unknown as SpeechSynthesisVoice[], onvoiceschanged: null };
+    const ducks: boolean[] = [];
+    const synth = { duck: (on: boolean) => ducks.push(on), ctx: null, group: () => null } as unknown as ConstructorParameters<typeof Voice>[0];
+    const prefs = new AudioPrefs(null);
+    const v = new Voice(synth, prefs, engine as never, (t) => ({ text: t } as unknown as SpeechSynthesisUtterance));
+    return { v, spoken, ducks, prefs, cancels: () => cancels };
+  };
+  it('speaks the cleaned line in the speaker\'s voice and ducks the music until it ends', () => {
+    const { v, spoken, ducks } = setup([{ name: 'Google UK English Female', lang: 'en-GB' }, { name: 'Google UK English Male', lang: 'en-GB' }]);
+    v.say('Celeste', '*sweetly* Hello, Jin.');
+    expect(spoken).toHaveLength(1);
+    const u = spoken[0] as unknown as SpeechSynthesisUtterance;
+    expect(u.text).toBe('Hello, Jin.');
+    expect(u.voice?.name).toBe('Google UK English Female');
+    expect(v.busy()).toBe(true);
+    expect(ducks).toContain(true);
+    u.onend!(new Event('end') as SpeechSynthesisEvent);
+    expect(v.busy()).toBe(false);
+    expect(ducks.at(-1)).toBe(false);
+  });
+  it('a stale end event from a cut-off line does not end the new one', () => {
+    const { v, spoken, cancels } = setup([{ name: 'Daniel', lang: 'en-GB' }]);
+    v.say('Jin', 'One.');
+    const first = spoken[0] as unknown as SpeechSynthesisUtterance;
+    v.say('Jin', 'Two.'); // deferred speak after cancel
+    expect(cancels()).toBeGreaterThan(0);
+    first.onend!(new Event('end') as SpeechSynthesisEvent);
+    expect(v.busy()).toBe(true);
+  });
+  it('says nothing with voices switched off, and falls back to blips without voices', () => {
+    const a = setup([{ name: 'Daniel', lang: 'en-GB' }]);
+    a.prefs.set('voice', false);
+    a.v.say('Jin', 'Hi.');
+    expect(a.spoken).toHaveLength(0);
+    expect(a.v.stats.mode).toBe('off');
+    const b = setup([]);
+    b.v.say('Jin', 'Hi there.');
+    expect(b.spoken).toHaveLength(0);
+    expect(b.v.stats.mode).toBe('blip');
+  });
+});
+
+describe('voice casting details', () => {
+  it('the lead keeps a voice to himself, and an echo shares it', () => {
+    const voices = [{ name: 'Daniel', lang: 'en-GB' }, { name: 'Alex', lang: 'en-US' }, { name: 'Samantha', lang: 'en-US' }];
+    const m = castVoices(voices, Object.entries(CAST_VOICES));
+    const jin = m.get('Jin');
+    for (const [who, i] of m) if (who !== 'Jin' && who !== 'Echo of Jin') expect(i, who).not.toBe(jin);
+    expect(m.get('Echo of Jin')).toBe(jin);
+  });
+  it('drops a leading stage direction in parentheses', () => {
+    expect(spokenLine('(far away) ...nobody survives that.')?.text).toBe('nobody survives that.');
+    expect(spokenLine('(far away)')).toEqual({ text: 'far away', thought: true });
   });
 });

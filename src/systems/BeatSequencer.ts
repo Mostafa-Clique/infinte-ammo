@@ -1,5 +1,5 @@
 // Step sequencer for the beatbox music. Plain TypeScript: it only works out which drum hits and notes
-// fall in a window of time; an audio layer turns them into sound. Mood changes land on the next bar.
+// fall in a window of time; an audio layer turns them into sound. Mood changes land on the next beat, starting the new loop from its top.
 import type { Groove } from '../config/music';
 
 export type Lane = 'kick' | 'snare' | 'hat' | 'open' | 'click';
@@ -27,7 +27,7 @@ export class BeatSequencer {
   get current(): Groove | null { return this.groove; }
   get position(): { bar: number; step: number } { return { bar: this.bar, step: this.step }; }
 
-  /** Switch groove. From silence it starts at `now`; otherwise at the next bar line. null fades to silence there. */
+  /** Switch groove. From silence it starts at `now`; otherwise on the next beat (every 4th step). null stops there. */
   set(g: Groove | null, now: number): void {
     if (g === this.groove && this.pending === undefined) return;
     if (!this.groove) { this.groove = g; this.bar = 0; this.step = 0; this.next = now; this.pending = undefined; return; }
@@ -35,7 +35,7 @@ export class BeatSequencer {
   }
 
   /** Book every step that starts before `until`. Steps already in the past are skipped (a stalled tab), not crammed. */
-  advance(now: number, until: number): Tick {
+  advance(now: number, until: number, lateSkip = 0.02): Tick {
     const out: Tick = { hits: [], notes: [] };
     if (!this.groove) return out;
     if (this.next < now - 0.25) {
@@ -48,14 +48,16 @@ export class BeatSequencer {
       this.step = total % STEPS;
     }
     while (this.groove && this.next < until) {
-      if (this.step === 0 && this.pending !== undefined) {
-        this.groove = this.pending; this.pending = undefined; this.bar = 0;
+      if (this.step % 4 === 0 && this.pending !== undefined) {
+        this.groove = this.pending; this.pending = undefined; this.bar = 0; this.step = 0;
         if (!this.groove) break;
       }
       const g = this.groove;
       const len = stepLen(g.bpm);
       const bar = g.bars[this.bar % g.bars.length];
       const t = this.next + (this.step % 2 === 1 ? g.swing * len : 0);
+      // A step already in the past (a short hitch) is skipped rather than played late on top of the next one.
+      if (t < now - lateSkip) { this.next += len; this.step += 1; if (this.step >= STEPS) { this.step = 0; this.bar += 1; } continue; }
       for (const lane of LANES) {
         const c = bar[lane][this.step];
         if (c === 'x' || c === 'o') out.hits.push({ time: t, lane, vel: (c === 'x' ? 1 : 0.45) * g.gain });

@@ -8,8 +8,10 @@ import type { Synth } from './synth';
 
 const profile = (who: string): VoiceProfile => CAST_VOICES[who] ?? CAST_VOICES[baseSpeaker(who)] ?? DEFAULT_VOICE;
 
+type SpeechEngine = Pick<SpeechSynthesis, 'speak' | 'cancel' | 'getVoices'> & Partial<Pick<SpeechSynthesis, 'addEventListener' | 'onvoiceschanged'>>;
+const browserSpeech = (): SpeechEngine | null => (typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null);
+
 export class Voice {
-  private synth = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
   private voices: SpeechSynthesisVoice[] = [];
   private cast = new Map<string, number>();
   private extra = new Map<string, number>();
@@ -23,11 +25,17 @@ export class Voice {
   /** Play-test record. */
   readonly stats = { lines: 0, speech: 0, blips: 0, lastWho: '', lastText: '', mode: 'none' as 'none' | 'speech' | 'blip' | 'off' };
 
-  constructor(private s: Synth, private prefs: AudioPrefs) {
+  /** Set when stop() cancelled speech: the next speak waits a moment (Safari/Android drop a speak right after cancel). */
+  private cancelled = false;
+
+  constructor(private s: Synth, private prefs: AudioPrefs, private synth: SpeechEngine | null = browserSpeech(), private makeUtterance = (t: string) => new SpeechSynthesisUtterance(t)) {
     prefs.onChange((p) => { if (!p.voice) this.stop(); });
     if (this.synth) {
       this.load();
-      this.synth.addEventListener?.('voiceschanged', () => this.load());
+      // Older Safari's speechSynthesis is not an EventTarget: use the handler property too.
+      const reload = () => this.load();
+      if (this.synth.addEventListener) this.synth.addEventListener('voiceschanged', reload);
+      else this.synth.onvoiceschanged = reload;
     }
   }
 
@@ -43,7 +51,7 @@ export class Voice {
   prime(): void {
     if (this.primed || !this.synth) return;
     this.primed = true;
-    try { const u = new SpeechSynthesisUtterance(''); u.volume = 0; this.synth.speak(u); } catch { /* ignore */ }
+    try { const u = this.makeUtterance(' '); u.volume = 0; this.synth.speak(u); } catch { /* ignore */ }
   }
 
   get hasSpeech(): boolean { return !!this.synth && this.voices.length > 0 && this.cast.size > 0; }
@@ -59,11 +67,12 @@ export class Voice {
     const name = who || 'Narrator';
     this.stats.lines += 1; this.stats.lastWho = name; this.stats.lastText = line.text;
     if (!this.prefs.get('voice')) { this.stats.mode = 'off'; return; }
+    if (this.synth && !this.voices.length) this.load(); // iOS often lists voices late and never says so
     const p = profile(name);
     const words = line.text.split(' ').length;
     const token = ++this.token;
     if (this.hasSpeech) {
-      const u = new SpeechSynthesisUtterance(line.text);
+      const u = this.makeUtterance(line.text);
       const idx = this.voiceFor(name);
       if (idx !== undefined) u.voice = this.voices[idx];
       u.lang = u.voice?.lang ?? 'en-US';
@@ -77,7 +86,12 @@ export class Voice {
       this.until = performance.now() + Math.min(AUDIO.lineHoldMax, 1.2 + (words / 2.5) * 1.6 / u.rate) * 1000;
       this.s.duck(true);
       this.stats.speech += 1; this.stats.mode = 'speech';
-      this.synth!.speak(u);
+      const engine = this.synth!;
+      if (this.cancelled) setTimeout(() => { if (token === this.token) engine.speak(u); }, 60);
+      else engine.speak(u);
+      this.cancelled = false;
+      // Watchdog: some engines never report the end (a dropped speak, Chrome's cut-off on online voices).
+      setTimeout(() => { if (token === this.token && this.active) { try { engine.cancel(); } catch { /* ignore */ } this.finish(); } }, this.until - performance.now() + 250);
       return;
     }
     // Blips: about four words a second.
@@ -112,7 +126,7 @@ export class Voice {
 
   stop(): void {
     this.token += 1;
-    if (this.current && this.synth) { try { this.synth.cancel(); } catch { /* ignore */ } }
+    if (this.current && this.synth) { try { this.synth.cancel(); this.cancelled = true; } catch { /* ignore */ } }
     if (this.blipGroup && this.s.ctx) { this.blipGroup.gain.setValueAtTime(0, this.s.ctx.currentTime); }
     this.finish();
   }

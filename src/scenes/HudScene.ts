@@ -78,7 +78,7 @@ export class HudScene extends Phaser.Scene {
       bus.on('playerDamaged', (d) => { if (!d.blocked) this.flash = 0.25; }),
       bus.on('achievement', (a) => this.toast(a.name)),
     ];
-    this.events.once('shutdown', () => { this.unsub.forEach((u) => u()); touch.move = null; touch.aim = null; });
+    this.events.once('shutdown', () => { bus.emit('line', null); this.unsub.forEach((u) => u()); touch.move = null; touch.aim = null; });
     this.setupTouch();
     const act = this.scene.get('Act') as ActScene;
     LEAVE.y = touch.enabled ? 176 : 132;
@@ -241,7 +241,9 @@ export class HudScene extends Phaser.Scene {
     const held = ['Wheel', 'Choice', 'Cine'].some((k) => this.scene.isActive(k));
     if (!held) { this.capLeft -= dt; this.capAge += dt; }
     // A spoken caption stays up until the voice is done (capped).
-    const talking = !!this.capText.text && audio.voice.busy() && this.capAge < AUDIO.lineHoldMax;
+    // With more lines waiting, hold only a little past the caption's own time so barks stay near their moment.
+    const holdMax = this.captions.length ? this.capLeft + this.capAge + AUDIO.captionQueueHold : AUDIO.lineHoldMax;
+    const talking = !!this.capText.text && audio.voice.busy() && this.capAge < holdMax;
     if (this.capLeft <= 0 && !held && !talking) {
       const c = this.captions.shift();
       if (c) {
