@@ -53,6 +53,7 @@ export class StoryScene extends Phaser.Scene {
   create(): void {
     this.cameras.main.setBackgroundColor(this.pages[0]?.bg ?? 0x101018);
     bus.emit('mood', { mood: 'story' });
+    bus.emit('upcoming', this.pages);
     this.paintSet();
     this.input.keyboard?.on('keydown-E', () => this.advance());
     this.input.keyboard?.on('keydown-SPACE', () => this.advance());

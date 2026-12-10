@@ -464,6 +464,8 @@ async function runBeat(): Promise<void> {
   mode = 'busy';
   sound.voices.stop();
   sound.music.setMood(moodFor(b));
+  // Fetch the recordings of this line and the next few ahead of time.
+  sound.voices.prefetch([b, ...director.upcoming(8)].filter((x): x is Extract<Beat, { t: 'say' }> => x.t === 'say'));
   const stale = () => token !== beatToken;
   switch (b.t) {
     case 'set':

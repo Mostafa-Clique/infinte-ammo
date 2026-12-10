@@ -397,6 +397,7 @@ export const AUDIO = {
   tick: 0.025,             // ...and wakes this often
   shotGap: 0.05,           // at most one gunshot sound per this many seconds (shotguns fire 6 pellets in one shot)
   hitGap: 0.035,           // same for enemy-hit ticks
+  voiceBus: 0.95,          // recorded lines and blips (recordings are normalised to -17 LUFS)
   voiceRate: 1.02,         // base speech rate, multiplied by each speaker's own
   voiceVolume: 1,
   thoughtVolume: 0.75,     // Jin's thoughts, in (parentheses)

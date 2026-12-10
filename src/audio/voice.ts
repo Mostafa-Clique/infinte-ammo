@@ -1,10 +1,13 @@
-// Spoken dialogue through the browser's speech synthesis, one voice per speaker. Where the browser has
-// no speech voices (some headsets, headless browsers), each word gets a soft blip pitched per speaker.
+// Spoken dialogue. Scripted lines play their pre-recorded clip (public/vo, see tools/vo). Anything else (lines
+// with live numbers, or when a clip cannot load) uses the browser's speech synthesis, one voice per speaker;
+// where the browser has no speech voices either, each word gets a soft blip pitched per speaker.
 import { AUDIO } from '../config/balance';
 import { CAST_VOICES, DEFAULT_VOICE, type VoiceProfile } from '../config/voices';
 import { baseSpeaker, castVoices, spokenLine, type VoiceInfo } from '../systems/Speech';
 import type { AudioPrefs } from '../systems/AudioPrefs';
 import type { Synth } from './synth';
+import type { ClipBank } from './clips';
+import { voiceKey } from '../systems/VoiceLines';
 
 const profile = (who: string): VoiceProfile => CAST_VOICES[who] ?? CAST_VOICES[baseSpeaker(who)] ?? DEFAULT_VOICE;
 
@@ -23,7 +26,11 @@ export class Voice {
   private until = 0;           // performance.now() ms after which busy() is false whatever the engine says
   private primed = false;
   /** Play-test record. */
-  readonly stats = { lines: 0, speech: 0, blips: 0, lastWho: '', lastText: '', mode: 'none' as 'none' | 'speech' | 'blip' | 'off' };
+  readonly stats = { lines: 0, clips: 0, speech: 0, blips: 0, lastWho: '', lastText: '', mode: 'none' as 'none' | 'clip' | 'speech' | 'blip' | 'off' };
+  private source: AudioBufferSourceNode | null = null;
+  private clipGain: GainNode | null = null;
+  /** Pre-recorded lines; set by the edition once it knows where public/vo is served. */
+  bank: ClipBank | null = null;
 
   /** Set when stop() cancelled speech: the next speak waits a moment (Safari/Android drop a speak right after cancel). */
   private cancelled = false;
@@ -67,10 +74,44 @@ export class Voice {
     const name = who || 'Narrator';
     this.stats.lines += 1; this.stats.lastWho = name; this.stats.lastText = line.text;
     if (!this.prefs.get('voice')) { this.stats.mode = 'off'; return; }
+    const token = ++this.token;
+    const key = voiceKey(who, raw);
+    const c = this.s.ctx;
+    if (this.bank && c && this.bank.has(key)) { this.playClip(key!, c, token, who, raw); return; }
+    this.speak(name, line, token);
+  }
+
+  /** Download the recordings of lines that are about to be said. */
+  prefetch(lines: { who?: string; text: string }[]): void {
+    if (!this.bank || !this.prefs.get('voice')) return;
+    for (const l of lines) this.bank.prefetch(voiceKey(l.who, l.text));
+  }
+
+  private playClip(key: string, c: AudioContext, token: number, who: string | undefined, raw: string): void {
+    this.active = true;
+    // Hold while it loads and plays; if loading stalls, the hold ends anyway.
+    this.until = performance.now() + (this.bank!.duration(key) + 2.5) * 1000;
+    this.stats.clips += 1; this.stats.mode = 'clip';
+    this.s.duck(true);
+    void this.bank!.get(key, c).then((buf) => {
+      if (token !== this.token) return;
+      if (!buf) { this.stats.clips -= 1; const line = spokenLine(raw); if (line) this.speak(who || 'Narrator', line, token); else this.finish(); return; }
+      const g = this.s.group('voice');
+      if (!g) { this.finish(); return; }
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      src.connect(g);
+      src.onended = () => { if (token === this.token) this.finish(); };
+      this.source = src; this.clipGain = g;
+      this.until = performance.now() + (buf.duration + 0.5) * 1000;
+      src.start();
+    });
+  }
+
+  private speak(name: string, line: { text: string; thought: boolean }, token: number): void {
     if (this.synth && !this.voices.length) this.load(); // iOS often lists voices late and never says so
     const p = profile(name);
     const words = line.text.split(' ').length;
-    const token = ++this.token;
     if (this.hasSpeech) {
       const u = this.makeUtterance(line.text);
       const idx = this.voiceFor(name);
@@ -132,10 +173,18 @@ export class Voice {
     this.token += 1;
     if (this.current && this.synth) { try { this.synth.cancel(); this.cancelled = true; } catch { /* ignore */ } }
     if (this.blipGroup && this.s.ctx) { this.blipGroup.gain.setValueAtTime(0, this.s.ctx.currentTime); }
+    if (this.source && this.clipGain && this.s.ctx) {
+      // A short fade instead of a click.
+      const t = this.s.ctx.currentTime;
+      this.clipGain.gain.setValueAtTime(this.clipGain.gain.value, t);
+      this.clipGain.gain.linearRampToValueAtTime(0, t + 0.04);
+      try { this.source.stop(t + 0.05); } catch { /* already stopped */ }
+    }
     this.finish();
   }
 
   private finish(): void {
+    if (this.clipGain) { const g = this.clipGain; this.clipGain = null; this.source = null; setTimeout(() => g.disconnect(), 200); }
     if (this.blipGroup) { const g = this.blipGroup; this.blipGroup = null; setTimeout(() => g.disconnect(), 200); }
     this.active = false;
     this.current = null;

@@ -60,6 +60,7 @@ export class CineScene extends Phaser.Scene {
       this.time.delayedCall(CINE.cardMs, () => this.finish());
       return;
     }
+    bus.emit('upcoming', this.data_.lines);
     this.box = this.add.graphics();
     this.portrait = this.add.image(0, 0, ATLAS, 'chars/hero').setScale(3.2).setVisible(false);
     this.who = text(this, 0, 0, '', 22, '#ffffff', { fontStyle: 'bold' });

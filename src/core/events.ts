@@ -24,6 +24,8 @@ export interface GameEvents {
   mood: { mood: Mood };
   /** A dialogue line is on screen (story page, cutscene, caption): speak it. null stops speech. */
   line: { who?: string; text: string } | null;
+  /** Lines about to be said (a story scene, a cutscene): their recordings are fetched ahead. */
+  upcoming: { who?: string; text: string }[];
   ui: { kind: 'click' | 'buy' | 'spin' | 'land' | 'pause' };
 }
 

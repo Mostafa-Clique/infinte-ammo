@@ -74,7 +74,7 @@ export class Synth {
     const set = (g: GainNode, v: number) => { if (instant) g.gain.value = v; else g.gain.setTargetAtTime(v, t, AUDIO.duckTime); };
     set(this.buses.music, s.music ? AUDIO.music * (this.ducked ? AUDIO.duck : 1) : 0);
     set(this.buses.sfx, s.sfx ? AUDIO.sfx : 0);
-    set(this.buses.voice, s.voice ? AUDIO.sfx : 0);
+    set(this.buses.voice, s.voice ? AUDIO.voiceBus : 0);
   }
 
   private dest(d: Dest): AudioNode { return typeof d === 'string' ? this.buses[d] : d; }
