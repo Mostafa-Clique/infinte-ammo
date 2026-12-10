@@ -79,6 +79,8 @@ def speakable(s):
     # Kokoro may spell out words in capitals: shout in words, not letters (names keep their capital).
     s = re.sub(r"\b[A-Z][A-Z'\-]+\b(?![a-z\-])", lambda m: m.group(0) if m.group(0) in KEEP_CAPS else m.group(0).capitalize() if m.group(0).capitalize() in NAMES else m.group(0).lower(), s)
     s = s.replace('#', ' number ').replace('&', ' and ')
+    # A stutter "Y-you" is read as the letter Y: say the word twice instead, "You, you".
+    s = re.sub(r"\b([A-Za-z])-(\1[a-z']*)", lambda m: m.group(1).upper() + m.group(2)[1:] + ', ' + m.group(2).lower() if m.group(1).isupper() else m.group(2) + ', ' + m.group(2), s, flags=re.I)
     return s[:1].upper() + s[1:]
 
 NAMES = {'Rowe', 'Ankhet', 'Grukk', 'Jin', 'Ghost', 'Hand', 'Infinite', 'Ammo', 'System', 'Administrator', 'Ancient', 'Spirit', 'Gunner', 'Bone', 'Guardian', 'Lord', 'Trial', 'Starter', 'Pistol', 'Commander', 'Soul', 'Slaughter', 'Instinctive', 'Shot', 'Bloodthirst', 'Frenzy'}
