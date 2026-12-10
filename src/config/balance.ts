@@ -316,3 +316,67 @@ export const BEAT_PAUSE = 2.5;
 
 /** Bonus exam: the Association Limiter caps Damage Amplification at this multiplier. NEW 2026-12-06. */
 export const EXAM_DAMAGE_CAP = 2;
+
+/**
+ * VR story edition (/vr), NEW 2026-12-09. Distances in metres, times in seconds.
+ * Deliberately slow: few enemies at a time, slow walkers, no death (a hit only knocks them back).
+ */
+export const VR = {
+  eyeHeight: 1.6,          // desktop/phone camera height; headsets use their own
+  charsPerSec: 32,         // narration typewriter
+  minRead: 1.2,            // a page cannot be skipped before this
+  fade: 0.9,               // fade out/in between stations and scenes
+  chapterHold: 4.5,        // chapter title card
+  panelDistance: 2.0,      // narration panel, toward the speaker
+  panelDrop: 0.55,         // below eye level, so the speaker's face stays visible
+  panelTilt: -0.27,        // tilted up toward the eyes (rad)
+  choiceRaise: 0.25,       // choice panels sit higher so four buttons stay in view
+  noteCone: 6,             // degrees: how close a pointer must be to a gold detail light
+  afterFightLock: 1.0,     // seconds of ignored trigger after a fight, so spare shots don't skip a line
+  fightOutro: 1.8,         // pause between the last kill and the next line
+  tipLife: 10,             // a detail card stays up this long
+  cardFadeIn: 1.2, cardFadeOut: 0.8,
+  wheelTurns: 2, wheelSpin: 6, wheelSettle: 1.6,
+  trialSpawn: { spawnMin: 6, spawnMax: 12, spawnArc: 1.2, maxAlive: 3, spawnGap: 0.7 },
+  hitFlash: 0.3,           // red edge flash when struck (s), opacity capped at 0.2
+  seatedLift: 0.45,        // seated mode raises the floor this much
+  fireCooldown: 0.22,      // infinite ammo, but a calm trigger (hold to keep firing)
+  shotDamage: 1,
+  vitalMult: 3,            // boss "shoot here" stickers
+  barrelRadius: 4,         // red barrels in the factory
+  barrelDamage: 6,
+  spawnMin: 13,            // enemies appear this far away...
+  spawnMax: 19,
+  spawnArc: 1.1,           // ...within this many radians either side of the way the player faces
+  reach: 1.7,              // an enemy this close strikes, then is knocked back
+  reachPerScale: 1.1,      // big foes stop further out (queen ~3.7 m, guardian ~3.9 m)
+  knockback: 7,
+  maxAlive: 4,             // the rest of a wave waits its turn
+  spawnGap: 1.6,           // seconds between arrivals
+  snapTurn: Math.PI / 6,   // thumbstick snap turn
+  trialTargets: 8,         // Trial One, slow edition
+  trialTime: 75,
+};
+
+/** VR enemy kinds: shots to kill (x shotDamage), walk speed m/s, body scale. */
+export const VR_FOES = {
+  goblin: { hp: 2, speed: 0.9, scale: 0.8 },
+  goblinCommander: { hp: 16, speed: 0.45, scale: 1.7 },
+  spider: { hp: 2, speed: 1.0, scale: 0.7 },
+  general: { hp: 18, speed: 0.4, scale: 2.0 },
+  twin: { hp: 5, speed: 1.2, scale: 1.0 },
+  queen: { hp: 30, speed: 0.3, scale: 2.8 },
+  thug: { hp: 3, speed: 0.8, scale: 1.0 },
+  tiger: { hp: 14, speed: 0.5, scale: 1.4 },
+  ghostHand: { hp: 10, speed: 0.6, scale: 1.05 },
+  clone: { hp: 1, speed: 0.6, scale: 1.05 },
+  bloodRaven: { hp: 12, speed: 0.7, scale: 1.05 },
+  boneBeast: { hp: 2, speed: 1.1, scale: 0.9 },
+  target: { hp: 1, speed: 0, scale: 0.6 },
+  guardian: { hp: 36, speed: 0.35, scale: 3.0 },
+  elite: { hp: 3, speed: 0.8, scale: 1.0 },
+  crow: { hp: 4, speed: 0.9, scale: 1.0 },
+  bodyguard: { hp: 6, speed: 0.6, scale: 1.2 },
+  warden: { hp: 40, speed: 0.35, scale: 1.6 },
+} as const;
+export type VrFoe = keyof typeof VR_FOES;
