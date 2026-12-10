@@ -37,8 +37,9 @@ describe('recordings are in sync with the script', () => {
   it('reads dialogue out of scene code: constants in templates, both sides of a choice, voice text', () => {
     expect(literal('`${TRIAL1.targets} OF ${TRIAL1.targets}.`')).toBe('40 OF 40.');
     expect(literal('`${hits} OF 40`')).toBeNull();
-    const src = `s.say('Jin', hot ? 'Too hot.' : 'Cool.', 2.5);\n s.cut([{ who: 'Boss', text: \`\${n} SECONDS.\`, voice: 'ACCEPTABLE.' }]);`;
-    expect(sourceLines(src).map((l) => [l.who, l.text])).toEqual([['Boss', 'ACCEPTABLE.'], ['Jin', 'Too hot.'], ['Jin', 'Cool.']]);
+    const src = `s.say('Jin', a.has('x') ? 'Too hot.' : 'Cool.', 2.5);\n s.cut([{ who: 'Boss', text: \`\${n} SECONDS.\`, voice: 'ACCEPTABLE.' },
+      { who: 'Jin', text: run.owned.includes('gun') ? '(Gun.)' : '(No gun.)', focus: p }, { who: 'Jin', text: line }]);\n s.say('Raven', 'Only... RIPPLED it?!');`;
+    expect(sourceLines(src).map((l) => [l.who, l.text])).toEqual([['Boss', 'ACCEPTABLE.'], ['Jin', '(Gun.)'], ['Jin', '(No gun.)'], ['Jin', null], ['Jin', 'Too hot.'], ['Jin', 'Cool.'], ['Raven', 'Only... RIPPLED it?!']]);
   });
   it('no line in the act scenes has live numbers without a recorded voice text', () => {
     expect(unrecordable()).toEqual([]);

@@ -34,14 +34,23 @@ export function literal(src: string): string | null {
 export interface SourceLine { who: string; text: string | null; raw: string; kind: 'cut' | 'say' }
 export function sourceLines(src: string): SourceLine[] {
   const out: SourceLine[] = [];
-  for (const m of src.matchAll(new RegExp(String.raw`who:\s*(${LIT}),\s*text:\s*(${LIT})(?:,\s*voice:\s*(${LIT}))?`, 'g'))) {
-    out.push({ who: literal(m[1]) ?? '', text: literal(m[3] ?? m[2]), raw: m[2], kind: 'cut' });
+  // text is a literal or `cond ? 'a' : 'b'` (both sides are lines).
+  const TEXT = String.raw`(?:${LIT}|[^,'"\x60{}])+?`;
+  for (const m of src.matchAll(new RegExp(String.raw`who:\s*(${LIT}),\s*text:\s*(${TEXT})(?:,\s*voice:\s*(${LIT}))?\s*[,}]`, 'g'))) {
+    const who = literal(m[1]) ?? '';
+    const expr = m[2].trim();
+    if (m[3]) { out.push({ who, text: literal(m[3]), raw: expr, kind: 'cut' }); continue; }
+    const tern = new RegExp(String.raw`^[^?]*\?\s*(${LIT})\s*:\s*(${LIT})$`).exec(expr);
+    const parts = tern ? [tern[1], tern[2]] : [expr];
+    for (const x of parts) out.push({ who, text: new RegExp(`^(?:${LIT})$`).test(x) ? literal(x) : null, raw: x, kind: 'cut' });
   }
   // .say('Who', <args>): every string literal in the arguments (covers `cond ? 'a' : 'b'`); a non-literal
   // argument (a variable) is fine only when it comes from script.ts, which is collected on its own.
   for (const m of src.matchAll(new RegExp(String.raw`\.say\(\s*(${LIT}),\s*((?:${LIT}|[^;'"\x60])*?)\);`, 'g'))) {
     const who = literal(m[1]) ?? '';
-    const lits = [...m[2].matchAll(new RegExp(LIT, 'g'))].map((x) => x[0]);
+    const q = m[2].replace(new RegExp(LIT, 'g'), (x) => ' '.repeat(x.length)).indexOf('?'); // a `?` outside the strings
+    const args = q >= 0 ? m[2].slice(q + 1) : m[2];
+    const lits = [...args.matchAll(new RegExp(LIT, 'g'))].map((x) => x[0]);
     for (const l of lits) out.push({ who, text: literal(l), raw: l, kind: 'say' });
   }
   return out;

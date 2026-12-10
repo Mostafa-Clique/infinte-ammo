@@ -1857,7 +1857,8 @@
   "spoken": "Three scouts, far away. Range +lots. Fine.",
   "thought": true,
   "from": [
-   "vr.act3"
+   "vr.act3",
+   "acts.cut"
   ]
  },
  {
@@ -2171,6 +2172,18 @@
   "text": "Spatial storage bracelet. A pocket dimension. For loot. Finally, a bag.",
   "spoken": "Spatial storage bracelet. A pocket dimension. For loot. Finally, a bag.",
   "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "e7181aa4",
+  "src": "Jin|(t) Three scouts at the far wall. Longwind time. Scroll or press a number to switch.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Three scouts at the far wall. Longwind time. Scroll or press a number to switch.)",
+  "spoken": "Three scouts at the far wall. Longwind time. Scroll or press a number to switch.",
+  "thought": true,
   "from": [
    "acts.cut"
   ]
@@ -2806,6 +2819,30 @@
   "base": "Director Malvane",
   "text": "AUDIT PHASE. Enforcers, he is overdue.",
   "spoken": "AUDIT PHASE. Enforcers, he is overdue.",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "5cfe4fcb",
+  "src": "Director Malvane|AUDIT! Enforcers: itemise him!",
+  "who": "Director Malvane",
+  "base": "Director Malvane",
+  "text": "AUDIT! Enforcers: itemise him!",
+  "spoken": "AUDIT! Enforcers: itemise him!",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "297ca437",
+  "src": "Director Malvane|FINAL AUDIT! Golems: depreciate him!",
+  "who": "Director Malvane",
+  "base": "Director Malvane",
+  "text": "FINAL AUDIT! Golems: depreciate him!",
+  "spoken": "FINAL AUDIT! Golems: depreciate him!",
   "thought": false,
   "from": [
    "acts.cut"
