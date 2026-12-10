@@ -5,6 +5,7 @@ import { achievements } from '../core/achieve';
 import { ACHIEVEMENTS } from '../systems/Achievements';
 import { button, panel, text, W } from './ui';
 import { touch } from '../core/touch';
+import { bus } from '../core/events';
 
 /** Flow indexes of the End screens: the story, the bonus exam, Book Two. */
 const ENDS = flow.steps.map((st, i) => (st.kind === 'end' ? i : -1)).filter((i) => i >= 0);
@@ -14,6 +15,8 @@ export class EndScene extends Phaser.Scene {
 
   create(): void {
     this.cameras.main.setBackgroundColor(0x0d0d14);
+    bus.emit('line', null);
+    bus.emit('mood', { mood: 'end' });
     const s = run.score;
     const p = run.passives;
     const stage = Math.max(0, ENDS.indexOf(flow.index));

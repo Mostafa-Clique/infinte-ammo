@@ -7,13 +7,16 @@ import { CHAPTERS } from './chapters';
 import { SETS, type SetInfo, type Note } from './sets';
 import { foeMesh, vitalSticker } from './foes';
 import { FONT, TextPlane, roundRect, wrap, box, cyl } from './build';
-import { Sound } from './audio';
+import { Sound, vrPrefs } from './audio';
+import type { Mood } from '../config/music';
+import type { AudioChannel } from '../systems/AudioPrefs';
 import { PASSIVES } from '../systems/Passives';
 
 type Mode = 'title' | 'busy' | 'card' | 'say' | 'choice' | 'look' | 'fight' | 'targets' | 'wheel' | 'ended';
 
 const SAVE_KEY = 'infinite-ammo.vr';
 const sound = new Sound();
+sound.music.setMood('title');
 const director = new StoryDirector(CHAPTERS);
 
 // Scratch objects: the XR loop allocates as little as possible per frame.
@@ -459,6 +462,8 @@ async function runBeat(): Promise<void> {
   hideTip();
   if (!b) { showEnd(); return; }
   mode = 'busy';
+  sound.voices.stop();
+  sound.music.setMood(moodFor(b));
   const stale = () => token !== beatToken;
   switch (b.t) {
     case 'set':
@@ -499,6 +504,15 @@ async function runBeat(): Promise<void> {
   }
 }
 
+/** Music for a beat: fights get the fight loop (bosses their own), everything else the quiet story loop. */
+function moodFor(b: Beat): Mood {
+  if (b.t === 'fight') return b.foes.some((f) => f.boss) ? 'boss' : 'fight';
+  if (b.t === 'targets') return 'fight';
+  if (b.t === 'end') return 'end';
+  if (b.t === 'wheel') return sound.music.mood;
+  return 'story';
+}
+
 function showSay(who: string, text: string): void {
   stageStandIn(who);
   const thought = who === 'Jin' && text.startsWith('(');
@@ -510,6 +524,7 @@ function showSay(who: string, text: string): void {
   typing = { who, text, lines, total: text.length, shown: 0, drawn: -1, start: clockT, done: false, thought };
   drawPanel(who, lines, 0, false, thought);
   if (who === 'SYSTEM') sound.ding();
+  sound.voices.say(who, text);
   mode = 'say';
 }
 
@@ -555,6 +570,8 @@ function refreshLook(): void {
 
 function showEnd(): void {
   clearFight();
+  sound.voices.stop();
+  sound.music.setMood('end');
   hidePanels();
   placeUI(VR.panelDistance, undefined, -VR.choiceRaise);
   panel.mesh.visible = true;
@@ -1044,7 +1061,6 @@ renderer.setAnimationLoop(() => {
     else if (now !== typing.drawn && typing.text[now] === ' ') {
       typing.drawn = now;
       drawPanel(typing.who, typing.lines, now, false, typing.thought);
-      sound.voice(typing.who);
     }
   }
   if (mode === 'card') {
@@ -1136,16 +1152,29 @@ function begin(chapter: number): void {
 }
 
 screenBtn.onclick = () => {
-  sound.unlock();
+  sound.unlock(); sound.voices.prime();
   if (mode !== 'title') { title.style.display = 'none'; return; }
   begin(chosenChapter);
 };
 seatedBox.onchange = () => { seated = seatedBox.checked; };
+// Music / Sound / Voices switches (shared with the action game through the same browser storage).
+for (const c of ['music', 'sfx', 'voice'] as AudioChannel[]) {
+  const box = document.getElementById(`audio-${c}`) as HTMLInputElement | null;
+  if (!box) continue;
+  box.checked = vrPrefs.get(c);
+  box.onchange = () => vrPrefs.set(c, box.checked);
+  vrPrefs.onChange((s) => { box.checked = s[c]; });
+}
+window.addEventListener('keydown', (e) => { if ((e.key === 'm' || e.key === 'M') && !e.repeat) vrPrefs.toggle('music'); });
+document.addEventListener('visibilitychange', () => {
+  if (renderer.xr.isPresenting) return; // the XR session's own visibility event handles headsets
+  if (document.hidden) { sound.voices.stop(); void sound.ctx?.suspend().catch(() => {}); } else sound.wake();
+});
 
 async function enterVR(): Promise<void> {
   const xr = (navigator as Navigator & { xr?: XRSystem }).xr;
   if (!xr) return;
-  sound.unlock();
+  sound.unlock(); sound.voices.prime();
   let session: XRSession | null = null;
   try {
     session = await xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking'] });
@@ -1188,7 +1217,7 @@ renderer.xr.addEventListener('sessionstart', () => {
   const s = renderer.xr.getSession();
   s?.addEventListener('visibilitychange', () => {
     paused = s.visibilityState !== 'visible';
-    if (paused) sound.suspend(); else sound.unlock();
+    if (paused) { sound.voices.stop(); sound.suspend(); } else sound.unlock();
   });
 });
 renderer.xr.addEventListener('sessionend', () => {
@@ -1233,6 +1262,7 @@ void (async () => {
     standIns: [...standIns.keys()],
   }),
   begin,
+  audio: () => ({ ctx: sound.ctx?.state ?? 'none', mood: sound.music.mood, playing: sound.music.playing, music: { ...sound.music.stats }, voice: { ...sound.voices.stats }, prefs: vrPrefs.all() }),
   speed: (k: number) => { timeScale = k; },
   select: () => select(rayFromScreen(0, 0), null),
   key: () => select(rayFromScreen(0, 0), null, true),

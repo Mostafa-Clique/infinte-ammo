@@ -1,5 +1,6 @@
 // Typed event bus. Plain TypeScript, no Phaser import.
 import type { EnemyKind, WeaponId } from '../config/balance';
+import type { Mood } from '../config/music';
 
 export interface GameEvents {
   enemyKilled: { id: number; kind: EnemyKind; level: number; xp: number; credits: number; boss: boolean; stolen: boolean; x: number; y: number };
@@ -16,6 +17,14 @@ export interface GameEvents {
   objective: { text: string };
   actComplete: { act: number };
   achievement: { id: string; name: string };
+  // Audio cues (NEW 2026-12-10). Scenes announce what happened; src/audio/game.ts decides how it sounds.
+  shot: { weapon: WeaponId };
+  dash: Record<string, never>;
+  explosion: { big: boolean };
+  mood: { mood: Mood };
+  /** A dialogue line is on screen (story page, cutscene, caption): speak it. null stops speech. */
+  line: { who?: string; text: string } | null;
+  ui: { kind: 'click' | 'buy' | 'spin' | 'land' | 'pause' };
 }
 
 type Handler<T> = (payload: T) => void;

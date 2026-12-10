@@ -5,6 +5,7 @@ import { ARENAS } from '../config/arenas';
 import { huntWaves } from '../systems/PowerCurve';
 import { flow } from '../core/flow';
 import { run } from '../core/RunState';
+import { bus } from '../core/events';
 import { button, FONT, H, panel, text, W } from './ui';
 import { ATLAS, GUN_ART } from '../config/art';
 
@@ -30,6 +31,7 @@ export class ShopScene extends Phaser.Scene {
     this.gearPage = 0;
     this.line = run.credits > 30000 ? 3 : 0;
     flow.save(); // also after a Hunting Grounds trip
+    bus.emit('mood', { mood: 'shop' });
     this.draw();
   }
 
@@ -68,7 +70,7 @@ export class ShopScene extends Phaser.Scene {
         state: owned ? 'owned' : can ? 'buy' : 'no',
         onClick: () => {
           if (owned) { run.weapon = id; this.draw(); return; }
-          run.credits -= w.price; run.owned.push(id); run.weapon = id; this.line = 1; this.draw();
+          run.credits -= w.price; run.owned.push(id); run.weapon = id; this.line = 1; bus.emit('ui', { kind: 'buy' }); this.draw();
         },
       });
     });
@@ -113,6 +115,7 @@ export class ShopScene extends Phaser.Scene {
           const leftCr = g.buy(it.id, run.credits, run.act);
           if (leftCr === null) return;
           run.credits = leftCr;
+          bus.emit('ui', { kind: 'buy' });
           if (it.stats.maxHp) { run.maxHp += it.stats.maxHp; run.hp = run.maxHp; }
           this.line = run.credits > 30000 ? 3 : 1;
           this.draw();

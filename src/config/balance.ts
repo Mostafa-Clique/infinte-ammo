@@ -380,3 +380,24 @@ export const VR_FOES = {
   warden: { hp: 40, speed: 0.35, scale: 1.6 },
 } as const;
 export type VrFoe = keyof typeof VR_FOES;
+
+/**
+ * Audio (NEW 2026-12-10), shared by the action game and /vr. Gains are 0-1, times in seconds.
+ * Music is a procedural beatbox loop per mood; voices use the browser's speech synthesis.
+ */
+export const AUDIO = {
+  master: 0.8,
+  music: 0.42,             // music bus
+  sfx: 0.7,                // effects bus
+  duck: 0.4,               // music drops to this fraction while someone speaks
+  duckTime: 0.12,          // ramp time constant for ducking
+  lookahead: 0.12,         // the beat scheduler books notes this far ahead
+  tick: 0.025,             // ...and wakes this often
+  shotGap: 0.05,           // at most one gunshot sound per this many seconds (shotguns fire 6 pellets in one shot)
+  hitGap: 0.035,           // same for enemy-hit ticks
+  voiceRate: 1.02,         // base speech rate, multiplied by each speaker's own
+  voiceVolume: 1,
+  thoughtVolume: 0.75,     // Jin's thoughts, in (parentheses)
+  lineHoldMax: 14,         // a spoken cutscene or caption line never holds the story longer than this
+  lineHoldPad: 0.35,       // after speech ends, wait this long before auto-advancing
+};

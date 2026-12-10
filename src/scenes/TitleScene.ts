@@ -5,6 +5,8 @@ import { button, H, tex, text, W } from './ui';
 import { ATLAS } from '../config/art';
 import { achievements } from '../core/achieve';
 import { ACHIEVEMENTS } from '../systems/Achievements';
+import { bus } from '../core/events';
+import { audioButtons } from './audioUi';
 import { canOfferInstall, hasPrompt, isIOS, promptInstall } from '../core/install';
 
 export class TitleScene extends Phaser.Scene {
@@ -12,6 +14,8 @@ export class TitleScene extends Phaser.Scene {
 
   create(): void {
     this.cameras.main.setBackgroundColor(0x0d0d14);
+    bus.emit('line', null);
+    bus.emit('mood', { mood: 'title' });
     for (let i = 0; i < 60; i++) {
       this.add.image(Phaser.Math.Between(0, W), Phaser.Math.Between(0, H), tex(this, 'px', 0xf0c040)).setAlpha(0.15 + Math.random() * 0.3).setScale(0.3 + Math.random());
     }
@@ -45,6 +49,7 @@ export class TitleScene extends Phaser.Scene {
     } else {
       text(this, W / 2, 400, 'WASD move   Mouse aim   Hold left click fire   Space dash   1-4 weapons   E / click advance   Esc pause   F fullscreen', 16, '#888888').setOrigin(0.5);
     }
+    audioButtons(this, W - 140, 96, 220, 50);
     button(this, W - 140, 40, 'Fullscreen (F)', () => { try { this.scale.toggleFullscreen(); } catch { /* the frame may refuse */ } }, 220);
     if (achievements.count()) text(this, 24, 24, `Achievements ${achievements.count()} / ${ACHIEVEMENTS.length}`, 15, '#f0c040', { fontStyle: 'bold' });
     // Install as an app (only where the game runs as its own page, not inside a viewer frame).

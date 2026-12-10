@@ -2,6 +2,7 @@
 import Phaser from 'phaser';
 import { touch } from '../core/touch';
 import { button, H, panel, text, W } from './ui';
+import { audioButtons } from './audioUi';
 
 export interface PauseData {
   hunt: boolean;
@@ -29,7 +30,8 @@ export class PauseScene extends Phaser.Scene {
       this.time.delayedCall(250, () => fs.t.setText(this.scale.isFullscreen ? 'Exit fullscreen' : 'Fullscreen'));
     }, 360);
     button(this, W / 2, 430, 'Save and quit to title', () => this.quit(), 360);
-    text(this, W / 2, 520, touch.enabled ? 'Tap Resume to keep shooting.' : 'Esc or P: resume    F: fullscreen', 15, '#888888').setOrigin(0.5);
+    audioButtons(this, W / 2, 495, 176, 188, true);
+    text(this, W / 2, 553, touch.enabled ? 'Tap Resume to keep shooting.' : 'Esc or P: resume    F: fullscreen    M: music', 15, '#888888').setOrigin(0.5);
     const kb = this.input.keyboard;
     kb?.on('keydown-ESC', () => this.resume());
     kb?.on('keydown-P', () => this.resume());

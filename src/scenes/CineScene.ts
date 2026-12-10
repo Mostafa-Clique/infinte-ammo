@@ -1,7 +1,9 @@
 // In-act cutscene overlay: letterbox bars, portrait dialogue with a typewriter, or a chapter title card.
 // The ActScene freezes its simulation while this runs and moves its camera from onLine.
 import Phaser from 'phaser';
-import { CINE } from '../config/balance';
+import { AUDIO, CINE } from '../config/balance';
+import { bus } from '../core/events';
+import { audio } from '../audio/game';
 import { ATLAS, PORTRAIT } from '../config/art';
 import { H, panel, text, W } from './ui';
 
@@ -49,6 +51,7 @@ export class CineScene extends Phaser.Scene {
 
     const card = this.data_.card;
     if (card) {
+      bus.emit('ui', { kind: 'land' });
       const t1 = text(this, W / 2, H / 2 - 24, card.title, 46, '#f0c040', { fontStyle: 'bold', stroke: '#000', strokeThickness: 6 }).setOrigin(0.5).setAlpha(0);
       const t2 = text(this, W / 2, H / 2 + 30, card.sub ?? '', 22, '#e8e8e8', { stroke: '#000', strokeThickness: 4 }).setOrigin(0.5).setAlpha(0);
       const line = this.add.rectangle(W / 2, H / 2 + 4, 0, 2, 0xc89a3a);
@@ -78,6 +81,8 @@ export class CineScene extends Phaser.Scene {
     this.hold += dt;
     const line = this.data_.lines[this.i];
     const auto = line.time ?? Math.max(CINE.minHold, this.full.length * CINE.holdPerChar);
+    // A spoken line holds until the voice finishes (capped), then a short beat.
+    if (audio.voice.busy() && this.lineT < AUDIO.lineHoldMax) { this.hold = Math.min(this.hold, auto - AUDIO.lineHoldPad); return; }
     if (this.hold >= auto) this.next();
   }
 
@@ -92,6 +97,7 @@ export class CineScene extends Phaser.Scene {
     const line = this.data_.lines[this.i];
     if (!line) { this.finish(); return; }
     this.data_.onLine?.(line, this.i);
+    bus.emit('line', { who: line.who, text: line.text });
     this.full = line.text;
     this.shown = 0;
     this.lineT = 0;
@@ -116,6 +122,7 @@ export class CineScene extends Phaser.Scene {
   private finish(): void {
     if (this.finished) return;
     this.finished = true;
+    if (!this.data_.card) bus.emit('line', null);
     const [top, bot] = this.bars;
     this.children.list.filter((o) => !this.bars.includes(o as Phaser.GameObjects.Rectangle)).forEach((o) => (o as Phaser.GameObjects.Components.Visible & Phaser.GameObjects.GameObject).setVisible?.(false));
     this.tweens.add({ targets: top, y: -CINE.bar / 2, duration: 300 });

@@ -1,6 +1,7 @@
 // Story pages: an illustrated set (tiles + the cast standing in it) above a portrait dialogue box.
 import Phaser from 'phaser';
 import { flow } from '../core/flow';
+import { bus } from '../core/events';
 import { run } from '../core/RunState';
 import type { StoryPage } from '../config/script';
 import { button, H, panel, text, W } from './ui';
@@ -51,6 +52,7 @@ export class StoryScene extends Phaser.Scene {
 
   create(): void {
     this.cameras.main.setBackgroundColor(this.pages[0]?.bg ?? 0x101018);
+    bus.emit('mood', { mood: 'story' });
     this.paintSet();
     this.input.keyboard?.on('keydown-E', () => this.advance());
     this.input.keyboard?.on('keydown-SPACE', () => this.advance());
@@ -106,10 +108,11 @@ export class StoryScene extends Phaser.Scene {
     this.objs = [];
     const p = this.pages[this.i];
     if (!p) {
-      if (!this.done) { this.done = true; this.cameras.main.fadeOut(250); this.time.delayedCall(260, () => flow.next(this)); }
+      if (!this.done) { this.done = true; bus.emit('line', null); this.cameras.main.fadeOut(250); this.time.delayedCall(260, () => flow.next(this)); }
       return;
     }
     const who = p.who ?? '';
+    bus.emit('line', { who: p.who, text: p.text });
     // Spotlight the speaker.
     for (const [name, img] of this.cast) {
       this.tweens.killTweensOf(img);
@@ -120,6 +123,7 @@ export class StoryScene extends Phaser.Scene {
     const color = COLORS[who] ?? '#ffffff';
     const g = this.add.graphics();
     if (who === 'SYSTEM') {
+      bus.emit('ui', { kind: 'land' });
       // The System talks as a hologram over the scene.
       g.fillStyle(0x40e0ff, 0.08).fillRect(0, 0, W, STAGE_H);
       panel(g, W / 2 - 260, 120, 520, 120, 0.85, 0x40e0ff);

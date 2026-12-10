@@ -151,6 +151,7 @@ export class ActScene extends Phaser.Scene {
     this.scene.launch('Hud');
     this.scene.bringToTop('Hud');
     bus.emit('bossBar', null);
+    bus.emit('mood', { mood: 'fight' });
     bus.emit('objective', { text: a.name });
     this.events.once('shutdown', () => {
       this.checks = [];
@@ -445,6 +446,7 @@ export class ActScene extends Phaser.Scene {
     this.dashHit.clear();
     this.dashCd.trigger();
     this.invuln = Math.max(this.invuln, PLAYER.dashTime + 0.05);
+    bus.emit('dash', {});
   }
 
   private updatePlayer(dt: number): void {
@@ -565,6 +567,7 @@ export class ActScene extends Phaser.Scene {
     const flash = this.add.image(mx, my, ATLAS, `fx/muzzle${Math.floor(Math.random() * 3)}`).setRotation(ang).setDepth(4).setScale(w.pellets > 1 ? 1.2 : 0.9);
     this.time.delayedCall(50, () => flash.destroy());
     this.cameras.main.shake(40, w.id === 'longwind' || w.id === 'silver' ? 0.004 : 0.0015);
+    bus.emit('shot', { weapon: w.id });
   }
 
   private updateBullets(dt: number): void {
@@ -1059,6 +1062,7 @@ export class ActScene extends Phaser.Scene {
 
   private explodeBarrel(b: Barrel): void {
     this.boom(b.x, b.y, 3.5);
+    bus.emit('explosion', { big: false });
     b.alive = false;
     b.img.destroy();
     this.puff(b.x, b.y, 0xff8020, 40);
@@ -1156,6 +1160,8 @@ export class ActScene extends Phaser.Scene {
     this.scene.pause();
     this.scene.pause('Hud');
     touch.move = null; touch.aim = null;
+    bus.emit('line', null);
+    bus.emit('ui', { kind: 'pause' });
     this.scene.launch('Pause', {
       hunt: this.hunt,
       onResume: () => { touch.move = null; touch.aim = null; this.scene.resume('Hud'); this.scene.resume(); },

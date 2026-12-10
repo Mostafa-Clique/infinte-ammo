@@ -1,0 +1,195 @@
+import { describe, it, expect } from 'vitest';
+import { BeatSequencer, STEPS, stepLen, noteHz } from '../src/systems/BeatSequencer';
+import { spokenLine, baseSpeaker, castVoices, voiceSex, voiceScore } from '../src/systems/Speech';
+import { AudioPrefs } from '../src/systems/AudioPrefs';
+import { GROOVES, type Groove } from '../src/config/music';
+import { CAST_VOICES } from '../src/config/voices';
+import * as S from '../src/config/script';
+import { CHAPTERS } from '../src/vr/chapters';
+import acts from '../src/scenes/acts.ts?raw';
+
+const g = (bpm: number, kick = 'x...............'): Groove => ({
+  bpm, swing: 0, root: 55, gain: 1,
+  bars: [{ kick, snare: '................', hat: '................', open: '................', click: '................', bass: ['0', '-', '-', '.', ...Array(12).fill('.')].map((v) => (v === '0' ? 0 : v)) as Groove['bars'][0]['bass'] }],
+});
+
+describe('BeatSequencer', () => {
+  it('books one bar of steps at the groove tempo, from the start time', () => {
+    const s = new BeatSequencer();
+    s.set(g(120), 10);
+    const len = stepLen(120);
+    expect(len).toBeCloseTo(0.125);
+    const t = s.advance(10, 10 + len * STEPS - 1e-9);
+    expect(t.hits).toHaveLength(1);
+    expect(t.hits[0]).toMatchObject({ lane: 'kick', time: 10 });
+    expect(t.notes).toHaveLength(1);
+    expect(t.notes[0].len).toBeCloseTo(3 * len); // a note held over two '-' steps
+    expect(t.notes[0].hz).toBeCloseTo(55);
+    expect(s.position).toEqual({ bar: 1, step: 0 }); // all 16 booked: next is bar 1
+  });
+
+  it('never books a step twice across calls', () => {
+    const s = new BeatSequencer();
+    s.set(g(100, 'x.x.x.x.x.x.x.x.'), 0);
+    let n = 0;
+    for (let now = 0; now < 4; now += 0.025) n += s.advance(now, now + 0.12).hits.length;
+    // 4.12 s of 8 kicks per bar at 100 bpm (2.4 s per bar)
+    expect(n).toBe(Math.ceil(4.12 / (stepLen(100) * 2)));
+  });
+
+  it('switches mood on the next bar line, and stops there for null', () => {
+    const s = new BeatSequencer();
+    s.set(g(120), 0);
+    s.advance(0, 0.5); // 4 steps in
+    const b = g(120, '....x...........');
+    s.set(b, 0.5);
+    expect(s.current).not.toBe(b);
+    const t = s.advance(0.5, 2.1);
+    expect(s.current).toBe(b);
+    // Bar line at 2.0 s: the rest of the old bar had no hits, and the new groove's step-4 kick is at 2.5 s.
+    expect(t.hits.every((h) => h.time < 2)).toBe(true);
+    const u = s.advance(2.1, 2.6);
+    expect(u.hits.map((h) => h.time)).toEqual([2.5]);
+    s.set(null, 2.6);
+    s.advance(2.6, 4.1);
+    expect(s.current).toBeNull();
+    expect(s.advance(4.1, 6).hits).toHaveLength(0);
+  });
+
+  it('rejoins the beat after the page slept instead of firing a backlog', () => {
+    const s = new BeatSequencer();
+    s.set(g(120, 'xxxxxxxxxxxxxxxx'), 0);
+    s.advance(0, 0.1);
+    const t = s.advance(30, 30.12);
+    expect(t.hits.length).toBeLessThanOrEqual(2);
+    expect(t.hits.every((h) => h.time >= 30)).toBe(true);
+  });
+
+  it('applies swing to the off sixteenths only', () => {
+    const s = new BeatSequencer();
+    s.set({ ...g(120, 'xx..............'), swing: 0.2 }, 0);
+    const t = s.advance(0, 0.3);
+    expect(t.hits[0].time).toBe(0);
+    expect(t.hits[1].time).toBeCloseTo(0.125 * 1.2);
+  });
+
+  it('noteHz follows equal temperament', () => {
+    expect(noteHz(55, 12)).toBeCloseTo(110);
+    expect(noteHz(110, -12)).toBeCloseTo(55);
+  });
+});
+
+describe('music content', () => {
+  it('every lane of every groove is a full 16-step bar', () => {
+    for (const [name, gr] of Object.entries(GROOVES)) {
+      for (const bar of gr.bars) {
+        for (const lane of ['kick', 'snare', 'hat', 'open', 'click'] as const) {
+          expect(bar[lane], `${name}.${lane}`).toMatch(/^[xo.]{16}$/);
+        }
+        expect(bar.bass, `${name}.bass`).toHaveLength(16);
+        if (bar.lead) expect(bar.lead, `${name}.lead`).toHaveLength(16);
+        for (const v of [...bar.bass, ...(bar.lead ?? [])]) expect(v === '.' || v === '-' || Number.isFinite(v)).toBe(true);
+      }
+      expect(gr.bpm).toBeGreaterThan(60);
+      expect(gr.swing).toBeGreaterThanOrEqual(0);
+      expect(gr.swing).toBeLessThanOrEqual(0.5);
+    }
+  });
+});
+
+describe('spokenLine', () => {
+  it('drops stage directions and tidies the text', () => {
+    expect(spokenLine('*puffs cigar* An F-rank Gunslinger.')).toEqual({ text: 'An F-rank Gunslinger.', thought: false });
+    expect(spokenLine("*sweetly* Don't be sad, Jin.")?.text).toBe("Don't be sad, Jin.");
+  });
+  it('marks a whole-line parenthesis as a thought', () => {
+    expect(spokenLine('(My parents died saving his life.)')).toEqual({ text: 'My parents died saving his life.', thought: true });
+    expect(spokenLine('I said (quietly) no.')?.thought).toBe(false);
+  });
+  it('returns null when nothing speakable is left', () => {
+    expect(spokenLine('*silence*')).toBeNull();
+    expect(spokenLine('...')).toBeNull();
+    expect(spokenLine('   ')).toBeNull();
+  });
+  it('baseSpeaker strips a (radio) tag', () => {
+    expect(baseSpeaker('Celeste (radio)')).toBe('Celeste');
+    expect(baseSpeaker('Jin')).toBe('Jin');
+  });
+});
+
+describe('castVoices', () => {
+  const voices = [
+    { name: 'Google UK English Male', lang: 'en-GB' },
+    { name: 'Google UK English Female', lang: 'en-GB' },
+    { name: 'Microsoft Zira - English (United States)', lang: 'en-US', local: true },
+    { name: 'Microsoft David - English (United States)', lang: 'en-US', local: true },
+    { name: 'Google Deutsch', lang: 'de-DE' },
+    { name: 'Bad News', lang: 'en-US' },
+  ];
+  it('guesses sex from common voice names', () => {
+    expect(voiceSex(voices[0])).toBe('m');
+    expect(voiceSex(voices[1])).toBe('f');
+    expect(voiceSex(voices[2])).toBe('f');
+    expect(voiceSex(voices[3])).toBe('m');
+  });
+  it('skips non-English and novelty voices', () => {
+    expect(voiceScore(voices[4])).toBeLessThan(100);
+    expect(voiceScore(voices[5])).toBeLessThan(100);
+  });
+  it('gives men male voices, women female voices, and spreads them', () => {
+    const m = castVoices(voices, [['Jin', CAST_VOICES.Jin], ['Celeste', CAST_VOICES.Celeste], ['Uncle Harlow', CAST_VOICES['Uncle Harlow']], ['Aunt Vera', CAST_VOICES['Aunt Vera']]]);
+    expect([0, 3]).toContain(m.get('Jin'));
+    expect([1, 2]).toContain(m.get('Celeste'));
+    expect(m.get('Uncle Harlow')).not.toBe(m.get('Jin'));
+    expect(m.get('Aunt Vera')).not.toBe(m.get('Celeste'));
+    for (const i of m.values()) expect([4, 5]).not.toContain(i);
+  });
+  it('falls back to any voice when a sex is missing, and to nothing without English voices', () => {
+    const one = castVoices([{ name: 'Fred', lang: 'en-US' }], [['Celeste', CAST_VOICES.Celeste]]);
+    expect(one.get('Celeste')).toBe(0);
+    expect(castVoices([{ name: 'Google Deutsch', lang: 'de-DE' }], [['Jin', CAST_VOICES.Jin]]).size).toBe(0);
+    expect(castVoices([], [['Jin', CAST_VOICES.Jin]]).size).toBe(0);
+  });
+});
+
+describe('AudioPrefs', () => {
+  const mem = () => { const m = new Map<string, string>(); return { get: (k: string) => m.get(k) ?? null, set: (k: string, v: string) => { m.set(k, v); }, m }; };
+  it('defaults to everything on and persists toggles', () => {
+    const st = mem();
+    const p = new AudioPrefs(st);
+    expect(p.all()).toEqual({ music: true, sfx: true, voice: true });
+    let seen = 0;
+    p.onChange(() => seen++);
+    expect(p.toggle('music')).toBe(false);
+    p.set('music', false); // no change, no event
+    expect(seen).toBe(1);
+    expect(new AudioPrefs(st).get('music')).toBe(false);
+  });
+  it('survives bad stored data and a missing store', () => {
+    const st = mem(); st.set('infinite-ammo.audio', '{nope');
+    expect(new AudioPrefs(st).get('voice')).toBe(true);
+    st.set('infinite-ammo.audio', JSON.stringify({ voice: 'yes', sfx: false }));
+    expect(new AudioPrefs(st).all()).toEqual({ music: true, sfx: false, voice: true });
+    const p = new AudioPrefs(null);
+    p.toggle('sfx');
+    expect(p.get('sfx')).toBe(false);
+  });
+});
+
+describe('cast coverage', () => {
+  it('every named speaker in both editions has a voice profile', () => {
+    const names = new Set<string>();
+    for (const v of Object.values(S)) if (Array.isArray(v)) for (const p of v as { who?: string }[]) if (p?.who) names.add(p.who);
+    for (const m of acts.matchAll(/(?:who: |say\()'([^']+)'/g)) names.add(m[1]);
+    const walk = (beats: unknown[]): void => {
+      for (const b of beats as Record<string, unknown>[]) {
+        if (typeof b.who === 'string') names.add(b.who);
+        for (const k of ['yes', 'no', 'fail']) if (Array.isArray(b[k])) walk(b[k] as unknown[]);
+      }
+    };
+    for (const c of CHAPTERS) walk(c.beats);
+    expect(names.size).toBeGreaterThan(30);
+    const missing = [...names].filter((n) => !CAST_VOICES[n] && !CAST_VOICES[baseSpeaker(n)]);
+    expect(missing).toEqual([]);
+  });
+});
