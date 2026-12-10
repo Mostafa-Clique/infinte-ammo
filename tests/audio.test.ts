@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { BeatSequencer, STEPS, stepLen, noteHz } from '../src/systems/BeatSequencer';
 import { spokenLine, baseSpeaker, castVoices, voiceSex, voiceScore } from '../src/systems/Speech';
 import { AudioPrefs } from '../src/systems/AudioPrefs';
@@ -48,6 +48,7 @@ describe('BeatSequencer', () => {
     const t = s.advance(0.3, 1.1);
     expect(s.current).toBe(b);
     expect(t.hits.map((h) => h.time)).toEqual([0.5, 1.0]); // b's step 0 and step 4
+    expect(t.switchAt).toBe(0.5);
     s.set(null, 1.1);
     s.advance(1.1, 1.6);
     expect(s.current).toBeNull();
@@ -198,8 +199,10 @@ describe('BeatSequencer edge cases', () => {
     const a = g(120); const b = g(120, '..x.............');
     s.set(a, 0); s.advance(0, 0.3);
     s.set(b, 0.3); s.set(a, 0.3);
-    s.advance(0.3, 2.5);
+    const t = s.advance(0.3, 2.5);
     expect(s.current).toBe(a);
+    expect(t.switchAt).toBeUndefined(); // no restart of the loop
+    expect(s.position).toEqual({ bar: 1, step: 4 });
   });
   it('a stall still applies the pending groove on the next beat', () => {
     const s = new BeatSequencer();
@@ -277,5 +280,40 @@ describe('voice casting details', () => {
   it('drops a leading stage direction in parentheses', () => {
     expect(spokenLine('(far away) ...nobody survives that.')?.text).toBe('nobody survives that.');
     expect(spokenLine('(far away)')).toEqual({ text: 'far away', thought: true });
+  });
+});
+
+describe('Voice timers', () => {
+  const make = () => {
+    const spoken: { text: string }[] = []; let cancels = 0;
+    const engine = { speak: (u: { text: string }) => { spoken.push(u); }, cancel: () => { cancels++; }, getVoices: () => [{ name: 'Daniel', lang: 'en-GB' }] as unknown as SpeechSynthesisVoice[], onvoiceschanged: null };
+    const ducks: boolean[] = [];
+    const synth = { duck: (on: boolean) => ducks.push(on), ctx: null, group: () => null } as unknown as ConstructorParameters<typeof Voice>[0];
+    const v = new Voice(synth, new AudioPrefs(null), engine as never, (t) => ({ text: t } as unknown as SpeechSynthesisUtterance));
+    return { v, spoken, ducks, cancels: () => cancels };
+  };
+  it('defers the speak after a cancel, and a stop inside the gap drops it', () => {
+    vi.useFakeTimers();
+    const { v, spoken } = make();
+    v.say('Jin', 'One.');
+    expect(spoken).toHaveLength(1);
+    v.say('Jin', 'Two.');
+    expect(spoken).toHaveLength(1);
+    vi.advanceTimersByTime(70);
+    expect(spoken.map((u) => u.text)).toEqual(['One.', 'Two.']);
+    v.say('Jin', 'Three.'); v.stop();
+    vi.advanceTimersByTime(100);
+    expect(spoken).toHaveLength(2);
+    vi.useRealTimers();
+  });
+  it('the watchdog un-ducks the music when the engine never reports the end', () => {
+    vi.useFakeTimers();
+    const { v, ducks, cancels } = make();
+    v.say('Jin', 'A line that never ends in this engine.');
+    expect(ducks.at(-1)).toBe(true);
+    vi.advanceTimersByTime(20000);
+    expect(ducks.at(-1)).toBe(false);
+    expect(cancels()).toBeGreaterThan(0);
+    vi.useRealTimers();
   });
 });

@@ -155,6 +155,7 @@ export class ActScene extends Phaser.Scene {
     bus.emit('objective', { text: a.name });
     this.events.once('shutdown', () => {
       this.checks = [];
+      bus.emit('line', null); // a caption still talking stops here, before the next scene's first line
       for (const k of ['Wheel', 'Cine', 'Choice', 'Pause']) if (this.scene.isActive(k) || this.scene.isPaused(k)) this.scene.stop(k);
       this.scene.stop('Hud');
     });

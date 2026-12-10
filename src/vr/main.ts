@@ -1170,7 +1170,7 @@ window.addEventListener('keydown', (e) => { if ((e.key === 'm' || e.key === 'M')
 window.addEventListener('pagehide', () => sound.voices.stop()); // Chrome keeps speaking across navigation
 document.addEventListener('visibilitychange', () => {
   if (renderer.xr.isPresenting) return; // the XR session's own visibility event handles headsets
-  if (document.hidden) { sound.voices.stop(); void sound.ctx?.suspend().catch(() => {}); } else sound.wake();
+  if (document.hidden) { sound.voices.stop(); void sound.ctx?.suspend().catch(() => {}); } else if (sound.ctx) sound.unlock();
 });
 
 async function enterVR(): Promise<void> {
@@ -1224,7 +1224,7 @@ renderer.xr.addEventListener('sessionstart', () => {
 });
 renderer.xr.addEventListener('sessionend', () => {
   paused = false;
-  sound.unlock(); // the session may have ended while blurred, with sound suspended
+  if (!document.hidden) sound.unlock(); // the session may have ended while blurred, with sound suspended
   camera.position.set(0, VR.eyeHeight, 0);
   camera.fov = 70; camera.zoom = 1;
   camera.aspect = window.innerWidth / window.innerHeight;

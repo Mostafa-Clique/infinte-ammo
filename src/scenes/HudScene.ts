@@ -78,7 +78,7 @@ export class HudScene extends Phaser.Scene {
       bus.on('playerDamaged', (d) => { if (!d.blocked) this.flash = 0.25; }),
       bus.on('achievement', (a) => this.toast(a.name)),
     ];
-    this.events.once('shutdown', () => { bus.emit('line', null); this.unsub.forEach((u) => u()); touch.move = null; touch.aim = null; });
+    this.events.once('shutdown', () => { this.unsub.forEach((u) => u()); touch.move = null; touch.aim = null; });
     this.setupTouch();
     const act = this.scene.get('Act') as ActScene;
     LEAVE.y = touch.enabled ? 176 : 132;

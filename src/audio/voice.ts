@@ -91,7 +91,9 @@ export class Voice {
       else engine.speak(u);
       this.cancelled = false;
       // Watchdog: some engines never report the end (a dropped speak, Chrome's cut-off on online voices).
-      setTimeout(() => { if (token === this.token && this.active) { try { engine.cancel(); } catch { /* ignore */ } this.finish(); } }, this.until - performance.now() + 250);
+      // It allows far longer than the hold estimate, so slow voices are never cut off mid-line.
+      const watch = Math.max(this.until - performance.now() + 250, (words * 0.5 / u.rate + 3) * 1000);
+      setTimeout(() => { if (token === this.token && this.active) { try { engine.cancel(); this.cancelled = true; } catch { /* ignore */ } this.finish(); } }, watch);
       return;
     }
     // Blips: about four words a second.
@@ -117,7 +119,9 @@ export class Voice {
     const known = this.cast.get(who) ?? this.cast.get(baseSpeaker(who));
     if (known !== undefined) return known;
     if (!this.extra.has(who)) {
-      const pool = [...new Set(this.cast.values())];
+      const lead = this.cast.get('Jin');
+      let pool = [...new Set(this.cast.values())];
+      if (pool.length > 1) pool = pool.filter((i) => i !== lead);
       if (!pool.length) return undefined;
       this.extra.set(who, pool[this.extra.size % pool.length]);
     }

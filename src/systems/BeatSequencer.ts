@@ -5,7 +5,8 @@ import type { Groove } from '../config/music';
 export type Lane = 'kick' | 'snare' | 'hat' | 'open' | 'click';
 export interface Hit { time: number; lane: Lane; vel: number }
 export interface Note { time: number; part: 'bass' | 'lead'; semis: number; len: number; hz: number }
-export interface Tick { hits: Hit[]; notes: Note[] }
+/** switchAt: when a new groove (or silence) took over in this window, so held notes of the old one can be cut there. */
+export interface Tick { hits: Hit[]; notes: Note[]; switchAt?: number }
 
 export const STEPS = 16;
 const LANES: Lane[] = ['kick', 'snare', 'hat', 'open', 'click'];
@@ -29,7 +30,7 @@ export class BeatSequencer {
 
   /** Switch groove. From silence it starts at `now`; otherwise on the next beat (every 4th step). null stops there. */
   set(g: Groove | null, now: number): void {
-    if (g === this.groove && this.pending === undefined) return;
+    if (g === this.groove) { this.pending = undefined; return; }
     if (!this.groove) { this.groove = g; this.bar = 0; this.step = 0; this.next = now; this.pending = undefined; return; }
     this.pending = g;
   }
@@ -50,6 +51,7 @@ export class BeatSequencer {
     while (this.groove && this.next < until) {
       if (this.step % 4 === 0 && this.pending !== undefined) {
         this.groove = this.pending; this.pending = undefined; this.bar = 0; this.step = 0;
+        out.switchAt = this.next;
         if (!this.groove) break;
       }
       const g = this.groove;

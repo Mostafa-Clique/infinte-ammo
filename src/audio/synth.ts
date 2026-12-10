@@ -34,7 +34,7 @@ export class Synth {
     this.master.gain.value = AUDIO.master;
     // A limiter, so a boss explosion over a full beat does not clip.
     const lim = c.createDynamicsCompressor();
-    lim.threshold.value = AUDIO.limitThreshold; lim.ratio.value = 12; lim.attack.value = 0.003; lim.release.value = 0.25; lim.knee.value = 6;
+    lim.threshold.value = AUDIO.limitThreshold; lim.ratio.value = 20; lim.attack.value = 0.003; lim.release.value = 0.25; lim.knee.value = 0;
     this.master.connect(lim).connect(c.destination);
     this.buses = { sfx: c.createGain(), music: c.createGain(), voice: c.createGain() };
     for (const b of Object.values(this.buses)) b.connect(this.master);
