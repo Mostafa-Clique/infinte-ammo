@@ -1,6 +1,7 @@
 // All story text. Speakers: JIN is the deadpan inner voice.
 export interface StoryChoice { label: string; flag: string }
-export interface StoryPage { who?: string; text: string; choices?: StoryChoice[]; bg?: number }
+/** voice: the words spoken (and recorded) when the shown text has a live number in it. */
+export interface StoryPage { who?: string; text: string; voice?: string; choices?: StoryChoice[]; bg?: number }
 
 export const INTRO: StoryPage[] = [
   { who: 'Uncle Harlow', text: '*puffs cigar* An F-rank Gunslinger. Ten years we fed you, Jin. This family is not a charity.', bg: 0x1a1420 },
@@ -20,7 +21,7 @@ export const ACT1_INTRO: StoryPage[] = [
 
 /** Skeeve counts the bodies Jin actually left. */
 export const PAYDAY = (kills: number): StoryPage[] => [
-  { who: 'Foreman Skeeve', text: `${kills} corpses? Heh. Company rate is... 3,000 credits. Take it or leave it, trash.`, bg: 0x10180c },
+  { who: 'Foreman Skeeve', text: `${kills} corpses? Heh. Company rate is... 3,000 credits. Take it or leave it, trash.`, voice: 'That many corpses? Heh. Company rate is... 3,000 credits. Take it or leave it, trash.', bg: 0x10180c },
   { who: 'Jin', text: '(The haul is worth 50,000. He is very confident for a man with two hands.)' },
   {
     who: 'Jin', text: '(Options.)',
@@ -203,4 +204,37 @@ export const BOOK3_ENDING: StoryPage[] = [
   { who: 'Examiner Vos', text: 'Rank: S. In pen. I have also stapled it. Twice.' },
   { who: 'Brax Tolle', text: 'Dad says I can be your sidekick. Paid. By the hour. Starting yesterday.' },
   { who: 'Jin', text: '(Officially: S-rank, unpatched, infinite. Unofficially: still the F-rank who carried the bags. I kept one. For loot.)' },
+];
+
+// Jin's in-fight barks (captions during play).
+/** Said after a wheel spin, by the passive it landed on. */
+export const PASSIVE_LINES: string[] = [
+  'Five shells. Now infinite. The maths just changed.',
+  'Every kill, a little more range. Eventually, everything is in range.',
+  '+1% damage per kill. Compound interest, but violent.',
+  'Armour is now a suggestion. Also, bullets go through people. Lines are efficient.',
+  'Kills heal me. So the cure for danger is more danger.',
+  'Every third hit kills. Bosses get a glowing "shoot here" sticker.',
+  'I can hear heartbeats. Hiding is now a social construct.',
+  'Every kill stores a shield layer. I am going to need a bigger counter.',
+  'Bullets that go around corners. Physics has left the chat.',
+  'I know kung fu. And knife fu. Dash through things to cut them.',
+  'Stronger every kill. My knife now has opinions.',
+  'Faster every kill. Soon I will arrive before I leave.',
+];
+
+/** Said every third wave in the Hunting Grounds. */
+export const HUNT_LINES = [
+  '(Grinding. The oldest cheat in the book, and it is in every book.)',
+  '(Another wave. My trigger finger is filing for overtime.)',
+  '(Every kill makes the next act easier. Every kill also makes me smell worse.)',
+];
+
+/** Said once per run at these kill counts. */
+export const KILL_LINES: [number, string][] = [
+  [10, 'It\'s not bravery. It\'s maths.'],
+  [60, 'Like mowing a lawn. Except the grass screams and has teeth.'],
+  [200, 'I\'ve stopped counting. The system hasn\'t.'],
+  [500, 'Five hundred. My trigger finger has its own level now.'],
+  [900, 'Somewhere, an accountant is crying over my ammo bill. It\'s zero.'],
 ];

@@ -3,27 +3,13 @@
 // and a breather follows each fight so the story does not run into itself.
 import { EXAM_DAMAGE_CAP, HUNT, HUNT_MOBS, M, STORM, TRIAL1, type EnemyKind } from '../config/balance';
 import { huntWaves } from '../systems/PowerCurve';
-import { TRIAL3_ANSWERS, TRIAL3_CORRECT, TRIAL3_QUESTION, TRIAL3_WRONG } from '../config/script';
+import { HUNT_LINES, TRIAL3_ANSWERS, TRIAL3_CORRECT, TRIAL3_QUESTION, TRIAL3_WRONG } from '../config/script';
 import { award } from '../core/achieve';
 import { bus } from '../core/events';
 import { run } from '../core/RunState';
 import type { Enemy } from '../entities/Enemy';
 import type { ActScene } from './ActScene';
 
-export const PASSIVE_LINES: string[] = [
-  'Five shells. Now infinite. The maths just changed.',
-  'Every kill, a little more range. Eventually, everything is in range.',
-  '+1% damage per kill. Compound interest, but violent.',
-  'Armour is now a suggestion. Also, bullets go through people. Lines are efficient.',
-  'Kills heal me. So the cure for danger is more danger.',
-  'Every third hit kills. Bosses get a glowing "shoot here" sticker.',
-  'I can hear heartbeats. Hiding is now a social construct.',
-  'Every kill stores a shield layer. I am going to need a bigger counter.',
-  'Bullets that go around corners. Physics has left the chat.',
-  'I know kung fu. And knife fu. Dash through things to cut them.',
-  'Stronger every kill. My knife now has opinions.',
-  'Faster every kill. Soon I will arrive before I leave.',
-];
 
 const me = (s: ActScene) => ({ x: s.px, y: s.py });
 
@@ -337,7 +323,7 @@ async function act5(s: ActScene): Promise<void> {
     if (hits >= TRIAL1.targets) {
       passed = true;
       if (attempts === 1) award('steadyHand');
-      await s.cut([{ who: 'Monument', text: `${hits} OF ${TRIAL1.targets}. GRANTED: INSTINCTIVE SHOT.` }]);
+      await s.cut([{ who: 'Monument', text: `${TRIAL1.targets} OF ${TRIAL1.targets}. GRANTED: INSTINCTIVE SHOT.` }]);
     } else {
       await s.cut([{ who: 'Monument', text: 'INSUFFICIENT. AGAIN. (The monument is patient. It has had 3,000 years of practice.)' }]);
     }
@@ -361,7 +347,7 @@ async function act5(s: ActScene): Promise<void> {
   if (secs < 45) award('speedSlaughter');
   await s.cleared();
   await s.beat(1.5);
-  await s.cut([{ who: 'Monument', text: `${secs} SECONDS. ...GRANTED: SOUL OF SLAUGHTER.` }]);
+  await s.cut([{ who: 'Monument', text: `${secs} SECONDS. ...GRANTED: SOUL OF SLAUGHTER.`, voice: 'ACCEPTABLE. ...GRANTED: SOUL OF SLAUGHTER.' }]);
   await s.beat();
 
   // Trial 3: the question.
@@ -878,11 +864,6 @@ async function act12(s: ActScene): Promise<void> {
 
 // ---------------------------------------------------------------- Hunting Grounds (farming)
 
-const HUNT_LINES = [
-  '(Grinding. The oldest cheat in the book, and it is in every book.)',
-  '(Another wave. My trigger finger is filing for overtime.)',
-  '(Every kill makes the next act easier. Every kill also makes me smell worse.)',
-];
 
 export async function huntScript(s: ActScene): Promise<void> {
   const mob = HUNT_MOBS[s.act] ?? HUNT_MOBS[1];

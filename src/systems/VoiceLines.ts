@@ -10,11 +10,13 @@ export function fnv1a(s: string): string {
   return h.toString(16).padStart(8, '0');
 }
 
-/** The exact string that is hashed: "Speaker|spoken words" ('' if nothing is spoken). Thoughts are marked. */
+/** The exact string that is hashed: "Speaker|spoken words" ('' if nothing is spoken). Thoughts and radio (a
+ *  different recording of the same words) are marked. */
 export function voiceKeySource(who: string | undefined, raw: string): string {
   const line = spokenLine(raw);
   if (!line) return '';
-  return `${baseSpeaker(who || 'Narrator')}|${line.thought ? '(t) ' : ''}${line.text}`;
+  const name = who || 'Narrator';
+  return `${baseSpeaker(name)}|${/\(radio\)/i.test(name) ? '(r) ' : ''}${line.thought ? '(t) ' : ''}${line.text}`;
 }
 
 export function voiceKey(who: string | undefined, raw: string): string | null {

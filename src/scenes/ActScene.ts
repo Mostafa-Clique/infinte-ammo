@@ -17,7 +17,8 @@ import { FlowField } from '../systems/FlowField';
 import { Heat } from '../systems/Heat';
 import { PASSIVES } from '../systems/Passives';
 import { actScale, scaledCount, type ActScale } from '../systems/PowerCurve';
-import { ACT_SCRIPTS, PASSIVE_LINES, huntScript } from './acts';
+import { ACT_SCRIPTS, huntScript } from './acts';
+import { KILL_LINES, PASSIVE_LINES } from '../config/script';
 import { ARENA_ART, ATLAS, ENEMY_ART, GUN_ART, HERO_FRAME, HERO_SCALE, PROJECTILE_ART } from '../config/art';
 import type { HudScene } from './HudScene';
 import type { CineData, CineLine } from './CineScene';
@@ -1213,14 +1214,6 @@ export class ActScene extends Phaser.Scene {
 
   debugSetAim(x: number, y: number): void { this.aimX = x; this.aimY = y; }
 }
-
-const KILL_LINES: [number, string][] = [
-  [10, 'It\'s not bravery. It\'s maths.'],
-  [60, 'Like mowing a lawn. Except the grass screams and has teeth.'],
-  [200, 'I\'ve stopped counting. The system hasn\'t.'],
-  [500, 'Five hundred. My trigger finger has its own level now.'],
-  [900, 'Somewhere, an accountant is crying over my ammo bill. It\'s zero.'],
-];
 
 function segDist(x1: number, y1: number, x2: number, y2: number, px: number, py: number): number {
   const dx = x2 - x1; const dy = y2 - y1;

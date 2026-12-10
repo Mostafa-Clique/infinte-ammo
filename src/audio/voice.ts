@@ -26,7 +26,7 @@ export class Voice {
   private until = 0;           // performance.now() ms after which busy() is false whatever the engine says
   private primed = false;
   /** Play-test record. */
-  readonly stats = { lines: 0, clips: 0, speech: 0, blips: 0, lastWho: '', lastText: '', mode: 'none' as 'none' | 'clip' | 'speech' | 'blip' | 'off' };
+  readonly stats = { lines: 0, clips: 0, late: 0, speech: 0, blips: 0, lastWho: '', lastText: '', mode: 'none' as 'none' | 'clip' | 'speech' | 'blip' | 'off' };
   private source: AudioBufferSourceNode | null = null;
   private clipGain: GainNode | null = null;
   /** Pre-recorded lines; set by the edition once it knows where public/vo is served. */
@@ -77,14 +77,17 @@ export class Voice {
     const token = ++this.token;
     const key = voiceKey(who, raw);
     const c = this.s.ctx;
-    if (this.bank && c && this.bank.has(key)) { this.playClip(key!, c, token, who, raw); return; }
+    // Recordings need a running audio context (a suspended one would hold the story in silence).
+    if (this.bank && c && this.s.ready && this.bank.has(key)) { this.playClip(key!, c, token, who, raw); return; }
     this.speak(name, line, token);
   }
 
   /** Download the recordings of lines that are about to be said. */
   prefetch(lines: { who?: string; text: string }[]): void {
-    if (!this.bank || !this.prefs.get('voice')) return;
-    for (const l of lines) this.bank.prefetch(voiceKey(l.who, l.text));
+    const bank = this.bank;
+    if (!bank || !this.prefs.get('voice')) return;
+    if (!bank.ready) { void bank.load().then(() => { if (bank.ready) this.prefetch(lines); }); return; }
+    for (const l of lines) bank.prefetch(voiceKey(l.who, l.text));
   }
 
   private playClip(key: string, c: AudioContext, token: number, who: string | undefined, raw: string): void {
@@ -93,9 +96,15 @@ export class Voice {
     this.until = performance.now() + (this.bank!.duration(key) + 2.5) * 1000;
     this.stats.clips += 1; this.stats.mode = 'clip';
     this.s.duck(true);
+    let settled = false;
+    const fallback = () => { this.stats.clips -= 1; const line = spokenLine(raw); if (line) this.speak(who || 'Narrator', line, token); else this.finish(); };
+    // A slow network must not hold the story: after a short wait the browser says the line instead.
+    const wait = setTimeout(() => { if (settled || token !== this.token) return; settled = true; this.stats.late += 1; fallback(); }, AUDIO.clipWait * 1000);
     void this.bank!.get(key, c).then((buf) => {
+      if (settled) return;
+      settled = true; clearTimeout(wait);
       if (token !== this.token) return;
-      if (!buf) { this.stats.clips -= 1; const line = spokenLine(raw); if (line) this.speak(who || 'Narrator', line, token); else this.finish(); return; }
+      if (!buf) { fallback(); return; }
       const g = this.s.group('voice');
       if (!g) { this.finish(); return; }
       const src = c.createBufferSource();

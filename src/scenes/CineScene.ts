@@ -7,7 +7,7 @@ import { audio } from '../audio/game';
 import { ATLAS, PORTRAIT } from '../config/art';
 import { H, panel, text, W } from './ui';
 
-export interface CineLine { who?: string; text: string; focus?: { x: number; y: number }; time?: number }
+export interface CineLine { who?: string; text: string; /** spoken instead of text when text has a live number */ voice?: string; focus?: { x: number; y: number }; time?: number }
 export interface CineData {
   lines: CineLine[];
   card?: { title: string; sub?: string };
@@ -60,7 +60,7 @@ export class CineScene extends Phaser.Scene {
       this.time.delayedCall(CINE.cardMs, () => this.finish());
       return;
     }
-    bus.emit('upcoming', this.data_.lines);
+    bus.emit('upcoming', this.data_.lines.map((l) => ({ who: l.who, text: l.voice ?? l.text })));
     this.box = this.add.graphics();
     this.portrait = this.add.image(0, 0, ATLAS, 'chars/hero').setScale(3.2).setVisible(false);
     this.who = text(this, 0, 0, '', 22, '#ffffff', { fontStyle: 'bold' });
@@ -98,7 +98,7 @@ export class CineScene extends Phaser.Scene {
     const line = this.data_.lines[this.i];
     if (!line) { this.finish(); return; }
     this.data_.onLine?.(line, this.i);
-    bus.emit('line', { who: line.who, text: line.text });
+    bus.emit('line', { who: line.who, text: line.voice ?? line.text });
     this.full = line.text;
     this.shown = 0;
     this.lineT = 0;

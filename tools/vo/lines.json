@@ -84,8 +84,8 @@
   ]
  },
  {
-  "key": "8f95b7c5",
-  "src": "Examiner Vos|Rowe, the moon just asked me for a password. I said \"pencil\". It did not work.",
+  "key": "63f3d2ae",
+  "src": "Examiner Vos|(r) Rowe, the moon just asked me for a password. I said \"pencil\". It did not work.",
   "who": "Examiner Vos (radio)",
   "base": "Examiner Vos",
   "text": "Rowe, the moon just asked me for a password. I said \"pencil\". It did not work.",
@@ -482,8 +482,8 @@
   ]
  },
  {
-  "key": "ff5ec148",
-  "src": "Director Malvane|Excellent work, Mr. Rowe. Do keep going. We will be right behind you. Respectfully.",
+  "key": "a2d375a9",
+  "src": "Director Malvane|(r) Excellent work, Mr. Rowe. Do keep going. We will be right behind you. Respectfully.",
   "who": "Director Malvane (radio)",
   "base": "Director Malvane",
   "text": "Excellent work, Mr. Rowe. Do keep going. We will be right behind you. Respectfully.",
@@ -506,8 +506,8 @@
   ]
  },
  {
-  "key": "edbf3c69",
-  "src": "Director Malvane|The Vault of Echoes. Mind the reflections, Mr. Rowe. They hold grudges.",
+  "key": "21fd08cc",
+  "src": "Director Malvane|(r) The Vault of Echoes. Mind the reflections, Mr. Rowe. They hold grudges.",
   "who": "Director Malvane (radio)",
   "base": "Director Malvane",
   "text": "The Vault of Echoes. Mind the reflections, Mr. Rowe. They hold grudges.",
@@ -842,8 +842,8 @@
   ]
  },
  {
-  "key": "da4ef65d",
-  "src": "Examiner Vos|Rowe. The sky over West City has a crack in it. The crack is... loading.",
+  "key": "afd37d82",
+  "src": "Examiner Vos|(r) Rowe. The sky over West City has a crack in it. The crack is... loading.",
   "who": "Examiner Vos (radio)",
   "base": "Examiner Vos",
   "text": "Rowe. The sky over West City has a crack in it. The crack is... loading.",
@@ -1075,16 +1075,15 @@
   ]
  },
  {
-  "key": "1713c76a",
-  "src": "Foreman Skeeve|13 corpses? Heh. Company rate is... 3,000 credits. Take it or leave it, trash.",
+  "key": "aac85652",
+  "src": "Foreman Skeeve|That many corpses? Heh. Company rate is... 3,000 credits. Take it or leave it, trash.",
   "who": "Foreman Skeeve",
   "base": "Foreman Skeeve",
-  "text": "13 corpses? Heh. Company rate is... 3,000 credits. Take it or leave it, trash.",
-  "spoken": "13 corpses? Heh. Company rate is... 3,000 credits. Take it or leave it, trash.",
+  "text": "That many corpses? Heh. Company rate is... 3,000 credits. Take it or leave it, trash.",
+  "spoken": "That many corpses? Heh. Company rate is... 3,000 credits. Take it or leave it, trash.",
   "thought": false,
   "from": [
-   "script.PAYDAY",
-   "vr.act1"
+   "script.PAYDAY"
   ]
  },
  {
@@ -1261,6 +1260,246 @@
   ]
  },
  {
+  "key": "49a234d3",
+  "src": "Jin|Five shells. Now infinite. The maths just changed.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "Five shells. Now infinite. The maths just changed.",
+  "spoken": "Five shells. Now infinite. The maths just changed.",
+  "thought": false,
+  "from": [
+   "script.PASSIVE_LINES"
+  ]
+ },
+ {
+  "key": "d76780fc",
+  "src": "Jin|Every kill, a little more range. Eventually, everything is in range.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "Every kill, a little more range. Eventually, everything is in range.",
+  "spoken": "Every kill, a little more range. Eventually, everything is in range.",
+  "thought": false,
+  "from": [
+   "script.PASSIVE_LINES"
+  ]
+ },
+ {
+  "key": "d1977d10",
+  "src": "Jin|+1% damage per kill. Compound interest, but violent.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "+1% damage per kill. Compound interest, but violent.",
+  "spoken": "+1% damage per kill. Compound interest, but violent.",
+  "thought": false,
+  "from": [
+   "script.PASSIVE_LINES"
+  ]
+ },
+ {
+  "key": "f81bb12f",
+  "src": "Jin|Armour is now a suggestion. Also, bullets go through people. Lines are efficient.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "Armour is now a suggestion. Also, bullets go through people. Lines are efficient.",
+  "spoken": "Armour is now a suggestion. Also, bullets go through people. Lines are efficient.",
+  "thought": false,
+  "from": [
+   "script.PASSIVE_LINES"
+  ]
+ },
+ {
+  "key": "faf44c6b",
+  "src": "Jin|Kills heal me. So the cure for danger is more danger.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "Kills heal me. So the cure for danger is more danger.",
+  "spoken": "Kills heal me. So the cure for danger is more danger.",
+  "thought": false,
+  "from": [
+   "script.PASSIVE_LINES"
+  ]
+ },
+ {
+  "key": "56783ae7",
+  "src": "Jin|Every third hit kills. Bosses get a glowing \"shoot here\" sticker.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "Every third hit kills. Bosses get a glowing \"shoot here\" sticker.",
+  "spoken": "Every third hit kills. Bosses get a glowing \"shoot here\" sticker.",
+  "thought": false,
+  "from": [
+   "script.PASSIVE_LINES"
+  ]
+ },
+ {
+  "key": "77604122",
+  "src": "Jin|I can hear heartbeats. Hiding is now a social construct.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "I can hear heartbeats. Hiding is now a social construct.",
+  "spoken": "I can hear heartbeats. Hiding is now a social construct.",
+  "thought": false,
+  "from": [
+   "script.PASSIVE_LINES"
+  ]
+ },
+ {
+  "key": "337a4095",
+  "src": "Jin|Every kill stores a shield layer. I am going to need a bigger counter.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "Every kill stores a shield layer. I am going to need a bigger counter.",
+  "spoken": "Every kill stores a shield layer. I am going to need a bigger counter.",
+  "thought": false,
+  "from": [
+   "script.PASSIVE_LINES"
+  ]
+ },
+ {
+  "key": "b6e71a8a",
+  "src": "Jin|Bullets that go around corners. Physics has left the chat.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "Bullets that go around corners. Physics has left the chat.",
+  "spoken": "Bullets that go around corners. Physics has left the chat.",
+  "thought": false,
+  "from": [
+   "script.PASSIVE_LINES"
+  ]
+ },
+ {
+  "key": "dc8b403a",
+  "src": "Jin|I know kung fu. And knife fu. Dash through things to cut them.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "I know kung fu. And knife fu. Dash through things to cut them.",
+  "spoken": "I know kung fu. And knife fu. Dash through things to cut them.",
+  "thought": false,
+  "from": [
+   "script.PASSIVE_LINES"
+  ]
+ },
+ {
+  "key": "91b862d9",
+  "src": "Jin|Stronger every kill. My knife now has opinions.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "Stronger every kill. My knife now has opinions.",
+  "spoken": "Stronger every kill. My knife now has opinions.",
+  "thought": false,
+  "from": [
+   "script.PASSIVE_LINES"
+  ]
+ },
+ {
+  "key": "6f86a322",
+  "src": "Jin|Faster every kill. Soon I will arrive before I leave.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "Faster every kill. Soon I will arrive before I leave.",
+  "spoken": "Faster every kill. Soon I will arrive before I leave.",
+  "thought": false,
+  "from": [
+   "script.PASSIVE_LINES"
+  ]
+ },
+ {
+  "key": "ff781318",
+  "src": "Jin|(t) Grinding. The oldest cheat in the book, and it is in every book.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Grinding. The oldest cheat in the book, and it is in every book.)",
+  "spoken": "Grinding. The oldest cheat in the book, and it is in every book.",
+  "thought": true,
+  "from": [
+   "script.HUNT_LINES"
+  ]
+ },
+ {
+  "key": "6f77eafd",
+  "src": "Jin|(t) Another wave. My trigger finger is filing for overtime.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Another wave. My trigger finger is filing for overtime.)",
+  "spoken": "Another wave. My trigger finger is filing for overtime.",
+  "thought": true,
+  "from": [
+   "script.HUNT_LINES"
+  ]
+ },
+ {
+  "key": "f16f3594",
+  "src": "Jin|(t) Every kill makes the next act easier. Every kill also makes me smell worse.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(Every kill makes the next act easier. Every kill also makes me smell worse.)",
+  "spoken": "Every kill makes the next act easier. Every kill also makes me smell worse.",
+  "thought": true,
+  "from": [
+   "script.HUNT_LINES"
+  ]
+ },
+ {
+  "key": "0e4f8109",
+  "src": "Jin|It's not bravery. It's maths.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "It's not bravery. It's maths.",
+  "spoken": "It's not bravery. It's maths.",
+  "thought": false,
+  "from": [
+   "script.KILL_LINES"
+  ]
+ },
+ {
+  "key": "a8f070e6",
+  "src": "Jin|Like mowing a lawn. Except the grass screams and has teeth.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "Like mowing a lawn. Except the grass screams and has teeth.",
+  "spoken": "Like mowing a lawn. Except the grass screams and has teeth.",
+  "thought": false,
+  "from": [
+   "script.KILL_LINES"
+  ]
+ },
+ {
+  "key": "d9d161a8",
+  "src": "Jin|I've stopped counting. The system hasn't.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "I've stopped counting. The system hasn't.",
+  "spoken": "I've stopped counting. The system hasn't.",
+  "thought": false,
+  "from": [
+   "script.KILL_LINES"
+  ]
+ },
+ {
+  "key": "40f673f7",
+  "src": "Jin|Five hundred. My trigger finger has its own level now.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "Five hundred. My trigger finger has its own level now.",
+  "spoken": "Five hundred. My trigger finger has its own level now.",
+  "thought": false,
+  "from": [
+   "script.KILL_LINES"
+  ]
+ },
+ {
+  "key": "034fe02c",
+  "src": "Jin|Somewhere, an accountant is crying over my ammo bill. It's zero.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "Somewhere, an accountant is crying over my ammo bill. It's zero.",
+  "spoken": "Somewhere, an accountant is crying over my ammo bill. It's zero.",
+  "thought": false,
+  "from": [
+   "script.KILL_LINES"
+  ]
+ },
+ {
   "key": "7490bf88",
   "src": "SYSTEM|DING! INFINITE MAGAZINE. No ammo. No reload. Ever.",
   "who": "SYSTEM",
@@ -1400,6 +1639,18 @@
   "from": [
    "vr.act1",
    "acts.cut"
+  ]
+ },
+ {
+  "key": "1713c76a",
+  "src": "Foreman Skeeve|13 corpses? Heh. Company rate is... 3,000 credits. Take it or leave it, trash.",
+  "who": "Foreman Skeeve",
+  "base": "Foreman Skeeve",
+  "text": "13 corpses? Heh. Company rate is... 3,000 credits. Take it or leave it, trash.",
+  "spoken": "13 corpses? Heh. Company rate is... 3,000 credits. Take it or leave it, trash.",
+  "thought": false,
+  "from": [
+   "vr.act1"
   ]
  },
  {
@@ -1546,8 +1797,8 @@
   ]
  },
  {
-  "key": "400960b8",
-  "src": "Brax Tolle|Twins? Report. TWINS?",
+  "key": "a6461571",
+  "src": "Brax Tolle|(r) Twins? Report. TWINS?",
   "who": "Brax Tolle (radio)",
   "base": "Brax Tolle",
   "text": "Twins? Report. TWINS?",
@@ -1572,8 +1823,8 @@
   ]
  },
  {
-  "key": "d94a5d80",
-  "src": "Celeste|Brax, darling, burn the potions! Get me the Queen first kill and I'll be your girlfriend!",
+  "key": "15d752c1",
+  "src": "Celeste|(r) Brax, darling, burn the potions! Get me the Queen first kill and I'll be your girlfriend!",
   "who": "Celeste (radio)",
   "base": "Celeste",
   "text": "Brax, darling, burn the potions! Get me the Queen first kill and I'll be your girlfriend!",
@@ -1968,6 +2219,42 @@
   "text": "(So: kill faster than the weather. Seventy-five seconds to the eye.)",
   "spoken": "So: kill faster than the weather. Seventy-five seconds to the eye.",
   "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "fd22998d",
+  "src": "Jin|(t) 40 targets in 60 seconds. No cheats. Just me and a pistol. Rude.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(40 targets in 60 seconds. No cheats. Just me and a pistol. Rude.)",
+  "spoken": "40 targets in 60 seconds. No cheats. Just me and a pistol. Rude.",
+  "thought": true,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "801a1bba",
+  "src": "Monument|40 OF 40. GRANTED: INSTINCTIVE SHOT.",
+  "who": "Monument",
+  "base": "Monument",
+  "text": "40 OF 40. GRANTED: INSTINCTIVE SHOT.",
+  "spoken": "40 OF 40. GRANTED: INSTINCTIVE SHOT.",
+  "thought": false,
+  "from": [
+   "acts.cut"
+  ]
+ },
+ {
+  "key": "a00b8364",
+  "src": "Monument|ACCEPTABLE. ...GRANTED: SOUL OF SLAUGHTER.",
+  "who": "Monument",
+  "base": "Monument",
+  "text": "ACCEPTABLE. ...GRANTED: SOUL OF SLAUGHTER.",
+  "spoken": "ACCEPTABLE. ...GRANTED: SOUL OF SLAUGHTER.",
+  "thought": false,
   "from": [
    "acts.cut"
   ]
@@ -2453,8 +2740,8 @@
   ]
  },
  {
-  "key": "b6315a0f",
-  "src": "Director Malvane|Meet the Armory Titan. Built to guard the First Gun. Also from Gun.",
+  "key": "65038632",
+  "src": "Director Malvane|(r) Meet the Armory Titan. Built to guard the First Gun. Also from Gun.",
   "who": "Director Malvane (radio)",
   "base": "Director Malvane",
   "text": "Meet the Armory Titan. Built to guard the First Gun. Also from Gun.",
@@ -3026,6 +3313,78 @@
   "thought": false,
   "from": [
    "acts.say"
+  ]
+ },
+ {
+  "key": "5b058773",
+  "src": "Jin|Barrel too hot. Dunking it in the sewage. Hiss.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "Barrel too hot. Dunking it in the sewage. Hiss.",
+  "spoken": "Barrel too hot. Dunking it in the sewage. Hiss.",
+  "thought": false,
+  "from": [
+   "ActScene.say"
+  ]
+ },
+ {
+  "key": "67e27d28",
+  "src": "Jin|Barrel too hot. (Sewage cools it faster. Gross, but efficient.)",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "Barrel too hot. (Sewage cools it faster. Gross, but efficient.)",
+  "spoken": "Barrel too hot. (Sewage cools it faster. Gross, but efficient.)",
+  "thought": false,
+  "from": [
+   "ActScene.say"
+  ]
+ },
+ {
+  "key": "06869c59",
+  "src": "Blood Raven|BLOOD ESCAPE! (burns ten years of lifespan) You haven't seen the last of--",
+  "who": "Blood Raven",
+  "base": "Blood Raven",
+  "text": "BLOOD ESCAPE! (burns ten years of lifespan) You haven't seen the last of--",
+  "spoken": "BLOOD ESCAPE! (burns ten years of lifespan) You haven't seen the last of--",
+  "thought": false,
+  "from": [
+   "ActScene.say"
+  ]
+ },
+ {
+  "key": "63648de2",
+  "src": "Jin|(t) I let the little bird go. Someone has to deliver the bad news.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(I let the little bird go. Someone has to deliver the bad news.)",
+  "spoken": "I let the little bird go. Someone has to deliver the bad news.",
+  "thought": true,
+  "from": [
+   "ActScene.say"
+  ]
+ },
+ {
+  "key": "1d7b023f",
+  "src": "Blood Raven|My full-power strike... only RIPPLED it?!",
+  "who": "Blood Raven",
+  "base": "Blood Raven",
+  "text": "My full-power strike... only RIPPLED it?!",
+  "spoken": "My full-power strike... only RIPPLED it?!",
+  "thought": false,
+  "from": [
+   "ActScene.say"
+  ]
+ },
+ {
+  "key": "807bbb6b",
+  "src": "Jin|(t) The Revive Charm crumbles. Death: postponed. Receipt: kept.",
+  "who": "Jin",
+  "base": "Jin",
+  "text": "(The Revive Charm crumbles. Death: postponed. Receipt: kept.)",
+  "spoken": "The Revive Charm crumbles. Death: postponed. Receipt: kept.",
+  "thought": true,
+  "from": [
+   "ActScene.say"
   ]
  }
 ]

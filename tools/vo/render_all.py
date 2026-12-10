@@ -66,15 +66,15 @@ HAND = {
   'Our Celeste awakened S-rank. You awakened... trash. Here is 2,000. Be gone before sunrise.': [('Our Celeste awakened S-rank.', 0.95, 450), ('You awakened', 0.9, 650), ('trash.', 0.78, 700), ('Here is two thousand.', 0.95, 300), ('Be gone before sunrise.', 0.9, 0)],
   'My parents died saving his life. I get a coupon for the door. Fair trade.': [('My parents died saving his life.', 0.88, 500), ('I get a coupon for the door.', 0.9, 750), ('Fair trade.', 0.82, 0)],
   'DING! Emotional rock bottom detected. Cheat System online. Say "draw" to spin the wheel.': [('Ding!', 1.0, 300), ('Emotional rock bottom detected!', 1.1, 220), ('Cheat System online!', 1.1, 400), ('Say "draw" to spin the wheel!', 1.05, 0)],
-  '...Draw?': [('', 1, 700), ('Draw?', 0.85, 0)],
+  'Draw?': [('', 1, 700), ('Draw?', 0.85, 0)],
   "Another rookie? Here. A shotgun. Five shells. Don't waste them, they cost more than you.": [('Another rookie?', 1.1, 350), ('Here.', 1.05, 250), ('A shotgun.', 1.08, 200), ('Five shells.', 1.08, 400), ("Don't waste them,", 1.12, 150), ('they cost more than you.', 1.05, 0)],
   'Jin, I saved you a pity spot on my team... you can carry our bags!': [('Jin', 0.9, 400), ('I saved you a pity spot', 0.92, 250), ('on my team', 0.9, 800), ('you can carry our bags!', 1.12, 0)],
   'SEEKER. THREE TRIALS FOR THE INHERITANCE OF THE ANCIENT SPIRIT GUNNER. FAIL, AND DIE.': [('Seeker.', 0.75, 1100), ('Three trials', 0.75, 400), ('for the inheritance of the Ancient Spirit Gunner.', 0.76, 1100), ('Fail', 0.72, 600), ('and die.', 0.7, 0)],
   'Excellent work, Mr. Rowe. Do keep going. We will be right behind you. Respectfully.': [('Excellent work, Mr. Rowe.', 0.92, 450), ('Do keep going.', 0.92, 500), ('We will be right behind you.', 0.86, 1000), ('Respectfully.', 0.8, 0)],
-  '...Closing ticket number one: "INFINITE AMMO". Resolution: WON\'T FIX.': [('', 1, 300), ('Closing ticket number one.', 0.86, 400), ('Infinite Ammo.', 0.84, 700), ('Resolution.', 0.84, 750), ("Won't fix.", 0.76, 0)],
+  'Closing ticket number one: "INFINITE AMMO". Resolution: WON\'T FIX.': [('', 1, 300), ('Closing ticket number one.', 0.86, 400), ('Infinite Ammo.', 0.84, 700), ('Resolution.', 0.84, 750), ("Won't fix.", 0.76, 0)],
 }
 
-KEEP_CAPS = {'OK', 'QA', 'HP', 'AI', 'XP', 'VR', 'CEO', 'ID'}
+KEEP_CAPS = {'OK', 'QA', 'HP', 'AI', 'XP', 'VR', 'CEO', 'ID', 'HQ'}
 def speakable(s):
     # Kokoro may spell out words in capitals: shout in words, not letters (names keep their capital).
     s = re.sub(r"\b[A-Z][A-Z'\-]+\b(?![a-z\-])", lambda m: m.group(0) if m.group(0) in KEEP_CAPS else m.group(0).capitalize() if m.group(0).capitalize() in NAMES else m.group(0).lower(), s)
@@ -84,13 +84,16 @@ def speakable(s):
 NAMES = {'Rowe', 'Ankhet', 'Grukk', 'Jin', 'Ghost', 'Hand', 'Infinite', 'Ammo', 'System', 'Administrator', 'Ancient', 'Spirit', 'Gunner', 'Bone', 'Guardian', 'Lord', 'Trial', 'Starter', 'Pistol', 'Commander', 'Soul', 'Slaughter', 'Instinctive', 'Shot', 'Bloodthirst', 'Frenzy'}
 ABBR = re.compile(r'\b(Mr|Mrs|Ms|Dr|St|vs)\.')
 
-def phrases(text, scale, thought):
+def opens_with_ellipsis(raw, thought):
+    """The spoken text drops a leading '...'; the recording keeps it as a beat of silence."""
+    t = re.sub(r'\*[^*]*\*', ' ', raw).strip()
+    t = t[1:].lstrip() if thought and t.startswith('(') else re.sub(r'^\([^)]*\)\s*', '', t)
+    return t.startswith('..') or t.startswith('\u2026')
+
+def phrases(text, scale, thought, lead=0):
     """Split at sentence ends, ellipses and dashes. Returns [(phrase, pace factor, pause after ms)]."""
     out = []
-    lead = 0
     t = ABBR.sub(lambda m: m.group(1) + '\u2024', text.strip())  # keep "Mr." inside its phrase
-    if t.startswith('...'):
-        lead = 500; t = t[3:].lstrip()
     # tokens: phrase + its closing punctuation
     parts = re.findall(r'.+?(?:\.\.\.|[.!?]+["\')]*(?=\s|$)|\s[-–—]\s|$)', t)
     parts = [p for p in (x.strip() for x in parts) if p]
@@ -113,6 +116,19 @@ def phrases(text, scale, thought):
     if lead: out.insert(0, ['', 1, lead])
     return out
 
+TARGET_LUFS = -17
+def loudness(path):
+    """Integrated loudness (LUFS). Very short lines are padded with copies of themselves so the meter can gate them."""
+    a, sr = sf.read(path, dtype='float32')
+    if a.ndim > 1: a = a.mean(axis=1)
+    while len(a) < 3 * sr: a = np.concatenate([a, a])
+    tmp = path + '.meter.wav'
+    sf.write(tmp, a, sr)
+    err = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', tmp, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    os.remove(tmp)
+    m = re.findall(r'I:\s+(-?[\d.]+) LUFS', err)
+    return float(m[-1]) if m else TARGET_LUFS
+
 def trim(a, thr=0.012):
     idx = np.where(np.abs(a) > thr)[0]
     if not len(idx): return a
@@ -124,7 +140,15 @@ def render(l):
     voice, lang, speed, pf, fx, scale = CAST.get(who, DEFAULT)
     radio = '(radio)' in l['who']
     thought = l['thought']
-    plan = HAND.get(l['spoken']) or [(p, r, g) for p, r, g in phrases(l['spoken'], scale, thought)]
+    radio = radio or 'on the radio' in l['text']
+    said = l['spoken']
+    # Asides in someone else's line stay on screen only: stage directions "(burns ten years of lifespan)" and a
+    # narrator's closing remark "AGAIN. (The monument is patient. It has had 3,000 years of practice.)".
+    if who != 'Jin' and not thought:
+        said = re.sub(r'\s*\([a-z][^)]*\)', '', said)
+        said = re.sub(r'\s*\([^)]*[.!?][^)]*\)\s*$', '', said).strip() or l['spoken']
+    lead = 500 if opens_with_ellipsis(l['text'], thought) else 0
+    plan = HAND.get(l['spoken']) or [(p, r, g) for p, r, g in phrases(said, scale, thought, lead)]
     shout = sum(c.isupper() for c in l['spoken']) > 0.6 * sum(c.isalpha() for c in l['spoken'])
     chunks = []
     for text, pace, gap in plan:
@@ -136,10 +160,14 @@ def render(l):
     raw = f"/tmp/vo-{l['key']}.wav"
     sf.write(raw, np.concatenate(chunks), SR)
     chain = [c for c in [pitch(pf) if pf != 1 else '', fx, RADIO if radio else '', 'lowpass=f=6500,volume=0.85' if thought else ''] if c]
-    chain += ['loudnorm=I=-17:TP=-2:LRA=11', f'aresample={SR}', 'apad=pad_dur=0.25']
+    # Two passes: measure the loudness after the effects, then one fixed gain to -17 LUFS and a peak limiter.
+    # (Single-pass loudnorm left short lines several dB quieter than long ones.)
+    fx_wav = f"/tmp/vo-{l['key']}-fx.wav"
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', raw, '-af', ','.join(chain + [f'aresample={SR}']) if chain else f'aresample={SR}', fx_wav], check=True)
+    gain = max(-20, min(24, TARGET_LUFS - loudness(fx_wav)))
     tmp = f"/tmp/vo-{l['key']}.m4a"
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', raw, '-af', ','.join(chain), '-ac', '1', '-c:a', 'aac', '-b:a', '56k', '-map_metadata', '-1', '-fflags', '+bitexact', tmp], check=True)
-    os.remove(raw)
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', fx_wav, '-af', f'volume={gain:.2f}dB,alimiter=limit=0.79:attack=2:release=40:level=false,apad=pad_dur=0.25', '-ac', '1', '-c:a', 'aac', '-b:a', '56k', '-map_metadata', '-1', '-fflags', '+bitexact', tmp], check=True)
+    os.remove(raw); os.remove(fx_wav)
     d = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', tmp], capture_output=True, text=True).stdout)
     # The file name carries a hash of its bytes, so a re-recorded line never comes from an old cache.
     name = f"{l['key']}.{hashlib.md5(open(tmp, 'rb').read()).hexdigest()[:6]}.m4a"
@@ -151,6 +179,10 @@ def render(l):
 os.makedirs(OUT, exist_ok=True)
 manifest_path = os.path.join(OUT, 'manifest.json')
 man = json.load(open(manifest_path)) if os.path.exists(manifest_path) else {'v': 1, 'clips': {}}
+def save(): json.dump({'v': 1, 'clips': dict(sorted(man['clips'].items()))}, open(manifest_path, 'w'), separators=(',', ':'))
+# Every hand-timed line must still be in the script (a renamed line would silently lose its timing).
+gone = [h for h in HAND if h not in {l['spoken'] for l in lines}]
+assert not gone, f'HAND lines not in the script: {gone}'
 only = set(sys.argv[sys.argv.index('--only') + 1].split(',')) if '--only' in sys.argv else None
 force = '--force' in sys.argv
 keys = {l['key'] for l in lines}
@@ -158,12 +190,12 @@ for i, l in enumerate(lines):
     if only and l['key'] not in only: continue
     if not force and not only and l['key'] in man['clips'] and os.path.exists(os.path.join(OUT, man['clips'][l['key']]['f'])): continue
     man['clips'][l['key']] = render(l)
+    save()  # after every line, so a stopped run never leaves files the manifest does not name
     if i % 20 == 0: print(f"{i}/{len(lines)} {l['base']}: {l['spoken'][:60]}", flush=True)
 # Drop recordings of lines that no longer exist.
 for key in [x for x in man['clips'] if x not in keys]:
     try: os.remove(os.path.join(OUT, man['clips'][key]['f']))
     except FileNotFoundError: pass
     del man['clips'][key]
-man['clips'] = dict(sorted(man['clips'].items()))
-json.dump(man, open(manifest_path, 'w'), separators=(',', ':'))
+save()
 print(len(man['clips']), 'clips,', round(sum(c['d'] for c in man['clips'].values())), 's total')
